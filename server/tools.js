@@ -10,6 +10,14 @@ const memberProperties = {
   members: { type: 'array', description: 'Nested member definitions when type is "Struct".', items: { type: 'object' } },
 };
 const interfaceMembers = { type: 'array', items: { type: 'object', required: ['name', 'type'], properties: memberProperties } };
+const liveSuite = {
+  type: 'object', required: ['plcName', 'blocks'],
+  properties: {
+    plcName: { type: 'string', minLength: 1, description: 'Exact, unique PLC, device or software name in the open project.' },
+    blocks: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string' }, description: 'Entry blocks, called LAD blocks and referenced GlobalDBs to export.' },
+    udts: { type: 'array', uniqueItems: true, items: { type: 'string' }, description: 'Referenced UDTs, including nested types.' },
+  },
+};
 
 function toolAnnotations(readOnlyHint, destructiveHint = false, idempotentHint = readOnlyHint, openWorldHint = false) {
   return { readOnlyHint, destructiveHint, idempotentHint, openWorldHint };
@@ -21,7 +29,7 @@ const TOOLS = [
   {
     name: 'tia_status',
     annotations: toolAnnotations(true),
-    description: 'Check the selected TIA Portal version, Windows Siemens TIA Openness group membership, running processes, and open project.',
+    description: 'Report TIA and Openness connectivity, open project, server and bridge build IDs, available tools, bridge timings and uncertain operations.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
@@ -86,7 +94,7 @@ const TOOLS = [
         plcName: { type: 'string', description: 'Optional PLC name if multiple PLCs exist.' },
         group: { type: 'string', description: 'Optional block folder group prefix filter (e.g. "Motion" or "Engineering/Logic").' },
         learnInterfaces: { type: 'boolean', description: 'Export FB/FC/GlobalDB/UDT headers to learn CALL signatures and DB/UDT member types (default: true).' },
-        maxLearnBlocks: { type: 'integer', minimum: 0, description: 'Optional cap on how many FB/FC/GlobalDB/UDT headers are exported during learning on large projects.' },
+        maxLearnBlocks: { type: 'integer', minimum: 0, description: 'Maximum number of FB/FC/GlobalDB/UDT export attempts (default 24).' },
       },
     },
   },
@@ -379,13 +387,15 @@ const TOOLS = [
   {
     name: 'tia_test_ladder_project',
     annotations: toolAnnotations(true),
-    description: 'Analyze offline LAD XML, DBs, UDTs and PLC tags and run named regression scenarios. Set strictSymbols in the suite JSON to validate symbol paths and scenario values. Optionally compare watched signals with a baseline XML directory. Paths are relative to the suite file. Returns text, JSON or JUnit.',
+    description: 'Analyze LAD and run named acceptance cases on offline XML or selected live blocks. Use suite requirements and case requirementIds to report coverage, and strictSymbols to validate types. Summary is the default. Use json for full traces or baselineBlockDir to compare watched signals.',
     inputSchema: {
       type: 'object', required: ['manifestPath'],
       properties: {
         manifestPath: { type: 'string', description: 'Path to the suite JSON file.' },
+        scope: { type: 'string', enum: ['full', 'affected'], description: 'Affected runs only suggested cases for targetBlock or targetSymbol. Full (default) is required for acceptance.' },
+        live: liveSuite,
         baselineBlockDir: { type: 'string', minLength: 1, description: 'Run the same cases against this baseline XML directory. Each case requires a watch list.' },
-        format: { type: 'string', enum: ['text', 'json', 'junit'] },
+        format: { type: 'string', enum: ['summary', 'text', 'json', 'junit'] },
         targetSymbol: { type: 'string', description: 'Exact variable/tag to assess before changing.' },
         targetBlock: { type: 'string', description: 'Block signature to assess before changing.' },
       },
@@ -400,6 +410,7 @@ const TOOLS = [
       required: ['entry', 'scenario'],
       properties: {
         entry: { type: 'string', description: 'Entry block name to scan each cycle (e.g. Main or FB_Spindle).' },
+        format: { type: 'string', enum: ['summary', 'full'], description: 'Summary returns verdict and first failure; full includes the timeline (default).' },
         blocks: { type: 'array', items: { type: 'string' }, description: 'Block names to export from TIA Portal for simulation.' },
         xmlPaths: { type: 'array', items: { type: 'string' }, description: 'Offline XML files to load for simulation.' },
         inlineBlocks: {
@@ -429,7 +440,7 @@ const TOOLS = [
                 type: 'object',
                 properties: {
                   set: { type: 'object', description: 'Variables to assign before running this step.' },
-                  run: { description: 'Number of scan cycles (integer) or duration string (e.g. "T#3s", "500ms").' },
+                  run: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'string', minLength: 1 }], description: 'Non-negative scan count or duration (e.g. "T#3s", "500ms").' },
                   until: { type: 'object', minProperties: 1, maxProperties: 1, description: 'Check one {var: value} now and after each whole scan up to the deadline.' },
                   timeout: { type: 'string', description: 'Non-negative simulated duration for until (default "10s"). A zero timeout checks only the current state.' },
                   expect: { type: 'object', description: 'Assertions {var: expectedValue} checked after step.' },
@@ -486,16 +497,20 @@ const TOOLS = [
   {
     name: 'tia_download_and_online',
     annotations: toolAnnotations(false, true, false, true),
-    description: 'Inspect connection interfaces, download Software/Hardware to S7-PLCSIM V20 or physical PLC, upload a station from a physical PLC, and switch TIA Portal Online/Offline.',
+    description: 'List interfaces, prepare and confirm a PLC download, upload a station or manage online status. prepare_download verifies and compiles a saved project. download takes its single-use confirmationId and presents the local Windows approval dialog when operatorApprovalRequired is true.',
     inputSchema: {
       type: 'object',
       required: ['action'],
       properties: {
-        action: { type: 'string', enum: ['list_connections', 'download', 'station_upload', 'go_online', 'go_offline', 'online_status'] },
+        action: { type: 'string', enum: ['list_connections', 'prepare_download', 'download', 'station_upload', 'go_online', 'go_offline', 'online_status'] },
+        confirmationId: { type: 'string', description: 'Approval ID returned by prepare_download. Supply it only after the operator confirms the prepared project and PLC target.' },
+        manifestPath: { type: 'string', description: 'Strict LAD acceptance suite for prepare_download.' },
+        blocks: { type: 'array', items: { type: 'string' }, description: 'LAD entry and CALL blocks, plus referenced GlobalDBs for preparation.' },
+        udts: { type: 'array', items: { type: 'string' }, description: 'Referenced UDTs for preparation.' },
         plcName: { type: 'string' },
         mode: { type: 'string', description: 'Connection mode (default: PN/IE).' },
-        pcInterface: { type: 'string', description: 'Exact PC interface name; required for download.' },
-        targetAddress: { type: 'string', description: 'Optional target PLC IP address (e.g. 192.168.0.1); required for station_upload.' },
+        pcInterface: { type: 'string', description: 'Exact PC interface name from list_connections for prepare_download.' },
+        targetAddress: { type: 'string', description: 'PLC IP required for physical preparation and station_upload.' },
         targetInterfaceIndex: { type: 'integer', description: 'Index of target interface (default: 0).' },
         includeHardware: { type: 'boolean', description: 'Download Hardware + Software (default: false).' },
         startAfterDownload: { type: 'boolean', description: 'Start CPU modules after download (default: false).' },
@@ -656,13 +671,21 @@ const TOOLS = [
   {
     name: 'tia_plcsim_runtime',
     annotations: toolAnnotations(false, true, false, true),
-    description: 'S7-PLCSIM Advanced Runtime API control. Requires a running Advanced Runtime Manager; the regular S7-PLCSIM V20 GUI does not expose this API. Inspect/register virtual PLC instances, control RUN/STOP, read/write signals, and run timed assertions.',
+    description: 'Control S7-PLCSIM Advanced Runtime instances. verify_suite compares a strict LAD suite against a running virtual PLC at timed assertion checkpoints. Requires Advanced Runtime Manager.',
     inputSchema: {
       type: 'object',
       required: ['action'],
       properties: {
-        action: { type: 'string', enum: ['status', 'register', 'control', 'list_tags', 'read', 'write', 'run_sequence'] },
+        action: { type: 'string', enum: ['status', 'register', 'control', 'list_tags', 'read', 'write', 'run_sequence', 'verify_suite'] },
         instanceName: { type: 'string' },
+        manifestPath: { type: 'string', description: 'Strict suite JSON for verify_suite.' },
+        live: liveSuite,
+        inputBindings: { type: 'object', additionalProperties: { type: 'string' }, description: 'Map suite input names to virtual PLC %I addresses.' },
+        outputBindings: { type: 'object', additionalProperties: { type: 'string' }, description: 'Map checked suite variables to readable PLCSIM tags or addresses.' },
+        resetSteps: { type: 'array', minItems: 1, items: {
+          type: 'object', required: ['write', 'waitMs'],
+          properties: { write: { type: 'object' }, waitMs: { type: 'integer', minimum: 1 } },
+        }, description: 'Virtual test fixture reset before each case. Write uses logical input names.' },
         articleNumber: { type: 'string', description: 'CPU article number for register (alternative to cpuType).' },
         cpuType: { type: 'string', description: 'ECPUType name for register (default: CPU1500_Unspecified).' },
         powerOn: { type: 'boolean', description: 'Power on after register (default: true).' },

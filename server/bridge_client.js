@@ -5,12 +5,21 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const { performance } = require('node:perf_hooks');
 const L = require('./ladder/learn');
 const { portalVersion } = require('./tia_profile');
 
 const ROOT = path.resolve(__dirname, '..');
 const BACKUPS_DIR = path.join(ROOT, 'backups');
 const EXPORTS_DIR = path.join(ROOT, 'exports');
+const READ_ONLY = new Set([
+  'status', 'suite_snapshot', 'download_snapshot', 'list_devices', 'list_blocks', 'list_tags', 'list_types',
+  'list_tech_objects', 'list_connections', 'existing_object', 'export_block', 'export_type',
+  'cross_reference', 'sim_codec_self_test',
+]);
+const LONG_RUNNING = new Set([
+  'open_project', 'create_project', 'save_project', 'compile', 'suite_snapshot', 'download_snapshot', 'prepare_download', 'download', 'station_upload', 'connect',
+]);
 
 function ensureDir(dir) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
@@ -28,16 +37,21 @@ function timestamp() {
   return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
 }
 
+function transportError(code, message, command, outcome) {
+  return Object.assign(new Error(message), { code, command, outcome });
+}
+
 class BridgeClient {
-  constructor({ version = process.env.TIA_PORTAL_VERSION } = {}) {
+  constructor({ version = process.env.TIA_PORTAL_VERSION, executable, executableArgs = [] } = {}) {
     this.portalVersion = portalVersion(version);
-    const executable = this.portalVersion === '16' ? 'TiaBridge.V16.exe' : 'TiaBridge.exe';
-    this.executable = path.join(ROOT, 'bridge', executable);
+    const binaryName = this.portalVersion === '16' ? 'TiaBridge.V16.exe' : 'TiaBridge.exe';
+    this.executable = executable ?? path.join(ROOT, 'bridge', binaryName);
+    this.executableArgs = executableArgs;
     this.proc = null;
     this.nextId = 1;
     this.pending = new Map();
-    this.buf = '';
-    this.stderrBuf = '';
+    this.recentCommands = [];
+    this.lastUncertain = null;
     this.learnedFile = path.join(EXPORTS_DIR, this.portalVersion === '16' ? 'learned_catalog_v16.json' : 'learned_catalog.json');
     this.learned = this.loadLearned();
     this.projectPath = '';
@@ -106,24 +120,53 @@ class BridgeClient {
   get udtsCache() { return this.scopes.get(this.scopeKey).udts; }
   set udtsCache(value) { this.scopes.get(this.scopeKey).udts = value; }
 
+  diagnostics() {
+    const waiting = [...this.pending.values()].find(waiter => waiter.abandoned);
+    return {
+      draining: waiting ? { command: waiting.command, elapsedMs: Math.round(performance.now() - waiting.started) } : null,
+      lastUncertain: this.lastUncertain,
+      recentCommands: [...this.recentCommands],
+    };
+  }
+
+  recordCommand(waiter, outcome) {
+    const elapsedMs = Math.round(performance.now() - waiter.started);
+    this.recentCommands.push({ command: waiter.command, elapsedMs, outcome });
+    if (this.recentCommands.length > 12) this.recentCommands.shift();
+  }
+
+  abandon(waiter, code, message, sent = true) {
+    if (waiter.abandoned) return;
+    waiter.abandoned = true;
+    clearTimeout(waiter.timer);
+    const unknown = sent && waiter.mutates;
+    if (unknown) this.lastUncertain = { command: waiter.command, requestId: waiter.id, resolution: 'pending' };
+    const outcome = unknown ? 'unknown' : 'failed';
+    this.recordCommand(waiter, outcome);
+    if (unknown) message += '. The operation may already have changed state. Inspect the target before retrying.';
+    waiter.reject(transportError(code, message, waiter.command, outcome));
+  }
+
   ensureStarted() {
-    if (this.proc && !this.proc.killed && this.proc.exitCode === null) return;
+    if (this.proc) return; // The close handler owns cleanup, including any final stdout replies.
     if (!fs.existsSync(this.executable)) {
       throw new Error(path.basename(this.executable) + ' not found at ' + this.executable + '. Run build.ps1 -PortalVersion ' + this.portalVersion + ' first.');
     }
-    this.proc = spawn(this.executable, [], {
+    const proc = spawn(this.executable, this.executableArgs, {
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     });
-    this.buf = '';
-    this.stderrBuf = '';
-    this.proc.stdout.setEncoding('utf8');
-    this.proc.stdout.on('data', chunk => {
-      this.buf += chunk;
+    this.proc = proc;
+    let stdout = '';
+    let stderr = '';
+    proc.stdout.setEncoding('utf8');
+    proc.stdout.on('data', chunk => {
+      if (this.proc !== proc) return;
+      stdout += chunk;
       let idx;
-      while ((idx = this.buf.indexOf('\n')) >= 0) {
-        const line = this.buf.slice(0, idx).trim();
-        this.buf = this.buf.slice(idx + 1);
+      while ((idx = stdout.indexOf('\n')) >= 0) {
+        const line = stdout.slice(0, idx).trim();
+        stdout = stdout.slice(idx + 1);
         if (!line) continue;
         let msg;
         try { msg = JSON.parse(line); } catch { continue; }
@@ -131,51 +174,67 @@ class BridgeClient {
         if (!waiter) continue;
         this.pending.delete(msg.id);
         clearTimeout(waiter.timer);
+        if (waiter.abandoned) {
+          if (this.lastUncertain?.requestId === waiter.id) {
+            this.lastUncertain.resolution = msg.ok ? 'bridge_replied' : 'bridge_replied_error';
+            if (typeof msg.data?.state === 'string') this.lastUncertain.reportedState = msg.data.state;
+          }
+          continue;
+        }
+        this.recordCommand(waiter, msg.ok ? 'success' : 'error');
         if (msg.ok) waiter.resolve(msg.data);
         else waiter.reject(new Error(msg.error || 'Bridge error'));
       }
     });
-    this.proc.stderr.setEncoding('utf8');
-    this.proc.stderr.on('data', chunk => {
-      this.stderrBuf = (this.stderrBuf + chunk).slice(-2048);
+    proc.stderr.setEncoding('utf8');
+    proc.stderr.on('data', chunk => {
+      stderr = (stderr + chunk).slice(-2048);
     });
-    this.proc.on('exit', code => {
-      const tail = this.stderrBuf.trim();
-      const suffix = tail ? ' | stderr: ' + tail : '';
-      for (const [, waiter] of this.pending) {
-        clearTimeout(waiter.timer);
-        waiter.reject(new Error(path.basename(this.executable) + ' exited unexpectedly (code ' + code + ')' + suffix));
+    function rememberStreamError(error) { stderr = (stderr + '\n' + error.message).slice(-2048); }
+    proc.stdin.on('error', rememberStreamError);
+    proc.on('error', rememberStreamError);
+    proc.on('close', (code, signal) => {
+      if (this.proc !== proc) return;
+      const suffix = stderr.trim() ? ' | stderr: ' + stderr.trim() : '';
+      for (const waiter of this.pending.values()) {
+        this.abandon(waiter, 'BRIDGE_EXIT', path.basename(this.executable) + ' exited (' + (signal || code) + ')' + suffix, !!proc.pid);
+        if (this.lastUncertain?.requestId === waiter.id) this.lastUncertain.resolution = 'bridge_disconnected';
       }
       this.pending.clear();
       this.proc = null;
+      this.clearProjectScope();
     });
   }
 
   call(cmd, args, timeoutMs) {
+    const draining = [...this.pending.values()].find(waiter => waiter.abandoned);
+    if (draining) {
+      throw transportError('BRIDGE_BUSY', 'Wait for the previous bridge operation (' + draining.command + ') to finish. Check tia_status.', cmd, 'not_started');
+    }
     this.ensureStarted();
+    const proc = this.proc;
     const id = this.nextId++;
-    const timeout = timeoutMs || (['open_project', 'create_project', 'save_project', 'compile', 'download', 'station_upload', 'connect'].includes(cmd) ? 180000 : 60000);
+    const timeout = timeoutMs || (LONG_RUNNING.has(cmd) ? 180000 : 60000);
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.pending.delete(id);
-        reject(new Error('Bridge command "' + cmd + '" timed out after ' + Math.round(timeout / 1000) + 's'));
-      }, timeout);
-      this.pending.set(id, { resolve, reject, timer });
+      const waiter = { id, command: cmd, resolve, reject, started: performance.now(), mutates: !READ_ONLY.has(cmd) };
+      waiter.timer = setTimeout(() => this.abandon(waiter, 'BRIDGE_TIMEOUT', 'Bridge command "' + cmd + '" timed out after ' + timeout + ' ms'), timeout);
+      this.pending.set(id, waiter);
+      let payload;
       try {
-        this.proc.stdin.write(JSON.stringify({ id, cmd, args: args || {} }) + '\n', 'utf8');
+        payload = JSON.stringify({ id, cmd, args: args || {} }) + '\n';
       } catch (err) {
-        clearTimeout(timer);
         this.pending.delete(id);
-        reject(err);
+        this.abandon(waiter, 'BRIDGE_REQUEST', err.message, false);
+        return;
       }
+      proc.stdin.write(payload, 'utf8', error => {
+        if (error && this.pending.has(id)) this.abandon(waiter, 'BRIDGE_WRITE', error.message, !!proc.pid);
+      });
     });
   }
 
   shutdown() {
-    if (this.proc && !this.proc.killed) {
-      try { this.proc.stdin.write(JSON.stringify({ id: 0, cmd: 'shutdown', args: {} }) + '\n', 'utf8'); } catch { }
-      setTimeout(() => { try { if (this.proc) this.proc.kill(); } catch { } }, 500);
-    }
+    if (this.proc?.stdin.writable) this.proc.stdin.end();
   }
 
   // -------------------- Backup & Export helpers --------------------

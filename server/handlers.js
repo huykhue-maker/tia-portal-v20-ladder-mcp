@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { isIP } = require('node:net');
 const { EXPORTS_DIR, ensureDir } = require('./bridge_client');
 const B = require('./ladder/block');
 const { readFlgNet } = require('./ladder/reader');
@@ -10,11 +11,14 @@ const L = require('./ladder/learn');
 const A = require('./ladder/analyzer');
 const S = require('./ladder/simulator');
 const project = require('./ladder/project');
+const { verifyPlcsimSuite } = require('./plcsim_suite');
 const X = require('./ladder/xml');
-const { portalVersion, V16_UNAVAILABLE_TOOLS } = require('./tia_profile');
+const { portalVersion, capabilities } = require('./tia_profile');
 
-function createToolHandler({ bridge, onlineBackups }) {
+function createToolHandler({ bridge, onlineBackups, build, queueTimes = [] }) {
 const version = portalVersion(bridge.portalVersion);
+const profile = capabilities(version);
+const suiteSnapshots = new Map();
 // ------------------------------------------------------------------ Helpers
 function getLadderCtx(extra) {
   return Object.assign({
@@ -40,12 +44,59 @@ async function refreshTagCache(plcName) {
   return data;
 }
 
-async function exportBlockXml(blockName, plcName) {
-  const outPath = bridge.uniqueExportPath(blockName, '.xml');
+async function readExportXml(command, args, label) {
+  const outPath = bridge.uniqueExportPath(label, '.xml');
   try {
-    const res = await bridge.call('export_block', { blockName, plcName: plcName || '', outPath, format: 'xml' });
+    const res = await bridge.call(command, { ...args, outPath });
     return { xml: fs.readFileSync(res.path, 'utf8'), meta: res };
   } finally { try { fs.unlinkSync(outPath); } catch { } }
+}
+
+function exportBlockXml(blockName, plcName) {
+  return readExportXml('export_block', { blockName, plcName: plcName || '', format: 'xml' }, blockName);
+}
+
+function suiteSelection(live) {
+  if (!live || typeof live.plcName !== 'string' || !live.plcName.trim()) {
+    throw new Error('Live verification requires an explicit plcName.');
+  }
+  const { plcName, blocks, udts = [] } = live;
+  for (const [field, names] of [['blocks', blocks], ['udts', udts]]) {
+    if (!Array.isArray(names) || (field === 'blocks' && !names.length) ||
+        names.some(name => typeof name !== 'string' || !name.trim()) ||
+        new Set(names.map(name => name.toLowerCase())).size !== names.length) {
+      throw new Error('Expected live.' + field + ' to list distinct names' + (field === 'blocks' ? ' (at least one)' : '') + '.');
+    }
+  }
+  return { plcName, blocks, udts };
+}
+
+async function exportSuiteCandidate(live) {
+  const { plcName, blocks, udts } = suiteSelection(live);
+  const key = JSON.stringify([plcName, blocks, udts]);
+  const known = suiteSnapshots.get(key);
+  const snapshot = await bridge.call('suite_snapshot', { plcName, blocks, udts, knownRevision: known?.revision });
+  if (snapshot.reused && (!known || !snapshot.revision || snapshot.revision !== known.revision)) {
+    throw new Error('Bridge returned an unmatched suite snapshot revision');
+  }
+  const candidate = snapshot.reused ? known.candidate : {
+    label: snapshot.project + ' / ' + snapshot.plc,
+    documents: snapshot.documents,
+    tags: snapshot.tagData.tables.flatMap(table => table.tags),
+  };
+  suiteSnapshots.delete(key);
+  if (snapshot.revision && (snapshot.reused || candidate.documents.reduce((size, document) =>
+    size + Buffer.byteLength(document.xml), Buffer.byteLength(JSON.stringify(candidate.tags))) <= 8 * 1024 * 1024)) {
+    suiteSnapshots.set(key, { revision: snapshot.revision, candidate });
+    if (suiteSnapshots.size > 4) suiteSnapshots.delete(suiteSnapshots.keys().next().value);
+  }
+  return {
+    ...candidate, snapshot: {
+      saved: !!snapshot.revision,
+      reused: snapshot.reused,
+      exported: snapshot.reused ? 0 : candidate.documents.length,
+    },
+  };
 }
 
 async function editLadderXml(args, transform, preview = false) {
@@ -148,9 +199,17 @@ function hardwareIoText(item) {
 async function handleTool(name, args) {
   bridge.setScope(undefined, args && args.plcName || '');
   args = args || {};
-  if (version === '16' && V16_UNAVAILABLE_TOOLS.has(name)) throw new Error(name + ' is unavailable in the TIA V16 profile.');
+  if (profile.unavailableTools.includes(name)) throw new Error(name + ' is unavailable in the TIA V' + version + ' profile.');
   switch (name) {
     case 'tia_status': {
+      const local = bridge.diagnostics?.();
+      if (local?.draining) {
+        return {
+          text: 'TIA session status pending while bridge finishes ' + local.draining.command + '.',
+          json: { portalVersion: version, connected: null, projectOpen: null, serverBuild: build, capabilities: profile,
+            diagnostics: { ...local, recentQueue: [...queueTimes] } },
+        };
+      }
       const s = await bridge.call('status');
       bridge.setScope(s.projectPath || '', args.plcName || '');
       const lines = [
@@ -158,6 +217,8 @@ async function handleTool(name, args) {
         'CONNECTED: ' + s.connected + ' (mode: ' + s.mode + ', attachedExisting: ' + s.attachedExisting + ')',
         'PROJECT: ' + (s.projectOpen ? s.projectName + ' (' + s.projectPath + ')' : 'none'),
         'OPENNESS ACCESSIBLE: ' + s.opennessAccessible + (s.opennessError ? ' — ' + s.opennessError : ''),
+        'BUILD: server ' + (build?.version || 'unknown') + ' | git HEAD ' + (build?.gitHead || 'unknown') +
+          ' | bridge ' + (s.bridgeBuild || 'unknown') + ' | Openness ' + (s.opennessAssemblyVersion || 'unknown'),
         'RUNNING TIA V' + version + ' PROCESSES: ' + (s.runningTiaProcesses.length ? s.runningTiaProcesses.map(p => 'PID ' + p.id + ' [' + p.mode + '] ' + (p.projectPath || '(no project)')).join('; ') : 'none'),
       ];
       if (version === '20') lines.push('S7-PLCSIM V20 RUNNING: ' + s.plcsimV20Running + (s.plcsimV20Pids?.length ? ' (PID ' + s.plcsimV20Pids.join(',') + ')' : ''));
@@ -165,7 +226,12 @@ async function handleTool(name, args) {
       if (!s.inOpennessGroup) {
         lines.push('ACTION NEEDED: Run in Administrator PowerShell: net localgroup "Siemens TIA Openness" "' + s.user.split('\\').pop() + '" /add  (then sign out & sign in once).');
       }
-      return { text: lines.join('\n'), json: s };
+      const diagnostics = { ...bridge.diagnostics?.(), recentQueue: [...queueTimes] };
+      if (diagnostics.lastUncertain) {
+        const { command, resolution, reportedState } = diagnostics.lastUncertain;
+        lines.push('LAST UNCERTAIN OPERATION: ' + command + ' | ' + resolution + (reportedState ? ' | ' + reportedState : ''));
+      }
+      return { text: lines.join('\n'), json: { ...s, serverBuild: build, capabilities: profile, diagnostics } };
     }
 
     case 'tia_connect': {
@@ -226,16 +292,19 @@ async function handleTool(name, args) {
         : (blocks.blocks || []);
 
       const learnInterfaces = args.learnInterfaces !== false;
-      const maxLearn = args.maxLearnBlocks !== undefined && Number.isInteger(args.maxLearnBlocks) && args.maxLearnBlocks >= 0
-        ? args.maxLearnBlocks : Infinity;
+      const maxLearn = args.maxLearnBlocks ?? 24;
+      if (!Number.isSafeInteger(maxLearn) || maxLearn < 0) throw new Error('maxLearnBlocks must be a non-negative integer.');
       const callEntries = {};
       const dbSummaries = [];
       let learnedBlocksCount = 0;
-      if (learnInterfaces && maxLearn > 0) {
-        for (const blk of filteredBlocks) {
-          if (learnedBlocksCount >= maxLearn) break;
-          if (blk.isKnowHowProtected) continue;
-          if (!['FB', 'FC', 'GlobalDB'].includes(blk.type)) continue;
+      let learnAttempts = 0;
+      const learnable = learnInterfaces ? filteredBlocks.filter(blk =>
+        !blk.isKnowHowProtected && ['FB', 'FC', 'GlobalDB'].includes(blk.type)) : [];
+      const eligibleCount = learnInterfaces ? learnable.length + (types.types || []).length : 0;
+      if (eligibleCount && maxLearn > 0) {
+        for (const blk of learnable) {
+          if (learnAttempts >= maxLearn) break;
+          learnAttempts++;
           try {
             const { xml } = await exportBlockXml(blk.name, plcName);
             const parsed = parseDbOrUdtXml(xml);
@@ -252,24 +321,30 @@ async function handleTool(name, args) {
                 for (const nw of pb.networks) if (nw.flg) L.learnFlgNet(nw.flg, bridge.learned);
               }
             }
-          } catch { /* skip non-exportable blocks */ }
+          } catch (error) {
+            if (error.code?.startsWith('BRIDGE_')) throw error;
+          }
         }
         for (const t of (types.types || [])) {
-          if (learnedBlocksCount >= maxLearn) break;
-          const outPath = bridge.uniqueExportPath('UDT_' + t.name, '.xml');
+          if (learnAttempts >= maxLearn) break;
+          learnAttempts++;
           try {
-            const res = await bridge.call('export_type', { typeName: t.name, outPath, plcName });
-            const parsed = parseDbOrUdtXml(fs.readFileSync(res.path, 'utf8'));
+            const { xml } = await readExportXml('export_type', { typeName: t.name, plcName }, 'UDT_' + t.name);
+            const parsed = parseDbOrUdtXml(xml);
             bridge.udtsCache[t.name] = parsed.interface;
             learnedBlocksCount++;
-          } catch { /* skip non-exportable UDTs */ }
-          finally { try { fs.unlinkSync(outPath); } catch { } }
+          } catch (error) {
+            if (error.code?.startsWith('BRIDGE_')) throw error;
+          }
         }
         bridge.saveLearned();
       }
 
       const lines = [];
       lines.push('=== PROJECT BLUEPRINT: ' + devices.project + ' ===');
+      if (eligibleCount > 0) {
+        lines.push('INTERFACES: ' + learnedBlocksCount + ' learned / ' + learnAttempts + ' attempted / ' + eligibleCount + ' eligible (budget ' + maxLearn + ')');
+      }
       lines.push('DEVICES:');
       for (const d of (devices.devices || [])) {
         const plcs = (d.items || []).filter(i => i.isPlc).map(i => i.name + ' [' + i.typeIdentifier + ']');
@@ -323,6 +398,7 @@ async function handleTool(name, args) {
           techObjects: (tos.technologicalObjects || []).map(t => ({ name: t.name, number: t.number })),
           ...(tos.enumerationSupported === false && { techObjectsSupported: false }),
           learnedBlocksCount,
+          interfaceLearning: { budget: learnInterfaces ? maxLearn : 0, attempts: learnAttempts, eligible: eligibleCount },
           groupFilter: groupFilter || null,
         },
       };
@@ -622,17 +698,35 @@ async function handleTool(name, args) {
     }
 
     case 'tia_test_ladder_project': {
-      const report = project.runProject(args.manifestPath, { targetSymbol: args.targetSymbol, targetBlock: args.targetBlock, baselineBlockDir: args.baselineBlockDir });
-      return { text: project.formatReport(report, args.format), json: report };
+      const format = args.format ?? 'summary';
+      if (!['summary', 'text', 'json', 'junit'].includes(format)) throw new Error('Expected report format summary, text, json or junit');
+      if (args.scope === 'affected' && format === 'junit') throw new Error('JUnit requires full suite scope');
+      const manifest = project.readManifest(args.manifestPath);
+      const candidate = args.live === undefined ? undefined : await exportSuiteCandidate(args.live);
+      const report = project.runProject(args.manifestPath, {
+        targetSymbol: args.targetSymbol, targetBlock: args.targetBlock, baselineBlockDir: args.baselineBlockDir,
+        manifest, candidate, trace: format !== 'summary', scope: args.scope,
+      });
+      if (candidate) {
+        report.source = candidate.label;
+        report.snapshot = candidate.snapshot;
+      }
+      if (format === 'summary') {
+        const summary = project.summarizeReport(report);
+        return { text: JSON.stringify(summary), json: summary };
+      }
+      return { text: project.formatReport(report, format), json: report };
     }
     case 'tia_dry_run_ladder': {
+      const format = args.format ?? 'full';
+      if (!['summary', 'full'].includes(format)) throw new Error('Expected dry-run format summary or full');
       const reads = [];
       for (const p of (args.xmlPaths || [])) {
-        reads.push(B.readBlock(fs.readFileSync(p, 'utf8'), { format: 'dsl', ctx: getLadderCtx() }));
+        reads.push(B.readBlock(fs.readFileSync(p, 'utf8'), { simulationOnly: true, ctx: getLadderCtx() }));
       }
       for (const bn of (args.blocks || [])) {
         const { xml } = await exportBlockXml(bn, args.plcName);
-        reads.push(B.readBlock(xml, { format: 'dsl', ctx: getLadderCtx() }));
+        reads.push(B.readBlock(xml, { simulationOnly: true, ctx: getLadderCtx() }));
       }
       for (const ib of (args.inlineBlocks || [])) {
         const networks = (ib.networks || []).map((dsl, idx) => ({
@@ -648,7 +742,21 @@ async function handleTool(name, args) {
       }
       if (!reads.length) throw new Error('Provide blocks[], xmlPaths[], or inlineBlocks[] for simulation.');
       const prog = S.buildProgram(reads, args.entry);
-      const res = S.runScenario(prog, args.scenario || {});
+      const res = S.runScenario(prog, args.scenario || {}, undefined, { trace: format === 'full' });
+      if (!res.ok) res.status = 'failed';
+      else if (res.skipped.length || res.warnings.some(warning => warning.startsWith('cannot simulate '))) res.status = 'incomplete';
+      else res.status = res.expects.length ? 'passed' : 'no_assertions';
+      res.ok = res.status === 'passed';
+      if (format === 'summary') {
+        const failures = res.expects.filter(assertion => !assertion.ok);
+        const summary = {
+          entry: args.entry, ok: res.ok, status: res.status, scans: res.scans, time: res.time,
+          assertions: res.expects.length, failedAssertions: failures.length, firstFailure: failures[0],
+          skipped: res.skipped.slice(0, 10), skippedBlocks: res.skipped.length,
+          warnings: res.warnings.slice(0, 10), warningCount: res.warnings.length,
+        };
+        return { text: JSON.stringify(summary), json: summary };
+      }
       return { text: S.formatResults(res), json: res };
     }
 
@@ -693,7 +801,7 @@ async function handleTool(name, args) {
         }
         const csvPath = bridge.writeSimTableCsv(args.tableName || 'PLC', rows);
         lines.push('Generated SIM Table CSV (' + rows.length + ' signal(s)): ' + csvPath);
-        lines.push('Tip: In S7-PLCSIM V' + version + ', open SIM View -> Import SIM Table -> select this CSV, or use tia_download_and_online(action="download") after starting a virtual CPU instance.');
+        lines.push('Tip: In S7-PLCSIM V' + version + ', open SIM View -> Import SIM Table -> select this CSV after loading the confirmed program.');
       }
       return { text: lines.join('\n') };
     }
@@ -714,12 +822,21 @@ async function handleTool(name, args) {
         }
         return { text: lines.join('\n'), json: r };
       }
-      if (act === 'download') {
-        if (!args.plcName || !args.pcInterface) throw new Error('Download requires explicit plcName and exact pcInterface. Use list_connections first.');
-        if (!/PLCSIM/i.test(args.pcInterface) && !args.targetAddress) throw new Error('Physical PLC download requires targetAddress.');
-        if (args.targetInterfaceIndex !== undefined && (!Number.isInteger(args.targetInterfaceIndex) || args.targetInterfaceIndex < 0)) throw new Error('targetInterfaceIndex must be a non-negative integer.');
-        const r = await bridge.call('download', {
-          plcName: args.plcName || '',
+      if (act === 'prepare_download') {
+        if (!args.plcName || !args.pcInterface || typeof args.pcInterface !== 'string') {
+          throw new Error('prepare_download requires explicit plcName and pcInterface from list_connections.');
+        }
+        if ((args.pcInterface.toUpperCase() !== 'PLCSIM' || args.targetAddress !== undefined) && !isIP(args.targetAddress || '')) {
+          throw new Error('prepare_download requires a valid targetAddress IP for this interface.');
+        }
+        if (args.targetInterfaceIndex !== undefined &&
+            (!Number.isSafeInteger(args.targetInterfaceIndex) || args.targetInterfaceIndex < 0 || args.targetInterfaceIndex > 2147483647)) {
+          throw new Error('targetInterfaceIndex must be a non-negative 32-bit integer.');
+        }
+        const manifest = project.readManifest(args.manifestPath);
+        if (!manifest.strictSymbols) throw new Error('prepare_download requires strictSymbols: true in the acceptance suite.');
+        const target = {
+          ...suiteSelection(args),
           mode: args.mode || 'PN/IE',
           pcInterface: args.pcInterface,
           targetAddress: args.targetAddress || '',
@@ -728,7 +845,28 @@ async function handleTool(name, args) {
           startAfterDownload: args.startAfterDownload === true,
           allowStopModules: args.allowStopModules === true,
           allowDifferentTargetConfiguration: args.allowDifferentTargetConfiguration === true,
-        });
+        };
+        const snapshot = await bridge.call('download_snapshot', target);
+        const candidate = { label: snapshot.plc, documents: snapshot.documents,
+          tags: snapshot.tagData.tables.flatMap(table => table.tags) };
+        const report = project.runProject(args.manifestPath, { manifest, candidate, trace: false });
+        const verification = { ...project.summarizeReport(report), verifiedLadBlocks: report.blocks };
+        if (!report.ok) {
+          const summary = { ready: false, verification };
+          return { text: JSON.stringify(summary), json: summary };
+        }
+        const prepared = await bridge.call('prepare_download', { ...target, expectedRevision: snapshot.revision });
+        const summary = { ...prepared, verification };
+        return { text: JSON.stringify(summary), json: summary };
+      }
+      if (act === 'download') {
+        if (typeof args.confirmationId !== 'string' || !args.confirmationId.trim()) {
+          throw new Error('Download requires confirmationId from prepare_download. Set targetInterfaceIndex and other target options during preparation.');
+        }
+        if (Object.keys(args).some(key => !['action', 'confirmationId'].includes(key))) {
+          throw new Error('Download takes only confirmationId. Prepare a new plan to change any target option.');
+        }
+        const r = await bridge.call('download', { confirmationId: args.confirmationId });
         const lines = [
           'DOWNLOAD to "' + r.plc + '" via ' + r.pcInterface + ' (' + r.targetInterface +
             (r.targetAddress ? ' @ ' + r.targetAddress : '') + '): ' + r.state,
@@ -1077,6 +1215,11 @@ async function handleTool(name, args) {
 
     case 'tia_plcsim_runtime': {
       const action = args.action || 'status';
+      if (action === 'verify_suite') {
+        const candidate = args.live === undefined ? undefined : await exportSuiteCandidate(args.live);
+        const result = await verifyPlcsimSuite(bridge, args, candidate);
+        return { text: JSON.stringify(result), json: result };
+      }
       const payload = {
         action,
         cpuType: args.cpuType || 'CPU1500_Unspecified',

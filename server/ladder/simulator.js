@@ -13,6 +13,8 @@ const RANGES = {
   Byte: [0, 255], Word: [0, 65535], DWord: [0, 4294967295],
 };
 const INTEGER = new Set(Object.keys(RANGES));
+const MAX_SCANS = 100_000;
+const MAX_TIMELINE_EVENTS = 10_000;
 
 function roundToEven(value) {
   const lower = Math.floor(value);
@@ -71,6 +73,8 @@ class Simulator {
     this.operands = new Map();
     this.bindings = new WeakMap();
     this.prev = new Map(); this.timeline = [];
+    this.trace = opts.trace !== false;
+    this.timelineTruncated = false;
   }
   createFrame(block) {
     const frame = new Frame();
@@ -563,7 +567,7 @@ class Simulator {
     this.resetTemps(entry, this.root);
     if (entry.type === 'OB' && entry.inputs.includes('Initial_Call')) this.root.locals.set('#Initial_Call', this.scans === 0);
     this.runFlows(entry.flows, this.root);
-    this.sample();
+    if (this.trace && !this.timelineTruncated) this.sample();
     this.time += this.scanMs; this.scans++;
   }
   watchKeys(extra) {
@@ -584,7 +588,13 @@ class Simulator {
       const previous = this.prev.get(k);
       const old = previous === undefined ? 0 : previous;
       const value = traceValue(v);
-      if (old !== value) this.timeline.push({ t: this.time, key: k, from: old, to: value });
+      if (old !== value) {
+        if (this.timeline.length === MAX_TIMELINE_EVENTS) {
+          this.timelineTruncated = true;
+          return;
+        }
+        this.timeline.push({ t: this.time, key: k, from: old, to: value });
+      }
       this.prev.set(k, value);
     }
   }
@@ -599,11 +609,12 @@ function* calls(flows) {
 
 function buildProgram(blockReads, entry) {
   const names = new Set(blockReads.map(r => r.block.name));
+  if (names.size !== blockReads.length) throw new Error('Duplicate block name in simulation');
   const blocks = Object.create(null);
   for (const r of blockReads) {
     const flows = []; const skipped = [];
     for (const n of r.networks) {
-      if (!n.flows || n.dsl === null) { skipped.push(n.index); continue; }
+      if (!n.flows || n.dsl === null || n.complete === false) { skipped.push(n.index); continue; }
       for (const call of calls(n.flows)) {
         if (!names.has(call.name)) throw new Error(r.block.name + ' NW' + n.index + ': missing CALL target ' + call.name);
       }
@@ -632,8 +643,25 @@ function expectedValue(value) {
   return norm(typeof value === 'string' && /^(?:L?(?:TIME|T)|S5TIME|S5T)#/i.test(value) ? parseTime(value) : value);
 }
 
-function runScenario(program, scenario, types, { traceFromInit = false } = {}) {
-  const sim = new Simulator(program, { entry: program.entry, scanMs: scenario.scanMs, types });
+function runScans(value, scanMs, where) {
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return value;
+  const duration = typeof value === 'string' ? parseTime(value) : null;
+  if (duration === null || duration < 0) {
+    throw new Error(where + ': invalid run. Use a non-negative integer or duration string.');
+  }
+  return duration === 0 ? 0 : Math.max(1, Math.round(duration / scanMs));
+}
+
+function runScenario(program, scenario, types, { traceFromInit = false, trace = true, scanBudget } = {}) {
+  if (!Object.hasOwn(program.blocks, program.entry)) throw new Error('entry block "' + program.entry + '" not found');
+  if (scenario.init !== undefined && (!scenario.init || typeof scenario.init !== 'object' || Array.isArray(scenario.init))) {
+    throw new Error('init must be a variable map');
+  }
+  if (scenario.watch !== undefined && (!Array.isArray(scenario.watch) || scenario.watch.some(key => typeof key !== 'string'))) {
+    throw new Error('watch must be an array of variable names');
+  }
+  if (scenario.steps !== undefined && !Array.isArray(scenario.steps)) throw new Error('steps must be an array');
+  const sim = new Simulator(program, { entry: program.entry, scanMs: scenario.scanMs, types, trace });
   sim.watch = (scenario.watch || []).map(k => O.text(D.parseOperandString(k)));
   const results = { expects: [], ok: true, scans: 0 };
   for (const [k, v] of Object.entries(scenario.init || {})) sim.setInput(k, v);
@@ -642,15 +670,33 @@ function runScenario(program, scenario, types, { traceFromInit = false } = {}) {
     results.initial = Object.fromEntries(sim.watch.map(key => [key, traceValue(sim.get(key))]));
     sim.prev = new Map(Object.entries(results.initial));
   }
-  const runTime = ms => { const n = ms === 0 ? 0 : Math.max(1, Math.round(ms / sim.scanMs)); for (let i = 0; i < n; i++) sim.scan(); };
   let stepNo = 0;
+  function advance(count) {
+    const where = 'step ' + stepNo;
+    if (count > MAX_SCANS - sim.scans) throw new Error(where + ': simulation exceeds ' + MAX_SCANS + ' scans per scenario');
+    if (scanBudget && count > scanBudget.remaining) throw new Error(where + ': project suite scan budget exhausted');
+    if (!Number.isSafeInteger(sim.time + count * sim.scanMs)) throw new Error(where + ': simulated time exceeds safe integer range');
+    for (let i = 0; i < count; i++) {
+      if (scanBudget) scanBudget.remaining--;
+      sim.scan();
+    }
+  }
   for (const st of (scenario.steps || [])) {
     stepNo++;
+    const where = 'step ' + stepNo;
+    if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error(where + ': expected an object');
+    for (const key of ['set', 'expect']) {
+      const values = st[key];
+      if (values !== undefined && (!values || typeof values !== 'object' || Array.isArray(values))) {
+        throw new Error(where + ': ' + key + ' must be a variable map');
+      }
+    }
+    if (st.tolerance !== undefined && (!Number.isFinite(st.tolerance) || st.tolerance < 0)) throw new Error(where + ': invalid tolerance');
+    if (st.timeout !== undefined && st.until === undefined) throw new Error(where + ': timeout requires until');
     if (st.set) for (const [k, v] of Object.entries(st.set)) sim.setInput(k, v);
     if (st.run !== undefined) {
-      if (typeof st.run === 'number') for (let i = 0; i < st.run; i++) sim.scan();
-      else { const ms = parseTime(st.run); if (ms === null) throw new Error('step ' + stepNo + ': bad run duration ' + st.run); runTime(ms); }
-    } else if (st.set && !st.until) sim.scan();
+      advance(runScans(st.run, sim.scanMs, where));
+    } else if (st.set && !st.until) advance(1);
     if (st.until !== undefined) {
       if (!st.until || typeof st.until !== 'object' || Array.isArray(st.until) || Object.keys(st.until).length !== 1) {
         throw new Error('step ' + stepNo + ': until requires exactly one variable and target value.');
@@ -664,7 +710,7 @@ function runScenario(program, scenario, types, { traceFromInit = false } = {}) {
       const matches = () => approxEq(norm(sim.get(k)), target, st.tolerance);
       let hit = matches();
       for (let i = 0; !hit && i < maxScans; i++) {
-        sim.scan();
+        advance(1);
         hit = matches();
       }
       results.expects.push({ step: stepNo, key: k, expected: v, actual: sim.get(k), ok: hit, t: sim.time, note: hit ? 'reached after ' + (sim.time - t0) + ' ms' : 'timeout after ' + limit + ' ms' });
@@ -680,9 +726,13 @@ function runScenario(program, scenario, types, { traceFromInit = false } = {}) {
     }
   }
   results.scans = sim.scans; results.time = sim.time;
-  results.timeline = sim.timeline; results.warnings = [...sim.warnings]; results.skipped = Object.values(program.blocks).filter(b => b.skipped.length).map(b => b.name + ': NW' + b.skipped.join(',NW') + ' not Ladder (skipped)');
-  results.final = {};
-  for (const k of sim.watchKeys(sim.watch)) { const v = sim.get(k); results.final[k] = traceValue(v); }
+  results.warnings = [...sim.warnings];
+  results.skipped = Object.values(program.blocks).filter(b => b.skipped.length).map(b => b.name + ': NW' + b.skipped.join(',NW') + ' skipped (non-LAD or incomplete LAD)');
+  if (trace) {
+    results.timeline = sim.timeline;
+    if (sim.timelineTruncated) results.timelineTruncated = true;
+    results.final = Object.fromEntries([...sim.watchKeys(sim.watch)].map(key => [key, traceValue(sim.get(key))]));
+  }
   return results;
 }
 const traceValue = value => typeof value === 'boolean' ? Number(value) : value === undefined ? 0 : value;
@@ -690,19 +740,21 @@ const norm = x => (typeof x === 'boolean' ? (x ? 1 : 0) : x === undefined ? 0 : 
 
 function formatResults(r) {
   const out = [];
-  out.push((r.ok ? 'PASS' : 'FAIL') + ' - ' + r.scans + ' scans, simulated ' + r.time + ' ms');
+  const label = { no_assertions: 'NO ASSERTIONS', incomplete: 'INCOMPLETE' }[r.status] || (r.ok ? 'PASS' : 'FAIL');
+  out.push(label + ' - ' + r.scans + ' scans, simulated ' + r.time + ' ms');
   for (const e of r.expects) out.push((e.ok ? '  ok   ' : '  FAIL ') + 'step ' + e.step + ' @' + e.t + 'ms  ' + e.key + ' expected ' + e.expected + ', got ' + e.actual + (e.note ? ' (' + e.note + ')' : ''));
-  if (r.timeline.length) {
+  if (r.timeline?.length) {
     out.push('TIMELINE (changes):');
     const byT = new Map();
     for (const c of r.timeline) { if (!byT.has(c.t)) byT.set(c.t, []); byT.get(c.t).push(c.key + ' ' + c.from + '->' + c.to); }
     let n = 0;
-    for (const [t, list] of byT) { if (n++ > 200) { out.push('  ... (' + (byT.size - 200) + ' more)'); break; } out.push('  ' + String(t).padStart(6) + ' ms  ' + list.join('   ')); }
+    for (const [t, list] of byT) { if (n++ >= 200) { out.push('  ... (' + (byT.size - 200) + ' more)'); break; } out.push('  ' + String(t).padStart(6) + ' ms  ' + list.join('   ')); }
   }
-  out.push('FINAL: ' + Object.entries(r.final).map(([k, v]) => k + '=' + v).join('  '));
+  if (r.timelineTruncated) out.push('! Timeline limited to ' + MAX_TIMELINE_EVENTS + ' transitions.');
+  if (r.final) out.push('FINAL: ' + Object.entries(r.final).map(([k, v]) => k + '=' + v).join('  '));
   for (const w of r.warnings) out.push('! ' + w);
   for (const w of r.skipped) out.push('! ' + w);
   return out.join('\n');
 }
 
-module.exports = { Simulator, calls, buildProgram, runScenario, formatResults, parseTime };
+module.exports = { Simulator, calls, buildProgram, runScenario, formatResults, parseTime, runScans };

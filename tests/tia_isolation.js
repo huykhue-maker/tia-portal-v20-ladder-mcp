@@ -53,7 +53,45 @@ module.exports = async function testTiaIsolation(withMcpServer) {
       assert(!connections.isError);
       const available = connections.structuredContent.modes.flatMap(mode => mode.pcInterfaces.map(pc => ({ ...pc, mode: mode.name }))).find(pc => pc.targetInterfaces.length);
       if (available) {
-        await denied('tia_download_and_online', { action: 'download', plcName: plcA, mode: available.mode, pcInterface: available.name, targetInterfaceIndex: 9999, targetAddress: '127.0.0.1' }, /targetInterfaceIndex/);
+        const manifestPath = path.join(directory, 'download-suite.json');
+        fs.writeFileSync(manifestPath, JSON.stringify({ entry: blockName, strictSymbols: true, cases: [{
+          name: 'Input switches output', steps: [{ set: { '#In1': true }, expect: { '#Flag': false } }],
+        }] }));
+        const prepare = { action: 'prepare_download', plcName: plcA, mode: available.mode, pcInterface: available.name,
+          targetAddress: '127.0.0.1', blocks: [blockName], manifestPath };
+        await success('tia_compile', { plcName: plcA });
+        await success('tia_save_project');
+        const liveSuite = { manifestPath, live: { plcName: plcA, blocks: [blockName] } };
+        const preview = await call('tia_test_ladder_project', { ...liveSuite, scope: 'affected', targetBlock: blockName });
+        assert(!preview.isError, preview.content[0].text);
+        assert.strictEqual(preview.structuredContent.selection.selectedOk, true);
+        assert.deepStrictEqual(preview.structuredContent.snapshot, { saved: true, reused: false, exported: 1 });
+        const acceptance = await call('tia_test_ladder_project', liveSuite);
+        assert(!acceptance.isError, acceptance.content[0].text);
+        assert.strictEqual(acceptance.structuredContent.ok, true);
+        assert.deepStrictEqual(acceptance.structuredContent.snapshot, { saved: true, reused: true, exported: 0 });
+        await denied('tia_download_and_online', { ...prepare, targetInterfaceIndex: 9999 }, /targetInterfaceIndex/);
+        const plan = await call('tia_download_and_online', prepare);
+        assert(!plan.isError && plan.structuredContent.ready, plan.content[0].text);
+        assert.strictEqual(plan.structuredContent.verification.passed, 1);
+        assert.strictEqual(plan.structuredContent.target.targetAddress, '127.0.0.1');
+        assert.strictEqual(plan.structuredContent.operatorApprovalRequired, true);
+        await success('tia_upsert_tags', { plcName: plcA, tags: [{ name: 'AfterPlan', type: 'Bool', address: '%M8.0' }] });
+        const dirty = await call('tia_test_ladder_project', liveSuite);
+        assert(!dirty.isError, dirty.content[0].text);
+        assert.deepStrictEqual(dirty.structuredContent.snapshot, { saved: false, reused: false, exported: 1 });
+        const confirm = { action: 'download', confirmationId: plan.structuredContent.confirmationId };
+        await denied('tia_download_and_online', confirm, /Save the TIA project|compiled revision/);
+        await denied('tia_download_and_online', confirm, /valid confirmationId/);
+        await success('tia_save_project');
+        const savedPlan = await call('tia_download_and_online', prepare);
+        assert(!savedPlan.isError && savedPlan.structuredContent.ready, savedPlan.content[0].text);
+        await success('tia_upsert_tags', { plcName: plcA, tags: [{ name: 'AfterSave', type: 'Bool', address: '%M8.1' }] });
+        await success('tia_save_project');
+        await denied('tia_download_and_online', { action: 'download', confirmationId: savedPlan.structuredContent.confirmationId }, /compiled revision/);
+        console.log('  [PASS] Prepared download rejects changed saved and unsaved revisions and refuses reuse.');
+      } else {
+        console.log('  [INFO] Download preparation fixture needs a local PC interface with a target; isolation continues.');
       }
       await denied('tia_download_and_online', { action: 'go_online', plcName: plcA, pcInterface: 'No Such Interface' }, /Exact PC interface name/);
       await createBlock(plcB);

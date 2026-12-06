@@ -1,0 +1,257 @@
+{
+  "motor-latch": {
+    "blocks": [
+      {
+        "name": "FB_MotorLatch",
+        "type": "FB",
+        "interface": {
+          "Input": [
+            {
+              "name": "Start",
+              "type": "Bool"
+            },
+            {
+              "name": "Stop",
+              "type": "Bool"
+            }
+          ],
+          "Output": [
+            {
+              "name": "Run",
+              "type": "Bool"
+            }
+          ]
+        },
+        "networks": [
+          "(NO(#Start) | NO(#Run)) & NC(#Stop) => COIL(#Run)"
+        ]
+      }
+    ],
+    "mutant": {
+      "block": "FB_MotorLatch",
+      "network": 1,
+      "dsl": "NO(#Start) | (NO(#Run) & NC(#Stop)) => COIL(#Run)",
+      "detectedBy": "MOTOR-03"
+    }
+  },
+  "start-delay": {
+    "blocks": [
+      {
+        "name": "FB_StartDelay",
+        "type": "FB",
+        "interface": {
+          "Input": [
+            {
+              "name": "Request",
+              "type": "Bool"
+            },
+            {
+              "name": "Cancel",
+              "type": "Bool"
+            }
+          ],
+          "Output": [
+            {
+              "name": "Ready",
+              "type": "Bool"
+            }
+          ]
+        },
+        "networks": [
+          "NO(#Request) & NC(#Cancel) => TON(#Delay, PT=T#200ms) => COIL(#Ready)"
+        ]
+      }
+    ],
+    "mutant": {
+      "block": "FB_StartDelay",
+      "network": 1,
+      "dsl": "NO(#Request) => TON(#Delay, PT=T#200ms) => COIL(#Ready)",
+      "detectedBy": "DELAY-02"
+    }
+  },
+  "batch-counter": {
+    "blocks": [
+      {
+        "name": "FB_BatchCounter",
+        "type": "FB",
+        "interface": {
+          "Input": [
+            {
+              "name": "Pulse",
+              "type": "Bool"
+            },
+            {
+              "name": "Reset",
+              "type": "Bool"
+            }
+          ],
+          "Output": [
+            {
+              "name": "Count",
+              "type": "Int"
+            },
+            {
+              "name": "BatchReady",
+              "type": "Bool"
+            }
+          ]
+        },
+        "networks": [
+          "NO(#Pulse) => CTU(#Counter, PV=3, R=NO(#Reset), CV=#Count) => COIL(#BatchReady)"
+        ]
+      }
+    ],
+    "mutant": {
+      "block": "FB_BatchCounter",
+      "network": 1,
+      "dsl": "NO(#Pulse) => CTU(#Counter, PV=3, CV=#Count) => COIL(#BatchReady)",
+      "detectedBy": "COUNT-03"
+    }
+  },
+  "hysteresis": {
+    "blocks": [
+      {
+        "name": "FB_Hysteresis",
+        "type": "FB",
+        "interface": {
+          "Input": [
+            {
+              "name": "Value",
+              "type": "Int"
+            }
+          ],
+          "Output": [
+            {
+              "name": "Alarm",
+              "type": "Bool"
+            }
+          ]
+        },
+        "networks": [
+          "GE(#Value, 80, Int) | (NO(#Alarm) & GT(#Value, 70, Int)) => COIL(#Alarm)"
+        ]
+      }
+    ],
+    "mutant": {
+      "block": "FB_Hysteresis",
+      "network": 1,
+      "dsl": "GE(#Value, 80, Int) | (NO(#Alarm) & GE(#Value, 70, Int)) => COIL(#Alarm)",
+      "detectedBy": "HYST-03"
+    }
+  },
+  "diverter": {
+    "blocks": [
+      {
+        "name": "FB_Diverter",
+        "type": "FB",
+        "interface": {
+          "Input": [
+            {
+              "name": "Permit",
+              "type": "Bool"
+            },
+            {
+              "name": "RequestA",
+              "type": "Bool"
+            },
+            {
+              "name": "RequestB",
+              "type": "Bool"
+            }
+          ],
+          "Output": [
+            {
+              "name": "OutA",
+              "type": "Bool"
+            },
+            {
+              "name": "OutB",
+              "type": "Bool"
+            }
+          ]
+        },
+        "networks": [
+          "NO(#Permit) & NO(#RequestA) => COIL(#OutA)",
+          "NO(#Permit) & NC(#RequestA) & NO(#RequestB) => COIL(#OutB)"
+        ]
+      }
+    ],
+    "mutant": {
+      "block": "FB_Diverter",
+      "network": 2,
+      "dsl": "NO(#Permit) & NO(#RequestB) => COIL(#OutB)",
+      "detectedBy": "DIV-02"
+    }
+  },
+  "quality-call": {
+    "blocks": [
+      {
+        "name": "FC_InRange",
+        "type": "FC",
+        "interface": {
+          "Input": [
+            {
+              "name": "Value",
+              "type": "Int"
+            },
+            {
+              "name": "Low",
+              "type": "Int"
+            },
+            {
+              "name": "High",
+              "type": "Int"
+            }
+          ],
+          "Output": [
+            {
+              "name": "Inside",
+              "type": "Bool"
+            }
+          ]
+        },
+        "networks": [
+          "GE(#Value, #Low, Int) & LE(#Value, #High, Int) => COIL(#Inside)"
+        ]
+      },
+      {
+        "name": "FB_Quality",
+        "type": "FB",
+        "interface": {
+          "Input": [
+            {
+              "name": "Present",
+              "type": "Bool"
+            },
+            {
+              "name": "Value",
+              "type": "Int"
+            }
+          ],
+          "Output": [
+            {
+              "name": "Accept",
+              "type": "Bool"
+            }
+          ],
+          "Temp": [
+            {
+              "name": "InRange",
+              "type": "Bool"
+            }
+          ]
+        },
+        "networks": [
+          "CALL(\"FC_InRange\", Value=#Value, Low=10, High=20, Inside=#InRange)",
+          "NO(#Present) & NO(#InRange) => COIL(#Accept)"
+        ]
+      }
+    ],
+    "mutant": {
+      "block": "FC_InRange",
+      "network": 1,
+      "dsl": "GE(#Value, #Low, Int) & LT(#Value, #High, Int) => COIL(#Inside)",
+      "detectedBy": "QUAL-01"
+    }
+  }
+}

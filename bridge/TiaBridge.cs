@@ -1,13 +1,17 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Security;
+using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
 using System.Web.Script.Serialization;
@@ -207,6 +211,8 @@ namespace TiaBridge
 
         private object Dispatch(string cmd, Dictionary<string, object> args)
         {
+            if (cmd == "connect" || cmd == "disconnect" || cmd == "open_project" || cmd == "create_project" || cmd == "close_project")
+                _downloadPlan = null;
             switch (cmd)
             {
                 case "status": return CmdStatus();
@@ -232,7 +238,10 @@ namespace TiaBridge
                 case "compile": return CmdCompile(args);
                 case "sim_launch": return CmdSimLaunch(args);
                 case "list_connections": return CmdListConnections(args);
-                case "download": return CmdDownload(args);
+                case "download_snapshot": return CmdDownloadSnapshot(args);
+                case "suite_snapshot": return CmdSuiteSnapshot(args);
+                case "prepare_download": return CmdPrepareDownload(args);
+                case "download": return CmdConfirmDownload(args);
                 case "online": return CmdOnline(args);
                 case "station_upload": return CmdStationUpload(args);
                 case "watch_table": return CmdWatchTable(args);
@@ -397,6 +406,8 @@ namespace TiaBridge
         {
             Dictionary<string, object> res = new Dictionary<string, object>();
             res["portalVersion"] = Program.PortalVersion;
+            res["bridgeBuild"] = Assembly.GetExecutingAssembly().ManifestModule.ModuleVersionId.ToString("D");
+            res["opennessAssemblyVersion"] = typeof(TiaPortal).Assembly.GetName().Version.ToString();
             res["user"] = Environment.UserDomainName + "\\" + Environment.UserName;
             res["inOpennessGroup"] = IsInOpennessGroup();
             res["connected"] = _tia != null;
@@ -1246,7 +1257,11 @@ namespace TiaBridge
             PlcTarget plc = ResolvePlc(args, true);
             bool enableSim = GetBool(args, "enableSimulation", true);
             bool includeHardware = GetBool(args, "includeHardware", false);
+            return CompilePlc(plc, enableSim, includeHardware);
+        }
 
+        private Dictionary<string, object> CompilePlc(PlcTarget plc, bool enableSim, bool includeHardware)
+        {
             if (enableSim)
             {
                 try { _project.IsSimulationDuringBlockCompilationEnabled = true; }
@@ -1373,45 +1388,304 @@ namespace TiaBridge
             return new Dictionary<string, object> { { "plc", plc.CpuItem.Name }, { "modes", modes } };
         }
 
-        private object CmdDownload(Dictionary<string, object> args)
+        private sealed class DownloadTarget
+        {
+            public PlcTarget Plc;
+            public DownloadProvider Provider;
+            public ConfigurationPcInterface Pc;
+            public int Index;
+            public string Name;
+            public string Address;
+        }
+
+        private sealed class DownloadPlan
+        {
+            public string Id;
+            public Project Project;
+            public string ProjectPath;
+            public string Revision;
+            public string Plc;
+            public string TargetInterface;
+            public bool OperatorApprovalRequired;
+            public int PcInterfaceNumber;
+            public DateTime ExpiresUtc;
+            public Dictionary<string, object> Options;
+        }
+
+        private DownloadPlan _downloadPlan;
+
+        private Dictionary<string, object> GetDownloadRevision()
+        {
+            EnsureProject();
+            if (_project.IsModified) throw new InvalidOperationException("Save the TIA project before preparing a download, then verify the saved revision.");
+            string projectPath = Path.GetFullPath(_project.Path.FullName);
+            string checksum;
+            using (var file = File.Open(projectPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var sha = SHA256.Create())
+                checksum = BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
+            string revision = string.Join("|", projectPath.ToUpperInvariant(), _project.CreationTime.Ticks.ToString(CultureInfo.InvariantCulture),
+                _project.LastModified.Ticks.ToString(CultureInfo.InvariantCulture), checksum);
+            return new Dictionary<string, object> { { "projectPath", projectPath }, { "revision", revision } };
+        }
+
+        private object CmdDownloadSnapshot(Dictionary<string, object> args)
+        {
+            _downloadPlan = null;
+            EnsureProject();
+            using (ExclusiveAccess access = _tia.ExclusiveAccess("MCP capture LAD for download verification"))
+            {
+                Dictionary<string, object> revision = GetDownloadRevision();
+                DownloadTarget target = ResolveDownloadTarget(args);
+                return new Dictionary<string, object>
+                {
+                    { "revision", revision["revision"] }, { "projectPath", revision["projectPath"] },
+                    { "plc", target.Plc.CpuItem.Name }, { "documents", ReadSuiteDocuments(args, access) }, { "tagData", CmdListTags(args) }
+                };
+            }
+        }
+
+        private object CmdSuiteSnapshot(Dictionary<string, object> args)
+        {
+            EnsureProject();
+            using (ExclusiveAccess access = _tia.ExclusiveAccess("MCP capture LAD suite"))
+            {
+                PlcTarget plc = ResolvePlc(args, true);
+                string revision = _project.IsModified ? null : (string)GetDownloadRevision()["revision"];
+                string knownRevision = GetStr(args, "knownRevision", "");
+                bool reused = revision != null && string.Equals(revision, knownRevision, StringComparison.Ordinal);
+                var output = new Dictionary<string, object>
+                {
+                    { "project", _project.Name }, { "plc", plc.CpuItem.Name }, { "revision", revision }, { "reused", reused }
+                };
+                if (!reused)
+                {
+                    output["documents"] = ReadSuiteDocuments(args, access);
+                    output["tagData"] = CmdListTags(args);
+                }
+                return output;
+            }
+        }
+
+        private List<object> ReadSuiteDocuments(Dictionary<string, object> args, ExclusiveAccess access)
+        {
+            string plcName = GetStr(args, "plcName", "");
+            var documents = new List<object>();
+            foreach (string field in new[] { "blocks", "udts" })
+            {
+                object raw;
+                ArrayList selection = args.TryGetValue(field, out raw) ? raw as ArrayList : null;
+                if (selection == null || (field == "blocks" && selection.Count == 0))
+                    throw new ArgumentException("Expected selected " + field + " for LAD verification.");
+                foreach (string name in selection.Cast<string>())
+                {
+                    if (access.IsCancellationRequested) throw new OperationCanceledException("LAD snapshot was cancelled in TIA Portal.");
+                    bool isBlock = field == "blocks";
+                    string file = Path.Combine(Path.GetTempPath(), "tia-suite-" + Guid.NewGuid().ToString("N") + ".xml");
+                    try
+                    {
+                        var export = new Dictionary<string, object> { { "plcName", plcName }, { "outPath", file }, { "format", "xml" } };
+                        export[isBlock ? "blockName" : "typeName"] = name;
+                        if (isBlock) CmdExportBlock(export);
+                        else CmdExportType(export);
+                        documents.Add(new { name = (isBlock ? "" : "UDT ") + name + ".xml", xml = File.ReadAllText(file) });
+                    }
+                    finally { if (File.Exists(file)) File.Delete(file); }
+                }
+            }
+            return documents;
+        }
+
+        private object CmdPrepareDownload(Dictionary<string, object> args)
+        {
+            _downloadPlan = null;
+            EnsureProject();
+            using (ExclusiveAccess access = _tia.ExclusiveAccess("MCP prepare PLC download"))
+            {
+                Dictionary<string, object> revision = GetDownloadRevision();
+                if (!string.Equals((string)revision["revision"], GetStr(args, "expectedRevision", ""), StringComparison.Ordinal))
+                    throw new InvalidOperationException("Project revision changed during LAD verification. Run prepare_download again.");
+                DownloadTarget target = ResolveDownloadTarget(args);
+                bool hardware = GetBool(args, "includeHardware", false);
+                Dictionary<string, object> compile = CompilePlc(target.Plc, false, hardware);
+                bool compileOk = CompileSucceeded(compile, "software") && (!hardware || CompileSucceeded(compile, "hardware"));
+                var output = new Dictionary<string, object> { { "ready", compileOk }, { "compile", compile } };
+                if (!compileOk) return output;
+                if (access.IsCancellationRequested) throw new OperationCanceledException("Download preparation was cancelled in TIA Portal.");
+                if (_project.IsModified) _project.Save();
+                revision = GetDownloadRevision();
+                var options = new Dictionary<string, object>
+                {
+                    { "plcName", GetStr(args, "plcName", "") }, { "mode", GetStr(args, "mode", "PN/IE") },
+                    { "pcInterface", target.Pc.Name }, { "targetInterfaceIndex", target.Index }, { "targetAddress", target.Address },
+                    { "includeHardware", hardware }, { "startAfterDownload", GetBool(args, "startAfterDownload", false) },
+                    { "allowStopModules", GetBool(args, "allowStopModules", false) },
+                    { "allowDifferentTargetConfiguration", GetBool(args, "allowDifferentTargetConfiguration", false) }
+                };
+                var plan = new DownloadPlan
+                {
+                    Id = Guid.NewGuid().ToString("N"), Project = _project, ProjectPath = (string)revision["projectPath"], Revision = (string)revision["revision"],
+                    Plc = target.Plc.CpuItem.Name, TargetInterface = target.Name, PcInterfaceNumber = target.Pc.Number,
+                    OperatorApprovalRequired = !IsDedicatedSimulationInterface(GetStr(args, "mode", "PN/IE"), target.Pc, target.Address),
+                    ExpiresUtc = DateTime.UtcNow.AddMinutes(5), Options = options
+                };
+                _downloadPlan = plan;
+                output["confirmationId"] = plan.Id;
+                output["projectPath"] = revision["projectPath"];
+                output["revision"] = plan.Revision;
+                output["plc"] = plan.Plc;
+                output["targetInterface"] = plan.TargetInterface;
+                output["expiresAt"] = plan.ExpiresUtc.ToString("o", CultureInfo.InvariantCulture);
+                output["target"] = options;
+                output["operatorApprovalRequired"] = plan.OperatorApprovalRequired;
+                return output;
+            }
+        }
+
+        private static bool CompileSucceeded(Dictionary<string, object> compile, string scope)
+        {
+            Dictionary<string, object> result = GetDict(compile, scope);
+            return GetInt(result, "errorCount", -1) == 0 &&
+                new[] { "Success", "Warning" }.Contains(GetStr(result, "state", ""), StringComparer.OrdinalIgnoreCase);
+        }
+
+        private object CmdConfirmDownload(Dictionary<string, object> args)
+        {
+            DownloadPlan plan = _downloadPlan;
+            if (plan == null || !string.Equals(plan.Id, GetStr(args, "confirmationId", ""), StringComparison.Ordinal))
+                throw new InvalidOperationException("Download requires a valid confirmationId from prepare_download.");
+            _downloadPlan = null; // Consume even on rejection so no uncertain operation is replayed.
+            if (DateTime.UtcNow >= plan.ExpiresUtc) throw new InvalidOperationException("Download confirmation expired. Run prepare_download again.");
+            EnsureProject();
+            if (plan.OperatorApprovalRequired)
+            {
+                using (ExclusiveAccess access = _tia.ExclusiveAccess("MCP validate PLC download target"))
+                    ValidateDownloadPlan(plan, access);
+                ConfirmWithWindowsOperator(plan);
+            }
+            using (ExclusiveAccess access = _tia.ExclusiveAccess("MCP verify confirmed PLC download"))
+            {
+                DownloadTarget target = ValidateDownloadPlan(plan, access);
+                return CmdDownload(plan.Options, target);
+            }
+        }
+
+        private DownloadTarget ValidateDownloadPlan(DownloadPlan plan, ExclusiveAccess access)
+        {
+            if (DateTime.UtcNow >= plan.ExpiresUtc)
+                throw new InvalidOperationException("Download confirmation expired. Run prepare_download again.");
+            if (!object.Equals(_project, plan.Project) ||
+                !string.Equals(GetDownloadRevision()["revision"] as string, plan.Revision, StringComparison.Ordinal))
+                throw new InvalidOperationException("Project differs from the compiled revision. Run prepare_download again.");
+            DownloadTarget target = ResolveDownloadTarget(plan.Options);
+            if (target.Plc.CpuItem.Name != plan.Plc || target.Pc.Number != plan.PcInterfaceNumber || target.Name != plan.TargetInterface)
+                throw new InvalidOperationException("PLC or interface changed after preparation. Run prepare_download again.");
+            if (access.IsCancellationRequested) throw new OperationCanceledException("Download was cancelled in TIA Portal.");
+            return target;
+        }
+
+        private static bool IsDedicatedSimulationInterface(string mode, ConfigurationPcInterface pc, string address)
+        {
+            return string.Equals(mode, "PN/IE", StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(pc.Name, "PLCSIM", StringComparison.OrdinalIgnoreCase) && pc.Number == 1 && string.IsNullOrEmpty(address);
+        }
+
+        [DllImport("Wtsapi32.dll", ExactSpelling = true, CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool WTSSendMessageW(IntPtr server, uint session, string title, uint titleLength,
+            string message, uint messageLength, uint style, uint timeout, out uint response, [MarshalAs(UnmanagedType.Bool)] bool wait);
+
+        private static void ConfirmWithWindowsOperator(DownloadPlan plan)
+        {
+            int session = Process.GetCurrentProcess().SessionId;
+            if (session == 0) throw new InvalidOperationException("PLC download requires an interactive Windows operator session.");
+            string title = "TIA Portal MCP - Confirm PLC download";
+            var opts = plan.Options;
+            string message = "Approve this PLC download?\r\n\r\n" +
+                "Project: " + plan.ProjectPath + "\r\n" +
+                "PLC: " + plan.Plc + "\r\n" +
+                "IP: " + GetStr(opts, "targetAddress", "") + "\r\n" +
+                "Adapter: " + GetStr(opts, "mode", "") + " / " + GetStr(opts, "pcInterface", "") + " / " + plan.TargetInterface + "\r\n" +
+                "Scope: " + (GetBool(opts, "includeHardware", false) ? "Hardware and software" : "Software") + "\r\n" +
+                "Allow STOP: " + GetBool(opts, "allowStopModules", false) + "\r\n" +
+                "Start after download: " + GetBool(opts, "startAfterDownload", false) + "\r\n" +
+                "Accept different target configuration: " + GetBool(opts, "allowDifferentTargetConfiguration", false);
+            const uint yesNo = 0x04, warning = 0x30, defaultNo = 0x100;
+            int remainingSeconds = (int)Math.Ceiling((plan.ExpiresUtc - DateTime.UtcNow).TotalSeconds);
+            if (remainingSeconds <= 0) throw new InvalidOperationException("Download confirmation expired.");
+            uint response;
+            bool shown = WTSSendMessageW(IntPtr.Zero, (uint)session, title, (uint)Encoding.Unicode.GetByteCount(title),
+                message, (uint)Encoding.Unicode.GetByteCount(message), yesNo | warning | defaultNo,
+                (uint)Math.Min(60, remainingSeconds), out response, true);
+            if (!shown)
+                throw new InvalidOperationException("Could not show the Windows operator confirmation.", new Win32Exception(Marshal.GetLastWin32Error()));
+            const uint yes = 6, timedOut = 32000;
+            if (response != yes) throw new OperationCanceledException(response == timedOut
+                ? "Windows operator confirmation timed out. Prepare a new download."
+                : "Operator declined the PLC download. Prepare a new download.");
+        }
+
+        private DownloadTarget ResolveDownloadTarget(Dictionary<string, object> args)
         {
             string requestedPlc = GetStr(args, "plcName", "");
             if (string.IsNullOrWhiteSpace(requestedPlc)) throw new ArgumentException("Download requires an explicit plcName.");
             string requestedPc = GetStr(args, "pcInterface", "");
             if (string.IsNullOrWhiteSpace(requestedPc)) throw new ArgumentException("Download requires an explicit pcInterface.");
-            bool simTarget = requestedPc.IndexOf("PLCSIM", StringComparison.OrdinalIgnoreCase) >= 0;
-            if (!simTarget && string.IsNullOrWhiteSpace(GetStr(args, "targetAddress", ""))) throw new ArgumentException("Physical PLC download requires targetAddress.");
             PlcTarget plc = ResolvePlc(args, true);
             DownloadProvider dp = plc.CpuItem.GetService<DownloadProvider>();
             if (dp == null) throw new InvalidOperationException("DownloadProvider not available.");
 
             string modeName = GetStr(args, "mode", "PN/IE");
-            string pcFilter = requestedPc;
             string targetAddrStr = GetStr(args, "targetAddress", "");
             int targetIdx = GetInt(args, "targetInterfaceIndex", 0);
-            bool startAfter = GetBool(args, "startAfterDownload", false);
-            bool includeHardware = GetBool(args, "includeHardware", false);
 
             ConfigurationMode mode = dp.Configuration.Modes.Find(modeName);
             if (mode == null) throw new InvalidOperationException("Connection mode '" + modeName + "' not found. Available: " + string.Join(", ", dp.Configuration.Modes.Select(m => m.Name).ToArray()));
 
-            ConfigurationPcInterface pc = mode.PcInterfaces.FirstOrDefault(p => string.Equals(p.Name, pcFilter, StringComparison.OrdinalIgnoreCase));
-            if (pc == null)
-            {
-                throw new InvalidOperationException("Exact PC interface name '" + pcFilter + "' not found. Available: " + string.Join(", ", mode.PcInterfaces.Select(x => x.Name).ToArray()));
-            }
-            if (pc.TargetInterfaces.Count == 0 && pc.Subnets.Count == 0) throw new InvalidOperationException("No target interface or subnet on " + pc.Name);
-
-            IConfiguration targetCfg = null;
-            ConfigurationAddress cfgAddr = null;
-            string targetName = "";
-
+            var matches = mode.PcInterfaces.Where(p => string.Equals(p.Name, requestedPc, StringComparison.OrdinalIgnoreCase)).ToArray();
+            if (matches.Length != 1)
+                throw new InvalidOperationException("Select an exact, unique PC interface from list_connections: " + requestedPc);
+            ConfigurationPcInterface pc = matches[0];
+            bool simTarget = IsDedicatedSimulationInterface(modeName, pc, targetAddrStr);
+            IPAddress address;
+            if ((!simTarget || targetAddrStr.Length != 0) && !IPAddress.TryParse(targetAddrStr, out address))
+                throw new ArgumentException("Download requires a valid targetAddress IP for this interface.");
+            string targetName;
             if (pc.TargetInterfaces.Count > 0)
             {
                 if (targetIdx < 0 || targetIdx >= pc.TargetInterfaces.Count) throw new ArgumentOutOfRangeException("targetInterfaceIndex", "Select an existing target interface index.");
+                targetName = pc.TargetInterfaces[targetIdx].Name;
+            }
+            else
+            {
+#if TIA_V16
+                if (targetIdx != 0 || pc.Subnets.Count != 1 || targetAddrStr.Length == 0)
+                    throw new InvalidOperationException("Subnet-only download requires one subnet, targetInterfaceIndex 0 and an explicit IP.");
+                targetName = pc.Subnets[0].Name;
+#else
+                throw new InvalidOperationException("Select a PN/IE interface with an explicit target interface.");
+#endif
+            }
+            return new DownloadTarget { Plc = plc, Provider = dp, Pc = pc, Index = targetIdx, Name = targetName, Address = targetAddrStr };
+        }
+
+        private object CmdDownload(Dictionary<string, object> args, DownloadTarget target)
+        {
+            PlcTarget plc = target.Plc;
+            DownloadProvider dp = target.Provider;
+            ConfigurationPcInterface pc = target.Pc;
+            int targetIdx = target.Index;
+            string targetAddrStr = target.Address;
+            bool startAfter = GetBool(args, "startAfterDownload", false);
+            bool includeHardware = GetBool(args, "includeHardware", false);
+
+            IConfiguration targetCfg = null;
+            ConfigurationAddress cfgAddr = null;
+            string targetName = target.Name;
+
+            if (pc.TargetInterfaces.Count > 0)
+            {
                 ConfigurationTargetInterface ti = pc.TargetInterfaces[targetIdx];
                 targetCfg = ti;
-                targetName = ti.Name;
                 if (!string.IsNullOrEmpty(targetAddrStr))
                 {
 #if TIA_V16
@@ -1423,25 +1697,13 @@ namespace TiaBridge
 #endif
                 }
             }
-            else if (pc.Subnets.Count > 0)
-            {
 #if TIA_V16
-                if (!string.IsNullOrEmpty(targetAddrStr))
-                {
-                    cfgAddr = pc.Subnets[0].Addresses.Find(targetAddrStr) ?? pc.Subnets[0].Addresses.Create(targetAddrStr);
-                    targetCfg = cfgAddr;
-                    targetName = pc.Subnets[0].Name;
-                }
-                else
-                {
-                    throw new InvalidOperationException("Download through a subnet-only PC interface ('" + pc.Name + "') requires targetAddress or a PN/IE target interface.");
-                }
-#else
-                // ConfigurationSubnet is not an IConfiguration in the V20 Openness API, so it
-                // cannot be passed to DownloadProvider.Download.
-                throw new InvalidOperationException("Download through a subnet-only PC interface ('" + pc.Name + "') is not supported by TIA Openness V20. Select a PN/IE target interface instead.");
-#endif
+            else
+            {
+                cfgAddr = pc.Subnets[0].Addresses.Find(targetAddrStr) ?? pc.Subnets[0].Addresses.Create(targetAddrStr);
+                targetCfg = cfgAddr;
             }
+#endif
 
             List<string> log = new List<string>();
             bool allowStop = GetBool(args, "allowStopModules", false);

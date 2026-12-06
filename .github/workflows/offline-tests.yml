@@ -10,4 +10,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: node server/tia_profile.js --check-readme
       - run: npm run test:offline

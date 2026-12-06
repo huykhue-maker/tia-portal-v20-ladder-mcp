@@ -283,6 +283,8 @@ namespace TiaBridge
         private object CmdEscapeHatch(Dictionary<string, object> args)
         {
             string action = GetStr(args, "action", "inspect").ToLowerInvariant();
+            if (action == "invoke" && string.Equals(GetStr(args, "method", ""), "Download", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Use prepare_download and download with confirmationId for PLC downloads.");
 
             if (action == "list_handles")
             {
@@ -924,6 +926,16 @@ namespace TiaBridge
 
             if (action == "run_sequence")
             {
+                bool requireRun = GetBool(args, "requireRun", false);
+                string expectedId = GetStr(args, "expectedInstanceId", "");
+                if (!string.IsNullOrEmpty(expectedId) && Convert.ToString(targetInst.ID, CultureInfo.InvariantCulture) != expectedId)
+                    throw new InvalidOperationException("The PLCSIM instance changed after verification was requested.");
+                Action ensureRunning = delegate()
+                {
+                    if (requireRun && !string.Equals(targetInst.OperatingState.ToString(), "Run", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("PLCSIM suite requires the selected virtual CPU to stay in RUN.");
+                };
+                ensureRunning();
                 targetInst.UpdateTagList(ETagListDetails.IOMCTDB, false);
                 ArrayList watchList = args.ContainsKey("watch") && args["watch"] is ArrayList ? (ArrayList)args["watch"] : new ArrayList();
                 ArrayList steps = args.ContainsKey("steps") && args["steps"] is ArrayList ? (ArrayList)args["steps"] : new ArrayList();
@@ -961,6 +973,7 @@ namespace TiaBridge
                 int stepIdx = 0;
                 foreach (object rawStep in steps)
                 {
+                    ensureRunning();
                     if (sw.ElapsedMilliseconds > maxTotalMs)
                     {
                         throw new TimeoutException("PLCSIM run_sequence exceeded timeoutMs (" + maxTotalMs + " ms) before step " + (stepIdx + 1) + ".");
@@ -1018,8 +1031,37 @@ namespace TiaBridge
                         takeSample();
                     }
 
-                    Dictionary<string, object> exp = GetDict(st, "expect");
                     double tol = st.ContainsKey("tolerance") ? Convert.ToDouble(st["tolerance"], CultureInfo.InvariantCulture) : 0.01;
+                    if (st.ContainsKey("until"))
+                    {
+                        Dictionary<string, object> until = GetDict(st, "until");
+                        if (until.Count != 1) throw new ArgumentException("PLCSIM until needs one signal.");
+                        KeyValuePair<string, object> goal = until.First();
+                        int waitLimit = GetInt(st, "untilTimeoutMs", 0);
+                        if (waitLimit < 0) throw new ArgumentException("PLCSIM untilTimeoutMs must be non-negative.");
+                        long deadline = sw.ElapsedMilliseconds + waitLimit;
+                        object actual = ReadSimSignal(targetInst, goal.Key);
+                        bool reached = CompareSimValues(actual, goal.Value, tol);
+                        while (!reached && sw.ElapsedMilliseconds < deadline)
+                        {
+                            ensureRunning();
+                            long remaining = Math.Min(deadline, maxTotalMs) - sw.ElapsedMilliseconds;
+                            if (sw.ElapsedMilliseconds >= maxTotalMs)
+                                throw new TimeoutException("PLCSIM run_sequence exceeded timeoutMs in until at step " + stepIdx + ".");
+                            Thread.Sleep((int)Math.Max(0, Math.Min(sampleIntervalMs, remaining)));
+                            if (sw.ElapsedMilliseconds > deadline) break;
+                            actual = ReadSimSignal(targetInst, goal.Key);
+                            reached = sw.ElapsedMilliseconds <= deadline && CompareSimValues(actual, goal.Value, tol);
+                        }
+                        if (!reached) allPassed = false;
+                        assertions.Add(new Dictionary<string, object>
+                        {
+                            { "step", stepIdx }, { "kind", "until" }, { "tMs", sw.ElapsedMilliseconds },
+                            { "signal", goal.Key }, { "expected", goal.Value }, { "actual", actual }, { "ok", reached }
+                        });
+                    }
+                    ensureRunning();
+                    Dictionary<string, object> exp = GetDict(st, "expect");
                     foreach (KeyValuePair<string, object> kv in exp)
                     {
                         object actual = ReadSimSignal(targetInst, kv.Key);
@@ -1028,6 +1070,7 @@ namespace TiaBridge
                         assertions.Add(new Dictionary<string, object>
                         {
                             { "step", stepIdx },
+                            { "kind", "expect" },
                             { "tMs", sw.ElapsedMilliseconds },
                             { "signal", kv.Key },
                             { "expected", kv.Value },
@@ -1036,6 +1079,7 @@ namespace TiaBridge
                         });
                     }
                 }
+                ensureRunning();
 
                 return new Dictionary<string, object>
                 {

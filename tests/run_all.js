@@ -45,6 +45,7 @@ function test(name, fn, group = 'offline') {
 async function withMcpServer(run, timeoutMs = 15000, preload, env = {}) {
   const serverPath = path.join(__dirname, '..', 'server', 'index.js');
   const child = spawn(process.execPath, [...(preload ? ['--require', preload] : []), serverPath], { stdio: ['pipe', 'pipe', 'pipe'], env: { ...process.env, TIA_PORTAL_VERSION: '20', ...env } });
+  const closed = new Promise(resolve => child.once('close', resolve));
   const pending = new Map();
   let buf = '';
   child.stdout.setEncoding('utf8');
@@ -72,9 +73,18 @@ async function withMcpServer(run, timeoutMs = 15000, preload, env = {}) {
     const init = await rpc('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } });
     assert.strictEqual(init.result.serverInfo.name, 'tia-portal-v' + (env.TIA_PORTAL_VERSION || '20') + '-mcp');
 
-    await run(rpc);
+    const send = (method, params, id) => child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+    await run(rpc, send);
   } finally {
-    child.kill();
+    child.stdin.end();
+    let forced = false;
+    const watchdog = setTimeout(() => {
+      forced = true;
+      child.kill();
+    }, 5000);
+    await closed;
+    clearTimeout(watchdog);
+    assert(!forced, 'MCP server did not shut down after its stdio input closed');
   }
 }
 
@@ -82,6 +92,66 @@ async function main() {
   console.log('=== TIA Portal V20 MCP & Ladder Engine Test Suite ===');
   await test('Offline project runner: CLI, MCP, JUnit, independent cases and diagnostics', () =>
     require('./project')(withMcpServer));
+  await test('Live suite: saved revision reuses XML, dirty revisions refresh, and PLC scope stays exact', () =>
+    require('./project').testLiveProject());
+  await test('PLCSIM suite replays virtual inputs, aligns until and expect, and detects unavailable or incomplete reports', () =>
+    require('./plcsim_suite')());
+  await test('LAD benchmark replays reference and negative controls, scores revisions and imports token usage', () =>
+    require('./benchmark')());
+  await test('Download preparation verifies strict LAD cases before compiling and takes a sealed confirmation', () =>
+    require('./bridge_workflow').testPrepare());
+  await test('Bridge timeout reports an uncertain mutation and lets the original call finish before accepting more work', () =>
+    require('./bridge_workflow').testTimeout());
+
+  await test('Offline MCP: dry-run input validation, coverage and bounded timeline', async () => {
+    await withMcpServer(async rpc => {
+      const entry = 'FB_Toggle';
+      const inlineBlocks = [{ name: entry, networks: ['NC(#Flip) => COIL(#Flip)'] }];
+      const run = async (steps, format, extra = {}) => (await rpc('tools/call', {
+        name: 'tia_dry_run_ladder', arguments: { entry, inlineBlocks, scenario: { watch: ['#Flip'], steps }, format, ...extra },
+      })).result;
+      for (const value of [-1, '-1ms', 0.5, null, 'invalid']) {
+        const result = await run([{ run: value, expect: { '#Flip': false } }]);
+        assert(result.isError && /step 1: invalid run/.test(result.content[0].text));
+      }
+      const budget = await run([{ run: 100_001, expect: { '#Flip': false } }]);
+      assert(budget.isError && /100000 scans/.test(budget.content[0].text));
+      const noAssertions = await run([{ run: 1 }]);
+      assert.strictEqual(noAssertions.structuredContent.status, 'no_assertions');
+      assert.strictEqual(noAssertions.structuredContent.ok, false);
+      assert.match(noAssertions.content[0].text, /^NO ASSERTIONS/);
+      for (const invalid of [{ init: [], steps: [] }, { watch: [42], steps: [] }]) {
+        const malformed = await run([], 'summary', { scenario: invalid });
+        assert(malformed.isError && /must be/.test(malformed.content[0].text));
+      }
+      const summary = (await run([{ run: 1, expect: { '#Flip': false } }], 'summary')).structuredContent;
+      assert.strictEqual(summary.status, 'failed');
+      assert.strictEqual(summary.firstFailure.actual, true);
+      assert(!Object.hasOwn(summary, 'timeline'));
+      const full = (await run([{ run: 10_001, expect: { '#Flip': true } }])).structuredContent;
+      assert.strictEqual(full.status, 'passed');
+      assert.strictEqual(full.timeline.length, 10_000);
+      assert.strictEqual(full.timelineTruncated, true);
+      assert.strictEqual(full.final['#Flip'], 1);
+
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'tia-unsupported-dry-run-'));
+      try {
+        const file = path.join(directory, 'FB_Toggle.xml');
+        const { xml } = B.createBlockXml({
+          name: entry, type: 'FB',
+          interface: { Input: [{ name: 'In', type: 'Bool' }], Output: [{ name: 'Flip', type: 'Bool' }] },
+          networks: [{ dsl: 'NO(#In) => COIL(#Flip)' }],
+        });
+        fs.writeFileSync(file, xml.replace('<Part Name="Contact"', '<Part Name="UnknownVendorPart"'));
+        const incomplete = await run([{ run: 1, expect: { '#Flip': false } }], 'summary', { inlineBlocks: [], xmlPaths: [file] });
+        assert.strictEqual(incomplete.structuredContent.status, 'incomplete');
+        assert.strictEqual(incomplete.structuredContent.ok, false);
+        assert.match(incomplete.structuredContent.skipped[0], /FB_Toggle: NW1 skipped/);
+      } finally {
+        fs.rmSync(directory, { recursive: true, force: true });
+      }
+    });
+  });
   await test('Typed LAD project: DB defaults, tag table and strict symbol diagnostics', () =>
     require('./project_symbols')(withMcpServer));
   await test('Offline baseline comparison: intermediate divergence, initial state, CLI, MCP and JUnit', () =>
@@ -236,6 +306,27 @@ async function main() {
       assert(JSON.parse(results[1].result.content[0].text).ok);
       assert.deepStrictEqual(order, ['status', 'suite']);
     }, 15000, path.join(__dirname, 'fixtures', 'delayed-bridge.js'));
+  });
+
+  await test('MCP cancellation removes a queued call before any side effects', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'tia-cancellation-'));
+    try {
+      await withMcpServer(async (rpc, send) => {
+        const first = rpc('tools/call', { name: 'tia_status', arguments: {} });
+        const outXmlPath = path.join(directory, 'CancelMe.xml');
+        send('tools/call', { name: 'tia_create_ladder_block', arguments: {
+          type: 'FB', name: 'CancelMe', importToTia: false, outXmlPath,
+          interface: { Output: [{ name: 'Flag', type: 'Bool' }] }, networks: [{ dsl: 'COIL(#Flag)' }],
+        } }, 'cancel-me');
+        send('notifications/cancelled', { requestId: 'cancel-me' });
+        const manifestPath = path.join(__dirname, '..', 'examples', 'inspection', 'suite.json');
+        assert((await rpc('tools/call', { name: 'tia_test_ladder_project', arguments: { manifestPath } })).result.structuredContent.ok);
+        assert((await first).result.isError);
+        assert(!fs.existsSync(outXmlPath));
+      }, 15000, path.join(__dirname, 'fixtures', 'delayed-bridge.js'));
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   await test('Temp resets per OB scan and FB call; Initial_Call and OB system inputs', () => {
@@ -608,12 +699,21 @@ async function main() {
       const st = await rpc('tools/call', { name: 'tia_status', arguments: {} });
       assert(!st.result.isError, 'tia_status error: ' + st.result.content[0].text);
       assert(st.result.content[0].text.includes('OPENNESS ACCESSIBLE: true'), 'Expected TiaBridge opennessAccessible=true');
+      const status = st.result.structuredContent;
+      assert.match(status.bridgeBuild, /^[a-f0-9-]{36}$/i);
+      assert.match(status.opennessAssemblyVersion, /^20\./);
+      assert.match(status.serverBuild.sourceSha256, /^[a-f0-9]{64}$/);
+      assert.strictEqual(status.capabilities.toolCount, 31);
+      assert(status.diagnostics.recentCommands.some(row => row.command === 'status'));
+      assert(status.diagnostics.recentQueue.some(row => row.tool === 'tia_status'));
       const noProjectClose = await rpc('tools/call', { name: 'tia_close_project', arguments: { disconnect: true } });
       assert(!noProjectClose.result.isError, noProjectClose.result.content[0].text);
 
       // Smoke test new bridge tools that do not require an open TIA project
       const eh = await rpc('tools/call', { name: 'tia_escape_hatch', arguments: { action: 'list_handles' } });
       assert(!eh.result.isError, 'tia_escape_hatch(list_handles) failed: ' + eh.result.content[0].text);
+      const bypass = await rpc('tools/call', { name: 'tia_escape_hatch', arguments: { action: 'invoke', method: 'Download' } });
+      assert(bypass.result.isError && /prepare_download/.test(bypass.result.content[0].text));
 
       const simRt = await rpc('tools/call', { name: 'tia_plcsim_runtime', arguments: { action: 'status' } });
       assert(!simRt.result.isError, 'tia_plcsim_runtime(status) failed: ' + simRt.result.content[0].text);
@@ -1244,6 +1344,19 @@ async function main() {
     assert.strictEqual(res.json.groupFilter, 'Motion');
     assert(client.udtsCache.UDT_Axis, 'UDT_Axis should be cached in udtsCache');
     assert(!calls.some(c => c.cmd === 'export_block' && c.args.blockName === 'FB_Other'));
+    const originalCall = client.call;
+    client.call = async (cmd, args) => {
+      if (cmd === 'export_block') {
+        calls.push({ cmd, args });
+        throw new Error('Mock export refused');
+      }
+      return originalCall(cmd, args);
+    };
+    calls.length = 0;
+    const bounded = await handleTool('tia_project_blueprint', { group: 'Motion', maxLearnBlocks: 1 });
+    assert.strictEqual(bounded.json.learnedBlocksCount, 0);
+    assert.strictEqual(bounded.json.interfaceLearning.attempts, 1);
+    assert.strictEqual(calls.filter(c => c.cmd.startsWith('export_')).length, 1);
   });
 
   if (suite === 'tia-isolation') {

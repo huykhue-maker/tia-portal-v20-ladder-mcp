@@ -1,0 +1,14 @@
+{
+  "entry": "FB_StartDelay",
+  "strictSymbols": true,
+  "requirements": [
+    {"id":"DELAY-01","description":"Ready bật khi Request đủ 200 ms."},
+    {"id":"DELAY-02","description":"Cancel trong khi chờ buộc đếm lại từ đầu."},
+    {"id":"DELAY-03","description":"Ready tắt khi mất Request hoặc Cancel bật."}
+  ],
+  "cases": [
+    {"name":"Kiểm tra sát ngưỡng","requirementIds":["DELAY-01"],"steps":[{"set":{"#Request":true},"run":4,"expect":{"#Ready":false}},{"run":1,"expect":{"#Ready":true}}],"scanMs":50},
+    {"name":"Hủy trong lúc đang đếm","requirementIds":["DELAY-02"],"steps":[{"set":{"#Request":true},"run":3,"expect":{"#Ready":false}},{"set":{"#Cancel":true},"run":3,"expect":{"#Ready":false}},{"set":{"#Cancel":false},"run":4,"expect":{"#Ready":false}},{"run":1,"expect":{"#Ready":true}}],"scanMs":50},
+    {"name":"Tắt Ready sau khi timer đã đạt","requirementIds":["DELAY-03"],"steps":[{"set":{"#Request":true},"run":5,"expect":{"#Ready":true}},{"set":{"#Cancel":true},"run":1,"expect":{"#Ready":false}},{"set":{"#Cancel":false},"run":5,"expect":{"#Ready":true}},{"set":{"#Request":false},"run":1,"expect":{"#Ready":false}}],"scanMs":50}
+  ]
+}

@@ -1,13 +1,19 @@
 {
   "name": "tia-portal-v20-ladder-mcp",
-  "version": "1.0.0",
-  "description": "Model Context Protocol (MCP) Server for Siemens TIA Portal V20, specialized exclusively for Ladder Logic (LAD).",
+  "version": "1.3.0",
+  "description": "Model Context Protocol (MCP) server for Siemens TIA Portal V20 & V16 (S7-1200/S7-1500) with a 2-way Ladder DSL, in-RAM scan-cycle simulator, offline regression testing, SCL/Watch Table/PROFINET tooling, and operator-gated PLC download.",
   "main": "server/index.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp.git"
+  },
+  "homepage": "https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp#readme",
   "scripts": {
     "start": "node server/index.js",
     "test": "node tests/run_all.js",
     "test:offline": "node tests/run_all.js offline",
     "test:project": "node server/test-project.js",
+    "benchmark:lad": "node benchmarks/lad/run.js",
     "test:tia-isolation": "node tests/run_all.js tia-isolation",
     "test:tia": "node tests/run_all.js tia",
     "test:tia-v16": "node tests/tia_v16_smoke.js",
@@ -19,11 +25,16 @@
     "siemens",
     "tia-portal",
     "tia-portal-v20",
+    "tia-portal-v16",
+    "tia-openness",
     "ladder",
     "lad",
+    "scl",
     "plc",
     "s7-1200",
-    "s7-1500"
+    "s7-1500",
+    "plcsim",
+    "industrial-automation"
   ],
   "author": "huykhue-maker",
   "license": "MIT"

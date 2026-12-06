@@ -81,6 +81,11 @@ module.exports = async function testProjectComparison(withMcpServer) {
       });
       assert(!result.isError, result.content[0].text);
       assert.deepEqual(result.structuredContent.comparison, diff.comparison);
+      const summary = (await rpc('tools/call', {
+        name: 'tia_test_ladder_project', arguments: { manifestPath: file, baselineBlockDir: 'before' },
+      })).result.structuredContent;
+      assert.equal(summary.ok, false);
+      assert.deepEqual(summary.comparison.failures[0].firstDifference, diff.comparison.cases[0].firstDifference);
     });
 
     variant('after', baseline, 13);

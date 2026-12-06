@@ -11,6 +11,9 @@ const AST = require('./ast');
 const { compareCase, formatDifference } = require('./project_compare');
 const { createSymbols, membersOf, validateOperand, acceptsValue } = require('./project_symbols');
 
+const MAX_SUITE_SCANS = 500_000;
+const MAX_SUMMARY_DETAILS = 10;
+
 function* xmlFiles(directory) {
   for (const name of fs.readdirSync(directory).sort()) {
     const file = path.join(directory, name);
@@ -20,14 +23,20 @@ function* xmlFiles(directory) {
   }
 }
 
-function loadBlocks(directory) {
+function* xmlDocuments(directory) {
+  for (const file of xmlFiles(directory)) yield { name: path.relative(directory, file), file };
+}
+
+function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [], label = directory }) {
   const reads = new Map();
   const dependencies = new Map();
   const symbols = createSymbols();
   const sourceFiles = new Map();
-  for (const file of xmlFiles(directory)) {
+  symbols.addTagRows(tags);
+  for (const document of documents) {
+    const { name: sourceName } = document;
     try {
-      const src = fs.readFileSync(file, 'utf8');
+      const src = document.xml ?? fs.readFileSync(document.file, 'utf8');
       const root = X.parse(src);
       const tables = X.kids(root, 'SW.Tags.PlcTagTable');
       for (const table of tables) symbols.addTags(table);
@@ -54,13 +63,13 @@ function loadBlocks(directory) {
       // Keep the decoded networks and interface; release the source XML and syntax tree.
       const { doc, ...decoded } = block;
       reads.set(name, decoded);
-      sourceFiles.set(name, path.relative(directory, file));
+      sourceFiles.set(name, sourceName);
       dependencies.set(name, refs);
     } catch (error) {
-      throw new Error(path.relative(directory, file) + ': ' + error.message);
+      throw new Error(sourceName + ': ' + error.message);
     }
   }
-  if (!reads.size) throw new Error('No block XML files in ' + directory);
+  if (!reads.size) throw new Error('No LAD block XML in ' + label);
   const checked = new Set();
   const active = new Set();
   function visit(name) {
@@ -89,7 +98,7 @@ function loadBlocks(directory) {
 function validateScenario(test, entry, resolve) {
   if (!Array.isArray(test.steps) || !test.steps.length) throw new Error('Expected non-empty steps');
   for (const field of Object.keys(test)) {
-    if (!['name', 'entry', 'scanMs', 'watch', 'init', 'steps'].includes(field)) throw new Error('Unknown case field ' + field);
+    if (!['name', 'entry', 'scanMs', 'watch', 'init', 'steps', 'requirementIds'].includes(field)) throw new Error('Unknown case field ' + field);
   }
   if (test.init !== undefined && (!test.init || typeof test.init !== 'object' || Array.isArray(test.init))) throw new Error('init must be a variable map');
   if (test.watch !== undefined && !Array.isArray(test.watch)) throw new Error('watch must be an array of variables');
@@ -123,27 +132,77 @@ function validateScenario(test, entry, resolve) {
       if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error(label + ': expected a variable map');
       checkKeys(values, label + ' ' + field);
     }
-    if (step.run !== undefined) {
-      const duration = typeof step.run === 'string' ? S.parseTime(step.run) : null;
-      const valid = duration !== null ? duration >= 0 : Number.isSafeInteger(step.run) && step.run >= 0;
-      if (!valid) throw new Error(label + ': invalid run');
-    }
-    if (step.tolerance !== undefined && (!Number.isFinite(step.tolerance) || step.tolerance < 0)) throw new Error(label + ': invalid tolerance');
-    if (step.timeout !== undefined && !step.until) throw new Error(label + ': timeout requires until');
   }
 }
 
-function runProject(manifestPath, opts = {}) {
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8').replace(/^\uFEFF/, ''));
+function readManifest(manifestPath) {
+  return parseManifest(fs.readFileSync(manifestPath, 'utf8'));
+}
+
+function parseManifest(text) {
+  const manifest = JSON.parse(text.replace(/^\uFEFF/, ''));
   if (!manifest || !Array.isArray(manifest.cases) || !manifest.cases.length) throw new Error('Expected non-empty cases in project manifest');
   if (manifest.strictSymbols !== undefined && typeof manifest.strictSymbols !== 'boolean') throw new Error('strictSymbols must be a boolean');
+  validateRequirements(manifest);
+  return manifest;
+}
+
+function validateRequirements(manifest) {
+  if (manifest.requirements !== undefined && !Array.isArray(manifest.requirements)) {
+    throw new Error('requirements must be an array of {id, description}');
+  }
+  const known = new Set();
+  for (const requirement of manifest.requirements || []) {
+    const { id, description } = requirement || {};
+    if (typeof id !== 'string' || !id || id !== id.trim() || typeof description !== 'string' || !description.trim()) {
+      throw new Error('Each requirement needs a non-empty id and description');
+    }
+    if (known.has(id)) throw new Error('Duplicate requirement ID: ' + id);
+    known.add(id);
+  }
+  for (const test of manifest.cases) {
+    if (test?.requirementIds === undefined) continue;
+    const ids = test.requirementIds;
+    if (!Array.isArray(ids) || new Set(ids).size !== ids.length) {
+      throw new Error('Case ' + JSON.stringify(test.name) + ': requirementIds must be an array of distinct requirement IDs');
+    }
+    for (const id of ids) {
+      if (!known.has(id)) throw new Error('Case ' + JSON.stringify(test.name) + ': unknown requirement ID ' + JSON.stringify(id));
+    }
+  }
+}
+
+function evaluateRequirements(requirements, cases) {
+  const casesById = new Map(requirements.map(({ id }) => [id, []]));
+  for (const test of cases) {
+    for (const id of test.requirementIds || []) casesById.get(id).push({ name: test.name, status: test.status });
+  }
+  const counts = { passed: 0, failed: 0, unverified: 0, untested: 0, total: requirements.length };
+  const items = requirements.map(({ id, description }) => {
+    const tests = casesById.get(id);
+    let status = 'passed';
+    if (!tests.length) status = 'untested';
+    else if (tests.some(test => test.status === 'failed')) status = 'failed';
+    else if (tests.some(test => test.status !== 'passed')) status = 'unverified';
+    counts[status]++;
+    return { id, description, status, cases: tests };
+  });
+  return { counts, items };
+}
+
+function runProject(manifestPath, { manifest = readManifest(manifestPath), baselineBlockDir, candidate, trace = true, targetBlock, targetSymbol, scope = 'full' } = {}) {
   const baseDir = path.dirname(path.resolve(manifestPath));
-  const baselineDir = opts.baselineBlockDir === undefined ? manifest.baselineBlockDir : opts.baselineBlockDir;
+  const baselineDir = baselineBlockDir === undefined ? manifest.baselineBlockDir : baselineBlockDir;
   const tolerance = manifest.compareTolerance ?? 0;
   if (manifest.compareTolerance !== undefined && (!Number.isFinite(manifest.compareTolerance) || tolerance < 0)) {
     throw new Error('compareTolerance must be a finite non-negative number');
   }
   const compare = baselineDir !== undefined;
+  if (!['full', 'affected'].includes(scope)) throw new Error('Expected suite scope full or affected');
+  if (scope === 'affected' && ![targetBlock, targetSymbol].some(value => typeof value === 'string' && value.trim())) {
+    throw new Error('Affected scope needs targetBlock or targetSymbol');
+  }
+  if (scope === 'affected' && compare) throw new Error('Baseline comparison requires full suite scope');
   if (compare) {
     if (typeof baselineDir !== 'string' || !baselineDir.trim()) throw new Error('baselineBlockDir must be a non-empty path');
     for (const test of manifest.cases) {
@@ -151,12 +210,13 @@ function runProject(manifestPath, opts = {}) {
     }
   }
 
-  const blockDir = path.resolve(baseDir, manifest.blockDir || 'blocks');
-  const report = runCaseSet(blockDir, manifest, opts, compare);
+  const options = { scope, compare, trace: trace || compare, scanBudget: { remaining: MAX_SUITE_SCANS }, targetBlock, targetSymbol };
+  const source = candidate || { directory: path.resolve(baseDir, manifest.blockDir || 'blocks') };
+  const report = runCaseSet(source, manifest, options);
   if (compare) {
     let baseline;
     try {
-      baseline = runCaseSet(path.resolve(baseDir, baselineDir), manifest, opts, true);
+      baseline = runCaseSet({ directory: path.resolve(baseDir, baselineDir) }, manifest, options);
     } catch (error) {
       throw new Error('Could not load baseline ' + baselineDir + ': ' + error.message, { cause: error });
     }
@@ -177,8 +237,8 @@ function runProject(manifestPath, opts = {}) {
   return report;
 }
 
-function runCaseSet(directory, manifest, opts, compare) {
-  const { reads, symbols, sourceFiles } = loadBlocks(directory);
+function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targetBlock, targetSymbol }) {
+  const { reads, symbols, sourceFiles } = loadBlocks(source);
   const blocks = [...reads.values()];
   const resolvers = new Map();
   if (manifest.strictSymbols) {
@@ -198,7 +258,8 @@ function runCaseSet(directory, manifest, opts, compare) {
       }
     }
   }
-  const analysis = A.analyze(blocks, { ...opts, cases: manifest.cases, entry: manifest.entry });
+  const analysis = A.analyze(blocks, { targetBlock, targetSymbol, cases: manifest.cases, entry: manifest.entry });
+  const selected = scope === 'affected' ? new Set(analysis.impact?.suggestedCases) : null;
   const program = S.buildProgram(blocks, manifest.entry);
   program.resolveGlobal = op => symbols.resolve(op);
   const cases = [];
@@ -207,17 +268,32 @@ function runCaseSet(directory, manifest, opts, compare) {
     if (!test || typeof test.name !== 'string' || !test.name.trim() || names.has(test.name)) throw new Error('Each case needs a distinct non-empty name');
     names.add(test.name);
     const entry = test.entry === undefined ? manifest.entry : test.entry;
+    const details = { name: test.name, entry, ...(test.requirementIds?.length && { requirementIds: test.requirementIds }) };
+    if (selected && !selected.has(test.name)) {
+      cases.push({ ...details, status: 'skipped' });
+      continue;
+    }
     try {
       if (!reads.has(entry)) throw new Error('Unknown entry block: ' + entry);
       validateScenario(test, reads.get(entry), resolvers.get(entry));
-      const result = S.runScenario({ ...program, entry }, test, undefined, { traceFromInit: compare });
+      const result = S.runScenario({ ...program, entry }, test, undefined, { traceFromInit: compare, trace, scanBudget });
       if (!result.expects.length) throw new Error('Case needs at least one expect or until assertion');
-      cases.push({ name: test.name, entry, status: result.ok ? 'passed' : 'failed', result });
+      const unsupported = result.warnings.find(warning => warning.startsWith('cannot simulate '));
+      if (unsupported) throw new Error(unsupported);
+      if (compare && result.timelineTruncated) throw new Error('Timeline limit reached. Narrow the watch list or split the case before comparing.');
+      cases.push({ ...details, status: result.ok ? 'passed' : 'failed', result });
     } catch (error) {
-      cases.push({ name: test.name, entry, status: 'error', message: error.message });
+      cases.push({ ...details, status: 'error', message: error.message });
     }
   }
-  return { ok: !analysis.summary.error && cases.every(c => c.status === 'passed'), blocks: [...reads.keys()], analysis, cases };
+  const coverage = manifest.requirements?.length ? evaluateRequirements(manifest.requirements, cases) : undefined;
+  const executed = cases.filter(test => test.status !== 'skipped');
+  const executedOk = !analysis.summary.error && executed.length > 0 && executed.every(test => test.status === 'passed');
+  const ok = scope === 'full' && executedOk && (!coverage || coverage.counts.passed === coverage.counts.total);
+  return {
+    ok, blocks: [...reads.keys()], analysis, cases, ...(coverage && { coverage }),
+    ...(selected && { selection: { scope, selectedOk: executed.length ? executedOk : null, executed: executed.length, skipped: cases.length - executed.length } }),
+  };
 }
 
 function caseDetails(c) {
@@ -235,11 +311,77 @@ function comparisonDetails(test) {
   ].filter(Boolean).join('\n');
 }
 
+function summarizeReport(report) {
+  const cases = report.cases.filter(test => test.status === 'failed' || test.status === 'error');
+  const summary = {
+    ok: report.ok,
+    ...(report.source && { source: report.source }),
+    blocks: report.blocks.length,
+    passed: report.cases.filter(test => test.status === 'passed').length,
+    total: report.cases.length,
+    analysis: report.analysis.summary,
+    ...(report.selection && { selection: report.selection }),
+    ...(report.snapshot && { snapshot: report.snapshot }),
+  };
+  const findings = report.analysis.findings;
+  if (report.analysis.summary.error || report.analysis.summary.warning) {
+    summary.findings = findings.filter(finding => finding.level === 'error')
+      .concat(findings.filter(finding => finding.level === 'warning')).slice(0, MAX_SUMMARY_DETAILS);
+  }
+  const warned = report.cases.filter(test => test.result?.warnings.length);
+  if (warned.length) summary.runtimeWarnings = warned.slice(0, MAX_SUMMARY_DETAILS).map(test => ({
+    name: test.name, entry: test.entry, warnings: test.result.warnings.slice(0, MAX_SUMMARY_DETAILS),
+  }));
+  if (cases.length) {
+    summary.failures = cases.slice(0, MAX_SUMMARY_DETAILS).map(test => {
+      const failed = test.result?.expects.filter(assertion => !assertion.ok) || [];
+      return { name: test.name, entry: test.entry, status: test.status, error: test.message,
+        ...(test.requirementIds && { requirementIds: test.requirementIds }),
+        firstFailure: failed[0], failedAssertions: failed.length };
+    });
+  }
+  if (report.analysis.impact) {
+    const { affectedBlocks, suggestedCases, networks } = report.analysis.impact;
+    summary.impact = {
+      affectedBlocks: affectedBlocks.slice(0, MAX_SUMMARY_DETAILS),
+      suggestedCases: suggestedCases.slice(0, MAX_SUMMARY_DETAILS),
+      networks: networks.slice(0, MAX_SUMMARY_DETAILS),
+      networkCount: networks.length,
+    };
+  }
+  if (report.comparison) {
+    const { ok, cases, baseline } = report.comparison;
+    summary.comparison = {
+      ok,
+      baselineAnalysis: baseline.analysis.summary,
+      matched: cases.filter(test => test.status === 'matched').length,
+      total: cases.length,
+      failures: cases.filter(test => test.status !== 'matched' || test.baselineStatus !== 'passed').slice(0, MAX_SUMMARY_DETAILS),
+    };
+  }
+  if (report.coverage) {
+    const { counts, items } = report.coverage;
+    const ids = { passed: [], failed: [], unverified: [], untested: [] };
+    for (const item of items) ids[item.status].push(item.id);
+    summary.coverage = { counts, ids };
+  }
+  return summary;
+}
+
 function formatReport(report, format = 'text') {
   if (format === 'json') return JSON.stringify(report, null, 2);
   if (format === 'junit') {
+    if (report.selection) throw new Error('JUnit requires full suite scope');
     const tests = [{ name: 'Static analysis', status: report.analysis.summary.error ? 'failed' : 'passed', details: A.formatAnalysis(report.analysis) },
       ...report.cases.map(c => ({ name: c.name, status: c.status, details: caseDetails(c) }))];
+    for (const requirement of report.coverage?.items || []) {
+      const { id, description, status, cases } = requirement;
+      tests.push({
+        name: 'Requirement ' + id,
+        status: status === 'passed' || status === 'failed' ? status : 'error',
+        details: description + '\n' + status + (cases.length ? '\n' + cases.map(test => test.name + ': ' + test.status).join('\n') : ''),
+      });
+    }
     if (report.comparison) {
       const baseline = report.comparison.baseline.analysis;
       tests.push({ name: 'Baseline static analysis', status: baseline.summary.error ? 'failed' : 'passed', details: A.formatAnalysis(baseline) });
@@ -257,7 +399,14 @@ function formatReport(report, format = 'text') {
       }).join('\n') + '\n</testsuite>';
   }
   if (format !== 'text') throw new Error('Expected report format text, json or junit');
-  const lines = [(report.ok ? 'PASS' : 'FAIL') + ' | ' + report.blocks.length + ' blocks | ' + report.cases.filter(c => c.status === 'passed').length + '/' + report.cases.length + ' cases passed', A.formatAnalysis(report.analysis)];
+  const lines = [(report.selection ? 'AFFECTED ONLY' : report.ok ? 'PASS' : 'FAIL') + ' | ' + report.blocks.length + ' blocks | ' + report.cases.filter(c => c.status === 'passed').length + '/' + report.cases.length + ' cases passed', A.formatAnalysis(report.analysis)];
+  if (report.source) lines.splice(1, 0, 'SOURCE: ' + report.source);
+  if (report.coverage) {
+    const { counts, items } = report.coverage;
+    lines.push('REQUIREMENTS: ' + counts.passed + '/' + counts.total + ' passed, ' + counts.failed + ' failed, ' +
+      counts.unverified + ' unverified, ' + counts.untested + ' untested');
+    for (const { id, status, description } of items) lines.push('  ' + status.toUpperCase() + ' ' + id + ': ' + description);
+  }
   for (const c of report.cases) {
     lines.push(c.status.toUpperCase() + ' ' + c.name + ' (' + c.entry + ')' + (c.result ? ' - ' + c.result.scans + ' scans, ' + c.result.time + ' ms' : ''));
     const details = caseDetails(c);
@@ -276,4 +425,4 @@ function formatReport(report, format = 'text') {
   return lines.join('\n');
 }
 
-module.exports = { runProject, formatReport };
+module.exports = { readManifest, parseManifest, runProject, formatReport, summarizeReport };

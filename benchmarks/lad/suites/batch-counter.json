@@ -1,0 +1,14 @@
+{
+  "entry": "FB_BatchCounter",
+  "strictSymbols": true,
+  "requirements": [
+    {"id":"COUNT-01","description":"Giữ Pulse ở mức cao chỉ đếm một cạnh."},
+    {"id":"COUNT-02","description":"BatchReady bật từ cạnh lên thứ ba."},
+    {"id":"COUNT-03","description":"Reset cùng cạnh lên đưa Count và BatchReady về 0."}
+  ],
+  "cases": [
+    {"name":"Giữ xung nhiều scan","requirementIds":["COUNT-01"],"steps":[{"set":{"#Pulse":true},"run":5,"expect":{"#Count":1,"#BatchReady":false}}]},
+    {"name":"Ba xung tách biệt","requirementIds":["COUNT-02"],"steps":[{"set":{"#Pulse":true},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":true},"run":1,"expect":{"#Count":2,"#BatchReady":false}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":2}},{"set":{"#Pulse":true},"run":1,"expect":{"#Count":3,"#BatchReady":true}}]},
+    {"name":"Reset cùng cạnh xung","requirementIds":["COUNT-03"],"steps":[{"set":{"#Pulse":true},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":true,"#Reset":true},"run":1,"expect":{"#Count":0,"#BatchReady":false}}]}
+  ]
+}

@@ -5,18 +5,21 @@
 
 const { BridgeClient } = require('./bridge_client');
 const { OnlineBackups } = require('./online_backups');
-const { TOOLS } = require('./tools');
-const { V16_UNAVAILABLE_TOOLS } = require('./tia_profile');
+const { performance } = require('node:perf_hooks');
+const { toolsForVersion } = require('./tia_profile');
 const { createToolHandler } = require('./handlers');
+const { buildInfo } = require('./build_info');
 
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const PROTOCOL_VERSION = '2025-11-25';
 
 const bridge = new BridgeClient();
-const SERVER_INFO = { name: 'tia-portal-v' + bridge.portalVersion + '-mcp', version: '1.0.0' };
+const build = buildInfo();
+const SERVER_INFO = { name: 'tia-portal-v' + bridge.portalVersion + '-mcp', version: build.version };
 const onlineBackups = new OnlineBackups(bridge);
-const tools = bridge.portalVersion === '16' ? TOOLS.filter(tool => !V16_UNAVAILABLE_TOOLS.has(tool.name)) : TOOLS;
-const { handleTool } = createToolHandler({ bridge, onlineBackups });
+const tools = toolsForVersion(bridge.portalVersion);
+const queueTimes = [];
+const { handleTool } = createToolHandler({ bridge, onlineBackups, build, queueTimes });
 
 // ------------------------------------------------------------------ MCP Stdio Protocol Loop
 function send(msg) {
@@ -26,7 +29,12 @@ function send(msg) {
 async function onMessage(msg) {
   if (!msg || typeof msg !== 'object') return;
   const { id, method, params } = msg;
-  if (method === 'notifications/initialized' || method === 'notifications/cancelled') return;
+  if (method === 'notifications/initialized') return;
+  if (method === 'notifications/cancelled') {
+    const task = queued.get(params?.requestId);
+    if (task) task.cancelled = true;
+    return;
+  }
 
   try {
     if (method === 'initialize') {
@@ -39,9 +47,8 @@ async function onMessage(msg) {
           protocolVersion: negotiated,
           capabilities: { tools: {} },
           serverInfo: SERVER_INFO,
-          instructions: bridge.portalVersion === '16'
-            ? 'TIA Portal V16 profile. Use native .ap16 projects and SimaticML XML. Read tia_project_blueprint first and verify changes with tia_analyze_ladder and tia_dry_run_ladder.'
-            : 'Read tia_project_blueprint first. Run tia_analyze_ladder and tia_dry_run_ladder before downloading. Call tia_download_and_online with action=list_connections before action=download. Confirm the target and user intent before deleting or overwriting anything.',
+          instructions: (bridge.portalVersion === '16' ? 'TIA V16 uses native .ap16 projects and SimaticML XML. ' : '') +
+            'Read tia_project_blueprint first. Use full tia_test_ladder_project for acceptance or tia_analyze_ladder and tia_dry_run_ladder. For download use list_connections and prepare_download. When required, the operator approves download in Windows. Confirm before deleting or overwriting anything.',
         },
       });
       return;
@@ -75,6 +82,7 @@ async function onMessage(msg) {
           result: {
             isError: true,
             content: [{ type: 'text', text: 'ERROR (' + toolName + '): ' + (err && err.message ? err.message : String(err)) }],
+            ...(err?.outcome && { structuredContent: { code: err.code, command: err.command, outcome: err.outcome } }),
           },
         });
       }
@@ -92,6 +100,19 @@ async function onMessage(msg) {
 
 let inBuf = '';
 let toolQueue = Promise.resolve();
+const queued = new Map();
+function enqueue(msg) {
+  const task = { started: performance.now(), cancelled: false };
+  if (msg.id !== undefined) queued.set(msg.id, task);
+  const execute = () => {
+    if (queued.get(msg.id) === task) queued.delete(msg.id);
+    if (task.cancelled) return;
+    queueTimes.push({ tool: msg.params?.name, elapsedMs: Math.round(performance.now() - task.started) });
+    if (queueTimes.length > 12) queueTimes.shift();
+    return onMessage(msg);
+  };
+  toolQueue = toolQueue.then(execute, execute);
+}
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', chunk => {
   inBuf += chunk;
@@ -103,12 +124,15 @@ process.stdin.on('data', chunk => {
     try {
       const msg = JSON.parse(line);
       if (msg.method === 'tools/call') {
-        toolQueue = toolQueue.then(() => onMessage(msg), () => onMessage(msg));
+        enqueue(msg);
       } else {
         onMessage(msg);
       }
     } catch { /* ignore non-JSON lines */ }
   }
+});
+process.stdin.once('end', () => {
+  toolQueue.then(() => bridge.shutdown(), () => bridge.shutdown());
 });
 
 process.on('SIGINT', () => { bridge.shutdown(); process.exit(0); });

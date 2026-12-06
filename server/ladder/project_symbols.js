@@ -108,10 +108,18 @@ function createSymbols() {
     return { type, aggregate, start, op: global ? O.global(names, op.idx, op.slice) : op };
   }
 
+  function addTagRows(tags) {
+    for (const { name, type } of tags) {
+      if (!name || !type) throw new Error('PLC tag requires Name and DataTypeName');
+      add(globals, name, { name, type }, 'global');
+    }
+  }
+
   return {
     addDb(name, sections) { add(globals, name, { name, type: 'Struct', children: membersOf(sections, true) }, 'global'); },
     addUdt(name, sections) { add(udts, name, membersOf(sections, true), 'UDT'); },
-    addTags(table) { for (const tag of readTags(table)) add(globals, tag.name, tag, 'global'); },
+    addTags(table) { addTagRows(readTags(table)); },
+    addTagRows,
     resolve,
   };
 }

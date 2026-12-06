@@ -1,0 +1,14 @@
+{
+  "entry": "FB_MotorLatch",
+  "strictSymbols": true,
+  "requirements": [
+    {"id":"MOTOR-01","description":"Start chốt Run sau khi nhả nút."},
+    {"id":"MOTOR-02","description":"Stop xóa chốt và Run vẫn tắt khi nhả Stop."},
+    {"id":"MOTOR-03","description":"Stop ưu tiên khi hai nút cùng bật."}
+  ],
+  "cases": [
+    {"name":"Start và nhả Start","requirementIds":["MOTOR-01"],"steps":[{"set":{"#Start":true},"run":1,"expect":{"#Run":true}},{"set":{"#Start":false},"run":1,"expect":{"#Run":true}}]},
+    {"name":"Dừng rồi nhả Stop","requirementIds":["MOTOR-02"],"steps":[{"set":{"#Start":true},"run":1,"expect":{"#Run":true}},{"set":{"#Start":false,"#Stop":true},"run":1,"expect":{"#Run":false}},{"set":{"#Stop":false},"run":1,"expect":{"#Run":false}}]},
+    {"name":"Start và Stop cùng bật","requirementIds":["MOTOR-03"],"steps":[{"set":{"#Start":true,"#Stop":true},"run":1,"expect":{"#Run":false}}]}
+  ]
+}

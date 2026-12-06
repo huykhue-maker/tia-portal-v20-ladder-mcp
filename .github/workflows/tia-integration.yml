@@ -1,0 +1,32 @@
+name: TIA V20 integration
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '18 19 * * 0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tia-v20-integration
+  cancel-in-progress: false
+
+jobs:
+  tia-v20:
+    if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.TIA_INTEGRATION_ENABLED == 'true')
+    runs-on: [self-hosted, Windows, X64, tia-v20]
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm.cmd run build
+      - run: npm.cmd run test:tia
+      - run: npm.cmd run test:tia-isolation

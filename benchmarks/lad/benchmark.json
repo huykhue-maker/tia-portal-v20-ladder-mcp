@@ -1,0 +1,41 @@
+{
+  "id": "lad-acceptance-v1",
+  "tasks": [
+    {
+      "id": "motor-latch",
+      "title": "Chốt Start/Stop",
+      "prompt": "Tạo FB_MotorLatch với Start, Stop và Run kiểu Bool. Nhấn Start một scan để chốt Run. Stop xóa chốt và ưu tiên khi hai nút cùng bật. Sau khi Stop, Run chỉ bật lại khi Start được nhấn.",
+      "suite": "suites/motor-latch.json"
+    },
+    {
+      "id": "start-delay",
+      "title": "Trễ bật có hủy",
+      "prompt": "Tạo FB_StartDelay với Request, Cancel và Ready kiểu Bool. TON cần đủ 200 ms Request liên tục mới bật Ready. Cancel xóa thời gian tích lũy và tắt Ready. Khi nhả Cancel mà Request vẫn bật, timer bắt đầu lại.",
+      "suite": "suites/start-delay.json"
+    },
+    {
+      "id": "batch-counter",
+      "title": "Đếm cạnh xung",
+      "prompt": "Tạo FB_BatchCounter có Pulse và Reset Bool, Count Int, BatchReady Bool. Mỗi cạnh lên của Pulse tăng Count một lần. BatchReady bật từ Count 3. Reset ưu tiên nếu trùng cạnh lên và xóa cả Count lẫn BatchReady.",
+      "suite": "suites/batch-counter.json"
+    },
+    {
+      "id": "hysteresis",
+      "title": "Cảnh báo có vùng trễ",
+      "prompt": "Tạo FB_Hysteresis với Value Int và Alarm Bool. Alarm bật tại Value từ 80, tắt tại Value từ 70 trở xuống. Trong khoảng 71–79, giữ trạng thái Alarm trước đó.",
+      "suite": "suites/hysteresis.json"
+    },
+    {
+      "id": "diverter",
+      "title": "Liên động hai ngõ ra",
+      "prompt": "Tạo FB_Diverter. Permit, RequestA, RequestB, OutA, OutB đều Bool. Khi Permit bật, thực hiện yêu cầu được chọn. A ưu tiên khi hai yêu cầu cùng bật. Mất Permit tắt cả hai ngõ ra.",
+      "suite": "suites/diverter.json"
+    },
+    {
+      "id": "quality-call",
+      "title": "Dùng FC để kiểm tra kích thước",
+      "prompt": "Tạo FC_InRange có Value, Low, High Int và Inside Bool, trả về Inside bật khi Low ≤ Value ≤ High. FB_Quality nhận Present Bool và Value Int, gọi FC_InRange với 10 và 20, rồi bật Accept Bool nếu có sản phẩm và giá trị nằm trong dải.",
+      "suite": "suites/quality-call.json"
+    }
+  ]
+}
