@@ -37,8 +37,10 @@ class Gen {
   openPin(role) { const uid = this.nid(); return this.reg('O:' + uid, { role, kind: 'open', uid, rank: 3 }); }
   connect(srcs, dst) { for (const s of srcs) this.union(s, dst); }
   need(key, label) { this.needs.push({ key, label }); }
-  decl(section, name, type) {
-    if (!this.decls.find(d => d.name === name && d.section === section)) this.decls.push({ section, name, type });
+  decl(section, name, type, version) {
+    if (!this.decls.find(d => d.name === name && d.section === section)) {
+      this.decls.push(version ? { section, name, type, version } : { section, name, type });
+    }
   }
 
   // ---------------------------------------------------------------- operands
@@ -311,7 +313,16 @@ class Gen {
   }
   box(a, srcs) {
     const B = C.BOXES[a.name];
-    const partName = B.partName || a.name;
+    const motion = B.kind === 'motion' ? C.motionBoxSpec(a.name, this.ctx.motionProfile) : null;
+    const partName = motion ? motion.partName : (B.partName || a.name);
+    const optIn = motion ? motion.optIn : (B.optIn || []);
+    const valOut = motion ? motion.valOut : B.valOut;
+    const boolOut = motion ? motion.boolOut : B.boolOut;
+    const flowIn = motion ? motion.flowIn : B.flowIn;
+    const valIn = motion ? motion.valIn : B.valIn;
+    if (motion && motion.profile === 's7-1500' && a.params.ErrorInfo) {
+      throw new GenError(partName + ' on S7-1500 (v8.0) has no ErrorInfo pin; use ErrorID (maps to ErrorId).', 'E_PARAM');
+    }
     let type = a.type || B.defType;
     if (B.kind === 'counter' && !a.type) {
       const t = a.params.PV && a.params.PV.v === 'op' ? this.typeOf(a.params.PV.op) : null;
@@ -320,41 +331,45 @@ class Gen {
     type = canonType(type);
     const instNode = this.instanceNode(a.inst);
     const uid = this.addPart(partName, {
-      version: C.versionFor(partName, this.ctx.learned), instance: instNode,
+      version: motion ? motion.version : C.versionFor(partName, this.ctx.learned), instance: instNode,
       templates: C.templatesFor(partName, { type }, this.ctx.learned),
     });
     const kmain = this.pin(uid, B.main, 'dst'); this.connect(srcs, kmain); this.need(kmain, partName + '.' + B.main);
-    for (const k of B.valIn) {
+    for (const k of valIn) {
       const P = a.params[k];
-      if (!P) throw new GenError(partName + ' needs ' + k + '=..., e.g. ' + partName + '(' + O.text(a.inst) + ', ' + k + '=' + (B.kind === 'timer' ? 'T#3s' : B.kind === 'motion' ? '"Truc_X"' : '10') + ')', 'E_PARAM');
+      if (!P) throw new GenError(partName + ' needs ' + k + '=..., e.g. ' + partName + '(' + O.text(a.inst) + ', ' + k + '=' + (B.kind === 'timer' ? 'T#3s' : B.kind === 'motion' ? '"Axis_X"' : '10') + ')', 'E_PARAM');
       const kp = this.pin(uid, k, 'dst'); this.paramPin(P, kp, B.kind === 'timer' ? 'Time' : (B.kind === 'motion' ? undefined : type)); this.need(kp, partName + '.' + k);
     }
     const needsOpenCon = B.kind === 'motion' || B.kind === 'timer' || B.kind === 'counter';
     const hasNext = Array.isArray(a.next) && a.next.length > 0;
-    for (const k of (B.optIn || [])) {
+    for (const k of optIn) {
       const kp = this.pin(uid, k, 'dst');
       if (a.params[k]) {
-        const hint = /Position|Distance|Velocity/.test(k) ? 'Real' : (/Mode|Direction/.test(k) ? 'Int' : 'Bool');
+        const hint = (motion && motion.types[k])
+          || (/Position|Distance|Velocity|Acceleration|Deceleration|Jerk/.test(k) ? (motion ? motion.realType : 'Real') : (/Mode|Direction|Sensor/.test(k) ? 'Int' : 'Bool'));
         this.paramPin(a.params[k], kp, hint);
       } else if (needsOpenCon) {
         this.union(this.openPin('src'), kp);
       }
     }
-    for (const k of B.flowIn) {
+    for (const k of flowIn) {
       if (a.params[k]) this.paramPin(a.params[k], this.pin(uid, k, 'dst'), 'Bool');
       else if (needsOpenCon) this.union(this.openPin('src'), this.pin(uid, k, 'dst'));
     }
-    for (const k of [...B.valOut, ...B.boolOut]) {
-      const P = a.params[k];
+    for (const k of [...valOut, ...boolOut]) {
+      const dslKey = k === 'ErrorId' ? 'ErrorID' : k;
+      const P = a.params[k] || a.params[dslKey];
       if (!P) {
         if (needsOpenCon && (k !== B.flowOut || !hasNext)) this.union(this.pin(uid, k, 'src'), this.openPin('dst'));
         continue;
       }
-      if (P.v !== 'op') throw new GenError(partName + '.' + k + ' is an output; give it a variable (e.g. ' + k + '=#var) or chain with "=>"', 'E_PARAM');
+      if (P.v !== 'op') throw new GenError(partName + '.' + k + ' is an output; give it a variable (e.g. ' + dslKey + '=#var) or chain with "=>"', 'E_PARAM');
       this.bind(P.op, this.pin(uid, k, 'src'), 'write');
     }
-    if (a.inst.k === 'local' && a.inst.path.length === 1 && !a.inst.idx) this.decl('Static', a.inst.path[0], C.boxInstanceType(a.name, type));
-    else if (a.inst.k === 'global') this.dbInstances.push({ name: a.inst.path[0], type: C.boxInstanceType(a.name, type) });
+    const instType = motion ? motion.instType : C.boxInstanceType(a.name, type);
+    const instVer = motion ? motion.version : undefined;
+    if (a.inst.k === 'local' && a.inst.path.length === 1 && !a.inst.idx) this.decl('Static', a.inst.path[0], instType, instVer);
+    else if (a.inst.k === 'global') this.dbInstances.push({ name: a.inst.path[0], type: instType, version: instVer });
     return this.nextFlows(a, this.pin(uid, B.flowOut, 'src'));
   }
   call(a, srcs) {

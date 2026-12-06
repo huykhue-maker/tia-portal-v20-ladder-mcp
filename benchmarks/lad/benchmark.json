@@ -3,38 +3,38 @@
   "tasks": [
     {
       "id": "motor-latch",
-      "title": "Chốt Start/Stop",
-      "prompt": "Tạo FB_MotorLatch với Start, Stop và Run kiểu Bool. Nhấn Start một scan để chốt Run. Stop xóa chốt và ưu tiên khi hai nút cùng bật. Sau khi Stop, Run chỉ bật lại khi Start được nhấn.",
+      "title": "Start/Stop Latch",
+      "prompt": "Create FB_MotorLatch with Bool parameters Start, Stop, and Run. Pressing Start for one scan latches Run on. Stop clears the latch and overrides Start when both are active in the same scan. After Stop, Run stays off until Start is pressed again.",
       "suite": "suites/motor-latch.json"
     },
     {
       "id": "start-delay",
-      "title": "Trễ bật có hủy",
-      "prompt": "Tạo FB_StartDelay với Request, Cancel và Ready kiểu Bool. TON cần đủ 200 ms Request liên tục mới bật Ready. Cancel xóa thời gian tích lũy và tắt Ready. Khi nhả Cancel mà Request vẫn bật, timer bắt đầu lại.",
+      "title": "Cancelable Start Delay",
+      "prompt": "Create FB_StartDelay with Bool parameters Request, Cancel, and Ready. A TON timer requires 200 ms of continuous Request before turning Ready on. Cancel clears accumulated time and turns Ready off. When Cancel is released while Request remains on, timing restarts from zero.",
       "suite": "suites/start-delay.json"
     },
     {
       "id": "batch-counter",
-      "title": "Đếm cạnh xung",
-      "prompt": "Tạo FB_BatchCounter có Pulse và Reset Bool, Count Int, BatchReady Bool. Mỗi cạnh lên của Pulse tăng Count một lần. BatchReady bật từ Count 3. Reset ưu tiên nếu trùng cạnh lên và xóa cả Count lẫn BatchReady.",
+      "title": "Rising-Edge Batch Counter",
+      "prompt": "Create FB_BatchCounter with Bool Pulse and Reset, Int Count, and Bool BatchReady. Each rising edge of Pulse increments Count by 1. BatchReady turns on once Count reaches 3. Reset overrides a simultaneous rising edge and clears both Count and BatchReady.",
       "suite": "suites/batch-counter.json"
     },
     {
       "id": "hysteresis",
-      "title": "Cảnh báo có vùng trễ",
-      "prompt": "Tạo FB_Hysteresis với Value Int và Alarm Bool. Alarm bật tại Value từ 80, tắt tại Value từ 70 trở xuống. Trong khoảng 71–79, giữ trạng thái Alarm trước đó.",
+      "title": "Hysteresis Alarm",
+      "prompt": "Create FB_Hysteresis with Int Value and Bool Alarm. Alarm turns on when Value >= 80 and turns off when Value <= 70. Between 71 and 79, preserve the previous Alarm state.",
       "suite": "suites/hysteresis.json"
     },
     {
       "id": "diverter",
-      "title": "Liên động hai ngõ ra",
-      "prompt": "Tạo FB_Diverter. Permit, RequestA, RequestB, OutA, OutB đều Bool. Khi Permit bật, thực hiện yêu cầu được chọn. A ưu tiên khi hai yêu cầu cùng bật. Mất Permit tắt cả hai ngõ ra.",
+      "title": "Interlocked Dual Diverter",
+      "prompt": "Create FB_Diverter with Bool Permit, RequestA, RequestB, OutA, and OutB. While Permit is on, energize the requested output. RequestA has priority over RequestB when both are active simultaneously. Dropping Permit turns both outputs off.",
       "suite": "suites/diverter.json"
     },
     {
       "id": "quality-call",
-      "title": "Dùng FC để kiểm tra kích thước",
-      "prompt": "Tạo FC_InRange có Value, Low, High Int và Inside Bool, trả về Inside bật khi Low ≤ Value ≤ High. FB_Quality nhận Present Bool và Value Int, gọi FC_InRange với 10 và 20, rồi bật Accept Bool nếu có sản phẩm và giá trị nằm trong dải.",
+      "title": "FC Range Check Call",
+      "prompt": "Create FC_InRange with Int inputs Value, Low, High and Bool output Inside that turns on when Low <= Value <= High. Create FB_Quality with Bool Present, Int Value, and Bool Accept that calls FC_InRange with bounds 10 and 20 and sets Accept when Present is true and the value is in range.",
       "suite": "suites/quality-call.json"
     }
   ]

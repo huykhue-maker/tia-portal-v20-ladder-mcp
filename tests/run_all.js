@@ -1359,6 +1359,98 @@ async function main() {
     assert.strictEqual(calls.filter(c => c.cmd.startsWith('export_')).length, 1);
   });
 
+  await test('v1.4: Motion Control S7-1500 (v8.0) & S7-1200 (v7.0) XML profiles, roundtrip & pin guards', () => {
+    const s1500 = B.createBlockXml({
+      type: 'FB', name: 'FB_Axis1500', motionProfile: 's7-1500',
+      interface: {
+        Input: [{ name: 'En', type: 'Bool' }, { name: 'Home', type: 'Bool' }, { name: 'Go', type: 'Bool' }, { name: 'Pos', type: 'LReal' }, { name: 'Vel', type: 'LReal' }],
+        Output: [{ name: 'AxisOk', type: 'Bool' }, { name: 'HomeDone', type: 'Bool' }, { name: 'MoveDone', type: 'Bool' }, { name: 'ErrId', type: 'Word' }],
+      },
+      networks: [
+        { dsl: 'MC_Power(#InstPwr, Axis="Axis_X", Enable=NO(#En), Status=#AxisOk, ErrorID=#ErrId)' },
+        { dsl: 'MC_Home(#InstHome, Axis="Axis_X", Position=0.0, Execute=NO(#Home), Done=#HomeDone)' },
+        { dsl: 'MC_MoveAbsolute(#InstMove, Axis="Axis_X", Position=#Pos, Velocity=#Vel, Execute=NO(#Go), Done=#MoveDone)' },
+      ],
+    }).xml;
+    assert(s1500.includes('<Part Name="MC_POWER" Version="8.0"'), 'S7-1500 must emit uppercase MC_POWER v8.0');
+    assert(s1500.includes('Datatype="MC_POWER" Version="8.0"'), 'S7-1500 Static member must use MC_POWER v8.0');
+    assert(s1500.includes('Name="ErrorId"'), 'S7-1500 must emit ErrorId pin');
+    assert(!s1500.includes('Name="ErrorInfo"'), 'S7-1500 must never emit ErrorInfo');
+    assert(s1500.includes('Name="ReferenceMarkPosition"') && s1500.includes('Name="Acceleration"'), 'S7-1500 MC_Home & MC_MoveAbsolute pins');
+    const read1500 = B.readBlock(s1500, { format: 'dsl' });
+    assert(read1500.networks.every(n => n.editable), 'S7-1500 MC_* networks must roundtrip as editable');
+    assert.throws(() => B.createBlockXml({
+      type: 'FB', name: 'FB_BadInfo', motionProfile: 's7-1500',
+      interface: { Input: [{ name: 'En', type: 'Bool' }], Output: [{ name: 'Info', type: 'Word' }] },
+      networks: [{ dsl: 'MC_Power(#InstPwr, Axis="Axis_X", Enable=NO(#En), ErrorInfo=#Info)' }],
+    }), /no ErrorInfo pin/);
+
+    const s1200 = B.createBlockXml({
+      type: 'FB', name: 'FB_Axis1200', motionProfile: 's7-1200',
+      interface: { Input: [{ name: 'Home', type: 'Bool' }, { name: 'Run', type: 'Bool' }], Output: [{ name: 'Done', type: 'Bool' }] },
+      networks: [
+        { dsl: 'MC_Home(#InstHome, Axis="Axis_X", Position=0.0, Execute=NO(#Home), Done=#Done)' },
+        { dsl: 'MC_MoveVelocity(#InstVel, Axis="Axis_X", Velocity=10.0, Execute=NO(#Run))' },
+      ],
+    }).xml;
+    assert(s1200.includes('<Part Name="MC_Home" Version="7.0"'), 'S7-1200 must emit PascalCase MC_Home v7.0');
+    assert(s1200.includes('Name="ReferenceMarkPosition"'), 'S7-1200 MC_Home must wire ReferenceMarkPosition');
+    assert(s1200.includes('Name="ErrorInfo"') && s1200.includes('Name="PositionControlled"'), 'S7-1200 ErrorInfo & PositionControlled');
+    assert(B.readBlock(s1200, { format: 'dsl' }).networks.every(n => n.editable));
+  });
+
+  await test('v1.4: FAT HTML report with inline SVG scan-cycle waveforms, CLI --out, and MCP outHtmlPath', async () => {
+    const { spawnSync } = require('node:child_process');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tia-html-report-'));
+    try {
+      const outCli = path.join(dir, 'cli-fat.html');
+      const suite = path.join(__dirname, '..', 'examples', 'typed-inspection', 'suite.json');
+      const cliRes = spawnSync(process.execPath, [
+        path.join(__dirname, '..', 'server', 'test-project.js'),
+        suite, '--baseline', 'blocks', '--format', 'html', '--out', outCli,
+      ], { encoding: 'utf8' });
+      assert.strictEqual(cliRes.status, 0, cliRes.stderr || cliRes.stdout);
+      const html = fs.readFileSync(outCli, 'utf8');
+      assert(html.startsWith('<!DOCTYPE html>') && html.includes('<svg class="wave-svg"'));
+      assert(html.includes('Baseline Regression Comparison') && html.includes('MATCHED'));
+      const outMcp = path.join(dir, 'mcp-fat.html');
+      await withMcpServer(async rpc => {
+        const res = (await rpc('tools/call', {
+          name: 'tia_test_ladder_project',
+          arguments: { manifestPath: suite, format: 'summary', outHtmlPath: outMcp },
+        })).result;
+        assert(!res.isError, res.content[0].text);
+        assert.strictEqual(res.structuredContent.htmlReportPath, outMcp);
+        assert(fs.readFileSync(outMcp, 'utf8').includes('<svg class="wave-svg"'));
+      });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  await test('v1.4: Environment doctor diagnostics and safe MCP config merge with .bak backup', () => {
+    const doctor = require('../server/doctor');
+    const diag = doctor.collectDiagnostics();
+    assert.strictEqual(diag.offlineReady, true);
+    assert(diag.server.version);
+    const cfg16 = doctor.buildMcpConfig(diag, '16');
+    assert.strictEqual(cfg16.serverKey, 'tia-portal-v16');
+    assert.strictEqual(cfg16.config.mcpServers['tia-portal-v16'].env.TIA_PORTAL_VERSION, '16');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tia-doctor-cfg-'));
+    try {
+      const cfgPath = path.join(dir, 'mcp_config.json');
+      fs.writeFileSync(cfgPath, JSON.stringify({ mcpServers: { existing: { command: 'echo' } } }), 'utf8');
+      const cfg20 = doctor.buildMcpConfig(diag, '20');
+      doctor.mergeConfigFile(cfgPath, cfg20.serverKey, cfg20.config.mcpServers[cfg20.serverKey]);
+      assert(fs.existsSync(cfgPath + '.bak'), 'Expected .bak backup before modifying existing config');
+      const merged = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+      assert.deepStrictEqual(merged.mcpServers.existing, { command: 'echo' });
+      assert.strictEqual(merged.mcpServers['tia-portal-v20'].command, 'node');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   if (suite === 'tia-isolation') {
     await test('Headless TIA: isolated PLC writes and backup restore across two projects', () =>
       require('./tia_isolation')(withMcpServer), 'tia-isolation');

@@ -2,13 +2,13 @@
   "entry": "FB_Diverter",
   "strictSymbols": true,
   "requirements": [
-    {"id":"DIV-01","description":"Mỗi yêu cầu đơn chọn đúng ngõ ra."},
-    {"id":"DIV-02","description":"A ưu tiên và B tắt khi hai yêu cầu cùng bật."},
-    {"id":"DIV-03","description":"Mất Permit tắt cả hai ngõ ra."}
+    {"id":"DIV-01","description":"Each individual request energizes only its matching output."},
+    {"id":"DIV-02","description":"RequestA takes priority and forces OutB off when both requests are active."},
+    {"id":"DIV-03","description":"Dropping Permit turns both outputs off."}
   ],
   "cases": [
-    {"name":"Yêu cầu đơn A rồi B","requirementIds":["DIV-01"],"steps":[{"set":{"#Permit":true,"#RequestA":true},"run":1,"expect":{"#OutA":true,"#OutB":false}},{"set":{"#RequestA":false,"#RequestB":true},"run":1,"expect":{"#OutA":false,"#OutB":true}}]},
-    {"name":"Cả hai yêu cầu","requirementIds":["DIV-02"],"steps":[{"set":{"#Permit":true,"#RequestA":true,"#RequestB":true},"run":1,"expect":{"#OutA":true,"#OutB":false}}]},
-    {"name":"Mất Permit khi đang chọn B","requirementIds":["DIV-03"],"steps":[{"set":{"#Permit":true,"#RequestB":true},"run":1,"expect":{"#OutA":false,"#OutB":true}},{"set":{"#Permit":false},"run":1,"expect":{"#OutA":false,"#OutB":false}}]}
+    {"name":"Single request A then B","requirementIds":["DIV-01"],"steps":[{"set":{"#Permit":true,"#RequestA":true},"run":1,"expect":{"#OutA":true,"#OutB":false}},{"set":{"#RequestA":false,"#RequestB":true},"run":1,"expect":{"#OutA":false,"#OutB":true}}]},
+    {"name":"Simultaneous A and B requests","requirementIds":["DIV-02"],"steps":[{"set":{"#Permit":true,"#RequestA":true,"#RequestB":true},"run":1,"expect":{"#OutA":true,"#OutB":false}}]},
+    {"name":"Permit drop clears active output B","requirementIds":["DIV-03"],"steps":[{"set":{"#Permit":true,"#RequestB":true},"run":1,"expect":{"#OutA":false,"#OutB":true}},{"set":{"#Permit":false},"run":1,"expect":{"#OutA":false,"#OutB":false}}]}
   ]
 }

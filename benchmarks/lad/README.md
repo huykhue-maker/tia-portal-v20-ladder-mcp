@@ -1,33 +1,33 @@
-# Benchmark agent lập trình LAD
+# LAD Agent Acceptance Benchmark
 
-Bộ chuẩn có sáu đề tổng hợp dựa trên các bài LAD thường gặp. Mỗi đề có ba yêu cầu và một suite cố định. Yêu cầu kiểm tra cả giá trị biên, trạng thái sau khi nhả tín hiệu và thứ tự ưu tiên trong cùng scan.
+This benchmark contains six standardized tasks based on common industrial Ladder Logic (LAD) engineering patterns. Each task defines three formal requirements and a fixed strict-symbol test suite covering boundary values, post-release latching state, and same-scan priority rules.
 
-| Đề | Trọng tâm |
+| Task | Focus |
 |---|---|
-| `motor-latch` | Chốt Start/Stop và ưu tiên Stop |
-| `start-delay` | TON 200 ms, hủy khi đang đếm và khởi động lại |
-| `batch-counter` | Cạnh lên, ngưỡng đếm và Reset ưu tiên |
-| `hysteresis` | Biên 70/80 và giữ trạng thái trong vùng trễ |
-| `diverter` | Chọn hai ngõ ra theo Permit và thứ tự ưu tiên |
-| `quality-call` | FB gọi FC, truyền chân và kiểm tra hai biên |
+| `motor-latch` | Start/Stop seal-in latch with Stop priority |
+| `start-delay` | 200 ms `TON` on-delay with mid-count cancel and restart |
+| `batch-counter` | Rising-edge counting, threshold output, and Reset priority |
+| `hysteresis` | 70/80 hysteresis deadband with state retention |
+| `diverter` | Dual-output selection with Permit and A-over-B priority |
+| `quality-call` | FB calling FC with pin wiring and inclusive range boundaries |
 
-## Xác minh bộ chuẩn
+## Verify the Reference Benchmark
 
 ```powershell
 node benchmarks/lad/run.js reference
 ```
 
-Lệnh này tạo XML qua MCP ở chế độ offline, chạy các suite và thử một biến thể sai cho mỗi đề. Báo cáo `reference-replay` đo số lượt gọi MCP, byte phản hồi và thời gian tạo XML cộng với nghiệm thu. Thời gian đo bắt đầu sau khi server MCP đã khởi động. Token được ghi `null` vì chương trình tham chiếu đã có sẵn.
+This command generates SimaticML XML offline through the MCP server, executes all six suites, and verifies that one intentional defect mutant per task is caught (`6/6` negative controls). The `reference-replay` report records MCP call count, response bytes, and XML generation + verification wall time.
 
-## Đo agent
+## Benchmark an AI Coding Agent
 
-1. Xuất đề bằng `node benchmarks/lad/run.js prompts`. Giữ `benchmarkSha256` và chỉ gửi phần `prompt` vào từng lượt làm bài. Khi so hai phiên bản, giữ cùng đề, model, cấu hình, quyền công cụ và ngân sách sửa.
-2. Lưu XML mỗi lần agent nộp ở một thư mục riêng. Yêu cầu agent tạo XML offline với `importToTia: false`. Dùng cùng bộ nghiệm thu để trả lỗi cho agent giữa các lần nộp.
-3. Ghi dữ liệu từng lần nộp vào `agent-run.json`. `wallMs` là thời gian thực của riêng lần đó, gồm phần sinh hoặc sửa và kiểm tra mà bạn đã đo. Với nhật ký `codex exec --json`, dùng `codexJsonl` để đọc token từ sự kiện hoàn tất và đếm các mã lượt gọi MCP. Giữ riêng một file log cho mỗi lần nộp. Bạn cũng có thể truyền trực tiếp số đo từ client qua `mcpCalls`, `inputTokens`, `outputTokens` và `cachedInputTokens`. [Định dạng JSONL của Codex](https://learn.chatgpt.com/docs/non-interactive-mode#make-output-machine-readable)
+1. Export prompts via `node benchmarks/lad/run.js prompts`. Keep the reported `benchmarkSha256` and send only each task's `prompt` text to the agent. Hold the task set, model, tool permissions, and revision budget constant when comparing runs.
+2. Save each agent submission's XML in its own folder (instruct the agent to generate offline XML with `importToTia: false`). Feed acceptance failures from the suite back to the agent between attempts.
+3. Record each attempt in `agent-run.json`. `wallMs` is the elapsed time for that attempt. For `codex exec --json` logs, pass `codexJsonl` to extract token usage and MCP call counts automatically (one log file per attempt), or pass `mcpCalls`, `inputTokens`, `outputTokens`, and `cachedInputTokens` directly.
 
 ```json
 {
-  "benchmarkSha256": "<lấy từ lệnh prompts>",
+  "benchmarkSha256": "<from prompts command>",
   "tasks": {
     "motor-latch": [
       { "blockDir": "motor-latch/attempt-1/blocks", "wallMs": 5000, "codexJsonl": "motor-latch/attempt-1/events.jsonl" },
@@ -41,6 +41,6 @@ Lệnh này tạo XML qua MCP ở chế độ offline, chạy các suite và th�
 node benchmarks/lad/run.js score agent-run.json
 ```
 
-Thư mục XML và log tính theo vị trí file `agent-run.json`. Công cụ chấm bằng bộ suite đi kèm benchmark và kiểm tra SHA-256 trước khi chạy. Kết quả `agent-record` gồm tỷ lệ đạt lần đầu trên toàn bộ số đề, số vòng sửa, tổng lượt gọi/token và thời gian đến lần đạt đầu tiên. Đề chưa làm vẫn có trong mẫu số. Thời gian và token thiếu được ghi `null`. `verificationMs` đo riêng việc chấm lại XML, còn `timeToPassMs` cộng số đo `wallMs` đã nhập tới lần đầu đạt.
+XML folders and logs resolve relative to `agent-run.json`. The scorer verifies `benchmarkSha256` before grading and outputs an `agent-record` report with first-pass rate across all 6 tasks, revision counts, total MCP calls/tokens, `verificationMs`, and `timeToPassMs`.
 
-Mã thoát `0` khi tất cả đề đạt, `1` khi còn đề chưa đạt hoặc đối chứng sai lọt qua, và `2` khi dữ liệu benchmark hoặc tham số sai. Để giữ khả năng so sánh với các lần chạy cũ, lưu prompt, suite và báo cáo cùng mã SHA-256 tương ứng.
+Exit codes: `0` when all tasks pass and all negative controls are caught; `1` when any task fails; `2` on invalid benchmark input or arguments.

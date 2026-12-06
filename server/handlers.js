@@ -532,7 +532,7 @@ async function handleTool(name, args) {
     case 'tia_patch_ladder_network': {
       const offline = !!args.xmlPath;
       const { xml, result: patched, backup } = await editLadderXml(args,
-        original => B.patchNetworks(original, args.ops, getLadderCtx({ declare: args.declare })), args.previewOnly);
+        original => B.patchNetworks(original, args.ops, getLadderCtx({ declare: args.declare, motionProfile: args.motionProfile })), args.previewOnly);
       const summary = args.previewOnly || args.compact ? patchSummary(xml, patched) : '';
       if (args.previewOnly) return { text: 'PREVIEW\n' + summary };
       const importMsg = offline ? 'Wrote patched XML offline to ' + args.xmlPath : 'Imported back into TIA Portal: ' + args.blockName;
@@ -577,6 +577,7 @@ async function handleTool(name, args) {
       const created = B.createBlockXml({
         type: args.type,
         portalVersion: xmlVersion,
+        motionProfile: args.motionProfile,
         secondaryType: args.secondaryType,
         name: args.name,
         number: args.number,
@@ -699,21 +700,37 @@ async function handleTool(name, args) {
 
     case 'tia_test_ladder_project': {
       const format = args.format ?? 'summary';
-      if (!['summary', 'text', 'json', 'junit'].includes(format)) throw new Error('Expected report format summary, text, json or junit');
+      if (!['summary', 'text', 'json', 'junit', 'html'].includes(format)) throw new Error('Expected report format summary, text, json, junit or html');
       if (args.scope === 'affected' && format === 'junit') throw new Error('JUnit requires full suite scope');
       const manifest = project.readManifest(args.manifestPath);
       const candidate = args.live === undefined ? undefined : await exportSuiteCandidate(args.live);
+      const needTrace = format !== 'summary' || !!args.outHtmlPath;
       const report = project.runProject(args.manifestPath, {
         targetSymbol: args.targetSymbol, targetBlock: args.targetBlock, baselineBlockDir: args.baselineBlockDir,
-        manifest, candidate, trace: format !== 'summary', scope: args.scope,
+        manifest, candidate, trace: needTrace, scope: args.scope,
       });
       if (candidate) {
         report.source = candidate.label;
         report.snapshot = candidate.snapshot;
       }
+      let htmlWrittenPath;
+      if (args.outHtmlPath) {
+        htmlWrittenPath = path.resolve(args.outHtmlPath);
+        ensureDir(path.dirname(htmlWrittenPath));
+        const html = project.formatReport(report, 'html', {
+          title: 'FAT Verification Report — ' + path.basename(args.manifestPath),
+        });
+        fs.writeFileSync(htmlWrittenPath, html, 'utf8');
+      }
       if (format === 'summary') {
         const summary = project.summarizeReport(report);
+        if (htmlWrittenPath) summary.htmlReportPath = htmlWrittenPath;
         return { text: JSON.stringify(summary), json: summary };
+      }
+      if (format === 'html' && htmlWrittenPath) {
+        const summary = project.summarizeReport(report);
+        summary.htmlReportPath = htmlWrittenPath;
+        return { text: 'Wrote HTML FAT report to ' + htmlWrittenPath + '\n' + JSON.stringify(summary), json: summary };
       }
       return { text: project.formatReport(report, format), json: report };
     }

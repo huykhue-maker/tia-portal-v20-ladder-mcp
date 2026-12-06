@@ -9,6 +9,7 @@ const S = require('./simulator');
 const X = require('./xml');
 const AST = require('./ast');
 const { compareCase, formatDifference } = require('./project_compare');
+const { formatHtmlReport } = require('./report_html');
 const { createSymbols, membersOf, validateOperand, acceptsValue } = require('./project_symbols');
 
 const MAX_SUITE_SCANS = 500_000;
@@ -368,8 +369,9 @@ function summarizeReport(report) {
   return summary;
 }
 
-function formatReport(report, format = 'text') {
+function formatReport(report, format = 'text', options) {
   if (format === 'json') return JSON.stringify(report, null, 2);
+  if (format === 'html') return formatHtmlReport(report, options);
   if (format === 'junit') {
     if (report.selection) throw new Error('JUnit requires full suite scope');
     const tests = [{ name: 'Static analysis', status: report.analysis.summary.error ? 'failed' : 'passed', details: A.formatAnalysis(report.analysis) },
@@ -398,7 +400,7 @@ function formatReport(report, format = 'text') {
         return '  <testcase name="' + X.escAttr(t.name) + '">' + (t.details ? '<' + tag + '>' + X.esc(t.details) + '</' + tag + '>' : '') + '</testcase>';
       }).join('\n') + '\n</testsuite>';
   }
-  if (format !== 'text') throw new Error('Expected report format text, json or junit');
+  if (format !== 'text') throw new Error('Expected report format text, json, junit or html');
   const lines = [(report.selection ? 'AFFECTED ONLY' : report.ok ? 'PASS' : 'FAIL') + ' | ' + report.blocks.length + ' blocks | ' + report.cases.filter(c => c.status === 'passed').length + '/' + report.cases.length + ' cases passed', A.formatAnalysis(report.analysis)];
   if (report.source) lines.splice(1, 0, 'SOURCE: ' + report.source);
   if (report.coverage) {

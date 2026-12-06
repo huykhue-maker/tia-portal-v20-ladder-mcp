@@ -2,13 +2,13 @@
   "entry": "FB_Quality",
   "strictSymbols": true,
   "requirements": [
-    {"id":"QUAL-01","description":"FC chấp nhận cả hai biên, từ chối giá trị ngoài dải."},
-    {"id":"QUAL-02","description":"FB dùng kết quả của FC trên dải 10–20."},
-    {"id":"QUAL-03","description":"FB chỉ chấp nhận khi Present bật."}
+    {"id":"QUAL-01","description":"FC accepts inclusive bounds and rejects out-of-range values."},
+    {"id":"QUAL-02","description":"FB uses FC result over inclusive range 10-20."},
+    {"id":"QUAL-03","description":"FB accepts only when Present is true."}
   ],
   "cases": [
-    {"name":"FC tại hai biên và ngoài dải","requirementIds":["QUAL-01"],"steps":[{"set":{"#Low":10,"#High":20,"#Value":9},"run":1,"expect":{"#Inside":false}},{"set":{"#Value":10},"run":1,"expect":{"#Inside":true}},{"set":{"#Value":20},"run":1,"expect":{"#Inside":true}},{"set":{"#Value":21},"run":1,"expect":{"#Inside":false}}],"entry":"FC_InRange"},
-    {"name":"FB với kích thước tại hai biên","requirementIds":["QUAL-02"],"steps":[{"set":{"#Present":true,"#Value":10},"run":1,"expect":{"#Accept":true}},{"set":{"#Value":20},"run":1,"expect":{"#Accept":true}},{"set":{"#Value":21},"run":1,"expect":{"#Accept":false}}]},
-    {"name":"Loại khi không có sản phẩm","requirementIds":["QUAL-03"],"steps":[{"set":{"#Present":true,"#Value":15},"run":1,"expect":{"#Accept":true}},{"set":{"#Present":false},"run":1,"expect":{"#Accept":false}}]}
+    {"name":"FC inclusive bounds and out-of-range","requirementIds":["QUAL-01"],"steps":[{"set":{"#Low":10,"#High":20,"#Value":9},"run":1,"expect":{"#Inside":false}},{"set":{"#Value":10},"run":1,"expect":{"#Inside":true}},{"set":{"#Value":20},"run":1,"expect":{"#Inside":true}},{"set":{"#Value":21},"run":1,"expect":{"#Inside":false}}],"entry":"FC_InRange"},
+    {"name":"FB boundary acceptance","requirementIds":["QUAL-02"],"steps":[{"set":{"#Present":true,"#Value":10},"run":1,"expect":{"#Accept":true}},{"set":{"#Value":20},"run":1,"expect":{"#Accept":true}},{"set":{"#Value":21},"run":1,"expect":{"#Accept":false}}]},
+    {"name":"Reject when part is absent","requirementIds":["QUAL-03"],"steps":[{"set":{"#Present":true,"#Value":15},"run":1,"expect":{"#Accept":true}},{"set":{"#Present":false},"run":1,"expect":{"#Accept":false}}]}
   ]
 }

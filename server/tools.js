@@ -224,6 +224,7 @@ const TOOLS = [
         compact: { type: 'boolean', description: 'Report only changed networks after applying.' },
         plcName: { type: 'string' },
         group: { type: 'string', description: 'Block folder path if block is in a user group.' },
+        motionProfile: { type: 'string', enum: ['s7-1200', 's7-1500'], description: 'Motion Control (MC_*) XML profile: s7-1200 (v7.0, default) or s7-1500 (v8.0).' },
         declare: {
           type: 'array',
           description: 'Optional extra local variables to declare in the block interface.',
@@ -303,6 +304,7 @@ const TOOLS = [
       properties: {
         type: { type: 'string', enum: ['FB', 'FC', 'OB'] },
         portalVersion: { type: 'string', enum: ['16', '20'], description: 'XML output version. Defaults to the configured TIA Portal version.' },
+        motionProfile: { type: 'string', enum: ['s7-1200', 's7-1500'], description: 'Motion Control (MC_*) XML profile: s7-1200 (v7.0, default) or s7-1500 (v8.0).' },
         secondaryType: { type: 'string', enum: ['ProgramCycle', 'Startup', 'CyclicInterrupt'], description: 'OB event class (default ProgramCycle).' },
         name: { type: 'string' },
         number: { type: 'integer', description: 'Optional block number (omit for AutoNumber).' },
@@ -395,7 +397,8 @@ const TOOLS = [
         scope: { type: 'string', enum: ['full', 'affected'], description: 'Affected runs only suggested cases for targetBlock or targetSymbol. Full (default) is required for acceptance.' },
         live: liveSuite,
         baselineBlockDir: { type: 'string', minLength: 1, description: 'Run the same cases against this baseline XML directory. Each case requires a watch list.' },
-        format: { type: 'string', enum: ['summary', 'text', 'json', 'junit'] },
+        format: { type: 'string', enum: ['summary', 'text', 'json', 'junit', 'html'] },
+        outHtmlPath: { type: 'string', description: 'Optional path to write a self-contained FAT HTML acceptance report with inline SVG scan-cycle waveforms.' },
         targetSymbol: { type: 'string', description: 'Exact variable/tag to assess before changing.' },
         targetBlock: { type: 'string', description: 'Block signature to assess before changing.' },
       },

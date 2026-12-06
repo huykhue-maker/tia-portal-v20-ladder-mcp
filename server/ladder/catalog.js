@@ -69,43 +69,106 @@ const BOXES = {
   CTD: { main: 'CD', flowIn: ['LD'], valIn: ['PV'], optIn: [], valOut: ['CV'], boolOut: ['QD'], flowOut: 'QD', kind: 'counter', defType: 'Int', posParams: ['PV'] },
   CTUD: { main: 'CU', flowIn: ['CD', 'R', 'LD'], valIn: ['PV'], optIn: [], valOut: ['CV'], boolOut: ['QU', 'QD'], flowOut: 'QU', kind: 'counter', defType: 'Int', posParams: ['PV'] },
 
-  // Siemens S7-1200 / S7-1500 Motion Control Technology Instructions (V7.0 default in TIA V20)
+  // Siemens S7-1200 / S7-1500 Motion Control Technology Instructions
+  // BOXES holds the union of DSL pins across S7-1200 (v7.0) and S7-1500 (v8.0);
+  // gen.js selects CPU-exact XML pins and instruction casing via motionBoxSpec().
   MC_POWER: {
     partName: 'MC_Power', main: 'en', flowIn: ['Enable'], valIn: ['Axis'], optIn: ['StartMode', 'StopMode'],
     valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Status', 'Busy', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_Power',
   },
   MC_RESET: {
     partName: 'MC_Reset', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Restart'],
-    valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_Reset',
+    valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_Reset',
   },
   MC_HOME: {
-    partName: 'MC_Home', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Position', 'Mode'],
-    valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_Home',
+    partName: 'MC_Home', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Position', 'Mode', 'Sensor'],
+    valOut: ['ErrorID', 'ErrorInfo', 'ReferenceMarkPosition'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_Home',
   },
   MC_MOVEABSOLUTE: {
-    partName: 'MC_MoveAbsolute', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Position', 'Velocity', 'Direction'],
+    partName: 'MC_MoveAbsolute', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Position', 'Velocity', 'Acceleration', 'Deceleration', 'Jerk', 'Direction'],
     valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_MoveAbsolute',
   },
   MC_MOVERELATIVE: {
-    partName: 'MC_MoveRelative', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Distance', 'Velocity'],
+    partName: 'MC_MoveRelative', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Distance', 'Velocity', 'Acceleration', 'Deceleration', 'Jerk'],
     valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_MoveRelative',
   },
   MC_MOVEVELOCITY: {
-    partName: 'MC_MoveVelocity', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Velocity', 'Direction', 'Current'],
+    partName: 'MC_MoveVelocity', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Velocity', 'Acceleration', 'Deceleration', 'Jerk', 'Direction', 'Current', 'PositionControlled'],
     valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['InVelocity', 'Busy', 'CommandAborted', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_MoveVelocity',
   },
   MC_MOVEJOG: {
-    partName: 'MC_MoveJog', main: 'en', flowIn: ['JogForward', 'JogBackward'], valIn: ['Axis'], optIn: ['Velocity', 'PositionControlled'],
+    partName: 'MC_MoveJog', main: 'en', flowIn: ['JogForward', 'JogBackward'], valIn: ['Axis'], optIn: ['Velocity', 'Acceleration', 'Deceleration', 'Jerk', 'PositionControlled'],
     valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['InVelocity', 'Busy', 'CommandAborted', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_MoveJog',
   },
   MC_HALT: {
-    partName: 'MC_Halt', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: [],
+    partName: 'MC_Halt', main: 'en', flowIn: ['Execute'], valIn: ['Axis'], optIn: ['Deceleration', 'Jerk', 'AbortAcceleration'],
     valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], flowOut: 'eno', kind: 'motion', defType: 'Void', posParams: ['Axis'], instType: 'MC_Halt',
   },
 };
 
+// CPU-exact Motion Control XML profiles verified against live TIA Portal V20 Openness
+const MOTION_PROFILES = {
+  's7-1200': {
+    version: '7.0',
+    realType: 'Real',
+    errorIdPin: 'ErrorID',
+    boxes: {
+      MC_POWER: { partName: 'MC_Power', optIn: ['StartMode', 'StopMode'], valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Status', 'Busy', 'Error'], types: { StartMode: 'Int', StopMode: 'Int' } },
+      MC_RESET: { partName: 'MC_Reset', optIn: ['Restart'], valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'Error'], types: {} },
+      MC_HOME: { partName: 'MC_Home', optIn: ['Position', 'Mode'], valOut: ['ErrorID', 'ErrorInfo', 'ReferenceMarkPosition'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: { Mode: 'Int' } },
+      MC_MOVEABSOLUTE: { partName: 'MC_MoveAbsolute', optIn: ['Position', 'Velocity', 'Direction'], valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: { Direction: 'Int' } },
+      MC_MOVERELATIVE: { partName: 'MC_MoveRelative', optIn: ['Distance', 'Velocity'], valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: {} },
+      MC_MOVEVELOCITY: { partName: 'MC_MoveVelocity', optIn: ['Velocity', 'Direction', 'Current', 'PositionControlled'], valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['InVelocity', 'Busy', 'CommandAborted', 'Error'], types: { Direction: 'Int' } },
+      MC_MOVEJOG: { partName: 'MC_MoveJog', optIn: ['Velocity', 'PositionControlled'], valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['InVelocity', 'Busy', 'CommandAborted', 'Error'], types: {} },
+      MC_HALT: { partName: 'MC_Halt', optIn: [], valOut: ['ErrorID', 'ErrorInfo'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: {} },
+    },
+  },
+  's7-1500': {
+    version: '8.0',
+    realType: 'LReal',
+    errorIdPin: 'ErrorId',
+    boxes: {
+      MC_POWER: { partName: 'MC_POWER', optIn: ['StartMode', 'StopMode'], valOut: ['ErrorId'], boolOut: ['Status', 'Busy', 'Error'], types: { StartMode: 'DInt', StopMode: 'Int' } },
+      MC_RESET: { partName: 'MC_RESET', optIn: ['Restart'], valOut: ['ErrorId'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: {} },
+      MC_HOME: { partName: 'MC_HOME', optIn: ['Position', 'Mode', 'Sensor'], valOut: ['ReferenceMarkPosition', 'ErrorId'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: { Mode: 'Int', Sensor: 'DInt' } },
+      MC_MOVEABSOLUTE: { partName: 'MC_MOVEABSOLUTE', optIn: ['Position', 'Velocity', 'Acceleration', 'Deceleration', 'Jerk', 'Direction'], valOut: ['ErrorId'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: { Direction: 'Int' } },
+      MC_MOVERELATIVE: { partName: 'MC_MOVERELATIVE', optIn: ['Distance', 'Velocity', 'Acceleration', 'Deceleration', 'Jerk'], valOut: ['ErrorId'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: {} },
+      MC_MOVEVELOCITY: { partName: 'MC_MOVEVELOCITY', optIn: ['Velocity', 'Acceleration', 'Deceleration', 'Jerk', 'Direction', 'Current', 'PositionControlled'], valOut: ['ErrorId'], boolOut: ['InVelocity', 'Busy', 'CommandAborted', 'Error'], types: { Direction: 'Int' } },
+      MC_MOVEJOG: { partName: 'MC_MOVEJOG', optIn: ['Velocity', 'Acceleration', 'Deceleration', 'Jerk', 'PositionControlled'], valOut: ['ErrorId'], boolOut: ['InVelocity', 'Busy', 'CommandAborted', 'Error'], types: {} },
+      MC_HALT: { partName: 'MC_HALT', optIn: ['Deceleration', 'Jerk', 'AbortAcceleration'], valOut: ['ErrorId'], boolOut: ['Done', 'Busy', 'CommandAborted', 'Error'], types: {} },
+    },
+  },
+};
+
+function motionBoxSpec(boxKey, motionProfile) {
+  const key = motionProfile === 's7-1500' ? 's7-1500' : 's7-1200';
+  const prof = MOTION_PROFILES[key];
+  const base = BOXES[boxKey];
+  const entry = prof.boxes[boxKey];
+  if (!base || !entry) return null;
+  return {
+    profile: key,
+    version: prof.version,
+    realType: prof.realType,
+    errorIdPin: prof.errorIdPin,
+    partName: entry.partName,
+    instType: entry.partName,
+    main: base.main,
+    flowIn: base.flowIn,
+    valIn: base.valIn,
+    optIn: entry.optIn,
+    valOut: entry.valOut,
+    boolOut: entry.boolOut,
+    flowOut: base.flowOut,
+    types: entry.types || {},
+  };
+}
+
 const BOX_FROM_PART = {};
-for (const [k, v] of Object.entries(BOXES)) BOX_FROM_PART[v.partName || k] = k;
+for (const [k, v] of Object.entries(BOXES)) {
+  BOX_FROM_PART[v.partName || k] = k;
+  if (v.kind === 'motion') BOX_FROM_PART[k] = k;
+}
 
 function boxInstanceType(name, type) {
   const b = BOXES[name];
@@ -127,7 +190,7 @@ const ACTION_FUNCS = new Set([
 ]);
 
 // Pin direction knowledge for reading unknown/known parts
-const MOTION_OUT_PINS = new Set(['Status', 'Done', 'Busy', 'Error', 'ErrorID', 'ErrorInfo', 'CommandAborted', 'InVelocity']);
+const MOTION_OUT_PINS = new Set(['Status', 'Done', 'Busy', 'Error', 'ErrorID', 'ErrorId', 'ErrorInfo', 'CommandAborted', 'InVelocity', 'ReferenceMarkPosition']);
 const OUT_PIN = /^(out\d*|eno|Q|ET|QU|QD|CV|ret_val)$/i;
 function isOutputPin(pin, partName) {
   if (OUT_PIN.test(pin)) return true;
@@ -146,7 +209,10 @@ const PART_KIND = {
 };
 for (const part of Object.values(UNARY_MATH)) PART_KIND[part] = 'action';
 for (const part of Object.keys(CONV_FROM_PART)) PART_KIND[part] = 'action';
-for (const info of Object.values(BOXES)) PART_KIND[info.partName || ''] = 'action';
+for (const [k, info] of Object.entries(BOXES)) {
+  PART_KIND[info.partName || ''] = 'action';
+  if (info.kind === 'motion') PART_KIND[k] = 'action';
+}
 delete PART_KIND[''];
 
 const COND_FLOW_IN = { Contact: 'in', PBox: 'in', NBox: 'in', PContact: 'pre', NContact: 'pre', Not: 'in', Eq: 'pre', Ne: 'pre', Gt: 'pre', Lt: 'pre', Ge: 'pre', Le: 'pre', InRange: 'pre', OutRange: 'pre' };
@@ -194,6 +260,8 @@ const DEFAULT_VERSION = {
   TON: '1.0', TOF: '1.0', TP: '1.0', TONR: '1.0', CTU: '1.0', CTD: '1.0', CTUD: '1.0',
   MC_Power: '7.0', MC_Reset: '7.0', MC_Home: '7.0', MC_MoveAbsolute: '7.0',
   MC_MoveRelative: '7.0', MC_MoveVelocity: '7.0', MC_MoveJog: '7.0', MC_Halt: '7.0',
+  MC_POWER: '8.0', MC_RESET: '8.0', MC_HOME: '8.0', MC_MOVEABSOLUTE: '8.0',
+  MC_MOVERELATIVE: '8.0', MC_MOVEVELOCITY: '8.0', MC_MOVEJOG: '8.0', MC_HALT: '8.0',
 };
 
 // Parts that never carry a Card template in TIA Portal V20 FlgNet.
@@ -249,6 +317,6 @@ module.exports = {
   RANGE, RANGE_FROM_PART, RANGE_PINS, LATCHES, LATCH_FROM_PART,
   UNARY_MATH, UNARY_FROM_PART,
   CONV_OPS, CONV_FROM_PART,
-  COILS, BOXES, BOX_FROM_PART, MOTION_OUT_PINS, boxInstanceType,
+  COILS, BOXES, BOX_FROM_PART, MOTION_PROFILES, motionBoxSpec, MOTION_OUT_PINS, boxInstanceType,
   COND_FUNCS, ACTION_FUNCS, isOutputPin, PART_KIND, COND_FLOW_IN, ACTION_FLOW_IN, templatesFor, versionFor,
 };

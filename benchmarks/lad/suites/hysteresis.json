@@ -2,13 +2,13 @@
   "entry": "FB_Hysteresis",
   "strictSymbols": true,
   "requirements": [
-    {"id":"HYST-01","description":"Alarm bật tại đúng 80."},
-    {"id":"HYST-02","description":"Vùng 71–79 giữ trạng thái trước đó."},
-    {"id":"HYST-03","description":"Alarm tắt tại đúng 70."}
+    {"id":"HYST-01","description":"Alarm turns on at Value = 80."},
+    {"id":"HYST-02","description":"Deadband 71-79 retains the previous Alarm state."},
+    {"id":"HYST-03","description":"Alarm turns off at Value = 70."}
   ],
   "cases": [
-    {"name":"Ngưỡng bật","requirementIds":["HYST-01"],"steps":[{"set":{"#Value":79},"run":1,"expect":{"#Alarm":false}},{"set":{"#Value":80},"run":1,"expect":{"#Alarm":true}}]},
-    {"name":"Vùng giữ khi tăng và giảm","requirementIds":["HYST-02"],"steps":[{"set":{"#Value":75},"run":1,"expect":{"#Alarm":false}},{"set":{"#Value":85},"run":1,"expect":{"#Alarm":true}},{"set":{"#Value":75},"run":1,"expect":{"#Alarm":true}}]},
-    {"name":"Ngưỡng tắt","requirementIds":["HYST-03"],"steps":[{"set":{"#Value":90},"run":1,"expect":{"#Alarm":true}},{"set":{"#Value":71},"run":1,"expect":{"#Alarm":true}},{"set":{"#Value":70},"run":1,"expect":{"#Alarm":false}}]}
+    {"name":"High alarm trip threshold","requirementIds":["HYST-01"],"steps":[{"set":{"#Value":79},"run":1,"expect":{"#Alarm":false}},{"set":{"#Value":80},"run":1,"expect":{"#Alarm":true}}]},
+    {"name":"Deadband retention rising and falling","requirementIds":["HYST-02"],"steps":[{"set":{"#Value":75},"run":1,"expect":{"#Alarm":false}},{"set":{"#Value":85},"run":1,"expect":{"#Alarm":true}},{"set":{"#Value":75},"run":1,"expect":{"#Alarm":true}}]},
+    {"name":"Low alarm clear threshold","requirementIds":["HYST-03"],"steps":[{"set":{"#Value":90},"run":1,"expect":{"#Alarm":true}},{"set":{"#Value":71},"run":1,"expect":{"#Alarm":true}},{"set":{"#Value":70},"run":1,"expect":{"#Alarm":false}}]}
   ]
 }

@@ -177,10 +177,21 @@ function makeResolver(b, tags, dbs, udts) {
 }
 
 // ---------------------------------------------------------------- reading
+function detectMotionProfile(b) {
+  const staticMembers = b?.interface?.Static || [];
+  if (staticMembers.some(m => /^MC_(POWER|RESET|HOME|MOVEABSOLUTE|MOVERELATIVE|MOVEVELOCITY|MOVEJOG|HALT)$/.test(m.type || ''))) {
+    return 's7-1500';
+  }
+  if (typeof b?.src === 'string' && /<Part\s+Name="MC_(POWER|RESET|HOME|MOVEABSOLUTE|MOVERELATIVE|MOVEVELOCITY|MOVEJOG|HALT)"/.test(b.src)) {
+    return 's7-1500';
+  }
+  return undefined;
+}
 function genCtx(b, ctx) {
   ctx = ctx || {};
   return {
     portalVersion: b.portalVersion, flgNamespace: ctx.flgNamespace,
+    motionProfile: ctx.motionProfile || detectMotionProfile(b),
     callCatalog: ctx.callCatalog || {}, learned: ctx.learned, resolveType: makeResolver(b, ctx.tags, ctx.dbs, ctx.udts),
     fcReturn: fcReturnBinding(b),
     isLocalConstant: op => (b.interface.Constant || []).some(m => m.name === op.path.join('.')),
@@ -463,6 +474,7 @@ function defaultSections(type, secondaryType = 'ProgramCycle') {
 }
 function mkMemberNode(m, culture) {
   const attrs = { Name: m.name, Datatype: m.type };
+  if (m.version) attrs.Version = String(m.version);
   if (m.informative) attrs.Informative = 'true';
   if (m.retain === true) attrs.Remanence = 'Retain';
   const children = [];
@@ -494,18 +506,26 @@ function createBlockXml(spec, ctx) {
   const flatSections = {};
   for (const s of Object.keys(sections)) flatSections[s] = flattenSectionMembers(sections[s], '', []);
   const fakeBlock = { name: spec.name, kind: type, portalVersion: version, interface: flatSections };
+  const motionProfile = spec.motionProfile || ctx.motionProfile;
   const nodes = []; const decls = []; const dbInst = [];
   for (const n of (spec.networks || [])) {
     const flows = n.dsl && n.dsl.trim() ? D.parseNetwork(n.dsl).flows : [];
-    const gen = G.generateFlgNet(flows, genCtx(fakeBlock, { ...ctx, flgNamespace }));
+    const gen = G.generateFlgNet(flows, genCtx(fakeBlock, { ...ctx, flgNamespace, motionProfile }));
     decls.push(...gen.decls); dbInst.push(...gen.dbInstances);
     checkLocals(fakeBlock, flows, gen.decls, spec.declare);
     nodes.push({ gen, n });
   }
   for (const d of decls) {
-    if (Object.values(sections).flat().find(m => m.name === d.name)) continue;
+    const existing = Object.values(sections).flat().find(m => m.name === d.name);
+    if (existing) {
+      if (motionProfile && d.version && /^MC_/i.test(existing.type)) {
+        existing.type = d.type;
+        if (!existing.version) existing.version = d.version;
+      }
+      continue;
+    }
     if (!sections[d.section]) throw new G.GenError(type + ' cannot hold ' + d.section + ' member #' + d.name + ' (' + d.type + '). Use an FB, or a global instance DB.', 'E_DECL');
-    sections[d.section].push({ name: d.name, type: d.type });
+    sections[d.section].push(d.version ? { name: d.name, type: d.type, version: d.version } : { name: d.name, type: d.type });
   }
   for (const d of (spec.declare || [])) if (!Object.values(sections).flat().find(m => m.name === d.name)) { (sections[d.section] = sections[d.section] || []).push(d); }
   const secNodes = SECTION_ORDER.filter(s => sections[s]).map(s => E('Section', { Name: s }, sections[s].map(m => mkMemberNode(m, culture))));

@@ -3,11 +3,12 @@ bridge/*.exe
 bridge/*.pdb
 *.dll
 
-# Personal project backups and temporary exports
+# Personal project backups, temporary exports, and commercial skill pack build outputs
 backups/*
 !backups/.gitkeep
 exports/*
 !exports/.gitkeep
+dist/
 
 # Siemens TIA Portal project files
 *.ap*
