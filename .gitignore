@@ -27,3 +27,6 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 opencode.json
+
+# Generated local verification reports
+/reports/

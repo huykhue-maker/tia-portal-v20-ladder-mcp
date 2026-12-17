@@ -23,6 +23,16 @@ module.exports = function testBenchmark() {
   assert.equal(report.negativeControls.filter(test => test.detected).length, 6);
   assert(report.tasks.every(task => task.attempts[0].coverage.counts.passed === 3));
 
+  const sizes = report.representation;
+  assert.equal(sizes.blocks.length, 7);
+  assert.equal(new Set(sizes.blocks.map(row => row.name)).size, 7);
+  assert(sizes.blocks.every(row => row.networks > 0 && row.editable === row.networks));
+  for (const key of ['xmlBytes', 'formattedBytes']) {
+    assert(sizes.blocks.every(row => Number.isSafeInteger(row[key]) && row[key] > 0));
+    assert.equal(sizes[key], sizes.blocks.reduce((total, row) => total + row[key], 0));
+  }
+  assert(sizes.formattedBytes < sizes.xmlBytes);
+
   const root = fs.realpathSync(os.tmpdir());
   const directory = fs.mkdtempSync(path.join(root, 'tia-benchmark-test-'));
   try {
@@ -60,6 +70,19 @@ module.exports = function testBenchmark() {
     assert.equal(motor.attemptsToPass, 2);
     assert.equal(motor.timeToPassMs, 125);
     assert.deepEqual(motor.attempts[0].coverage.ids.failed, ['MOTOR-03']);
+    // A measured trace must not silently turn into a cheaper manual estimate.
+    const first = record.tasks['motor-latch'][0];
+    for (const [key, value] of Object.entries({ mcpCalls: 0, inputTokens: 29, outputTokens: 0, cachedInputTokens: 19 })) {
+      first[key] = value;
+      fs.writeFileSync(agentRun, JSON.stringify(record));
+      const conflict = invoke('score', agentRun);
+      assert.equal(conflict.status, 2, key + ': expected conflicting trace usage to fail');
+      assert.match(conflict.stderr, new RegExp('conflicts with Codex trace: ' + key));
+      delete first[key];
+    }
+    first.mcpCalls = 1;
+    fs.writeFileSync(agentRun, JSON.stringify(record));
+    assert.deepEqual(JSON.parse(invoke('score', agentRun).stdout).summary, scoredReport.summary);
     record.benchmarkSha256 = 'stale';
     fs.writeFileSync(agentRun, JSON.stringify(record));
     const stale = invoke('score', agentRun);

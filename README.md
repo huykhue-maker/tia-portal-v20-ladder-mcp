@@ -1,286 +1,71 @@
-**English** | [Tiếng Việt](README.vi.md)
+# Ladder testing and MCP for Siemens TIA Portal
 
-# TIA Portal V20 & V16 MCP Server (LAD, SCL, Hardware, Simulation & Safe Download)
+[Tiếng Việt](README.vi.md) · [Tool reference](docs/reference.md) · [LAD benchmark](benchmarks/lad/README.md) · [Contributing](CONTRIBUTING.md)
 
-A **Model Context Protocol (MCP)** server for **Siemens TIA Portal V20 and V16** (S7-1200 / S7-1500) built with **zero external npm dependencies**. It combines a C# `.NET Framework 4.8 (x64)` TIA Openness bridge with a bidirectional **Ladder Logic (LAD) DSL**, **static analyzer**, **in-RAM PLC scan-cycle simulator**, **offline regression & baseline comparison runner**, **SCL/Watch Table/Cross-Reference/PROFINET tools**, **S7-PLCSIM Advanced verification**, and an **operator-gated download workflow**.
+Read Ladder logic from SimaticML, check proposed changes and replay input sequences one PLC scan at a time. The offline runner uses Node.js. The optional Windows bridge lets an MCP client work with a TIA Portal project through Siemens Openness.
 
-> **Independent Project Notice:** This is an independent open-source third-party project. It is not affiliated with, endorsed by, or sponsored by Siemens AG. Siemens, TIA Portal, SIMATIC, S7-1200, S7-1500, and S7-PLCSIM are trademarks of Siemens AG. Users must obtain and use their own properly licensed Siemens software.
+## What happens if a timer misses a cancel pulse?
 
----
+Suppose a station should signal `Ready` only after a request stays active for 200 ms. A one-scan `Cancel` pulse must restart the delay. The example uses this Ladder expression:
 
-## Try It Offline in 30 Seconds (No TIA Portal Required)
+```text
+NO(#Request) & NC(#Cancel) => TON(#Delay, PT=T#200ms) => COIL(#Ready)
+```
 
-You can evaluate the Ladder DSL compiler, static analyzer, and in-RAM scan-cycle simulator on Windows, Linux, or macOS with only **Node.js**:
+![A 50 ms Cancel pulse at 100 ms delays Ready until 350 ms. Without the Cancel contact, Ready rises at 200 ms.](examples/timer/trace.svg)
 
-```powershell
-git clone https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp.git
-cd tia-portal-v20-ladder-mcp
+The pulse ends at 150 ms. The timer starts again and `Ready` rises at 350 ms. Remove `NC(#Cancel)` and the output rises **150 ms early**. Both versions finish with the output off. A check of the final state alone would miss the error.
+
+### Run the example
+
+Use Node.js 24. No npm packages, API keys, Siemens installation or controller are needed.
+
+On GitHub, choose **Code → Download ZIP** on the branch you are reading, or check out the same branch with Git. Open a terminal in the project root.
+
+```sh
+node examples/timer/compare.js
+```
+
+Expect one line per XML profile (V16 and V20), each reporting `reference PASS` and `missing Cancel detected`. The [test case](examples/timer/suite.json) checks the signal around the threshold. The plot labels each scan by its start time. Assertions run at the end of that 50 ms scan.
+
+## Test a project offline
+
+```sh
+node server/test-project.js examples/inspection/suite.json
+node server/test-project.js examples/inspection/suite.json --format html --out reports/inspection.html
+node server/test-project.js examples/typed-inspection/suite.json --format json
 npm run test:offline
 ```
 
-Or double-click `Run-Offline-Demo.cmd` on Windows, or run the standalone CLI regression runner directly:
+Open `reports/inspection.html` locally for the timing diagrams. Each example has three cases. To test your own logic, copy a sample directory, replace its XML with sanitized exports, and specify the inputs, expected outputs and scan period in `suite.json`. Keep every block called by the entry block.
 
-```powershell
-node server/test-project.js examples/inspection/suite.json
-node server/test-project.js examples/typed-inspection/suite.json --format json
-node benchmarks/lad/run.js reference
-```
+| Task | Starting point |
+| --- | --- |
+| Trace a multi-block call | [Inspection with an FB, an FC and a timer](examples/inspection/suite.json) |
+| Check initial values and symbol types | [Data blocks, UDTs and tags](examples/typed-inspection/suite.json) |
+| Compare two revisions | [Baseline comparison and JUnit output](docs/reference.md#offline-tests) |
+| Evaluate an agent's edits | [Six tasks and six deliberately faulty variants](benchmarks/lad/README.md) |
 
----
+The reference benchmark replays known solutions. It reports XML and formatted text sizes in UTF-8 bytes. Measuring token use requires a model run with recorded usage. A skipped bridge test leaves that integration unverified.
 
-## 1. Core Capabilities
+## Connect an MCP client
 
-- **Bidirectional Token-Efficient Ladder DSL (`>90%` context savings vs. SimaticML XML):** Converts verbose TIA Portal SimaticML XML into concise, human- and agent-readable Ladder DSL and back, preserving untouched complex networks byte-for-byte during surgical edits. Supports contacts, `|` parallel OR branches (including V20 `<Part Name="O">`), timers (`TON`, `TOF`, `TP`, `TONR`), counters (`CTU`, `CTD`, `CTUD`), edge triggers (`RTRIG`, `PCONTACT`, `NCONTACT`), latches (`SR`, `RS`), range/selection (`IN_RANGE`, `OUT_RANGE`, `SEL`), variadic math (`ADD`, `MUL`, `MIN`, `MAX`), `SUB`/`DIV`/`MOD`, trigonometry (`SIN`, `COS`, `TAN`), conversions/analog scaling (`CONV`, `NORM_X`, `SCALE_X`, `LIMIT`), slice access (`.%X`, `.%B`, `.%W`, `.%D`), bitwise/shift (`W_AND`, `W_OR`, `W_XOR`, `SHL`, `SHR`), dynamic array indexing (`Arr[#idx]`), multi-level `Struct`/UDT resolution, FC `Return` wiring, and CPU-profile-aware Motion Control instructions (`MC_Power`, `MC_Reset`, `MC_Home`, `MC_MoveAbsolute`, `MC_MoveRelative`, `MC_MoveVelocity`, `MC_MoveJog`, `MC_Halt` for both **S7-1200 `v7.0`** and **S7-1500 `v8.0`** via `motionProfile`).
-- **Two-Tier PLC Simulation, FAT HTML Waveforms & Verification:**
-  1. *Tier 1 — In-RAM Scan-Cycle Simulator (`tia_dry_run_ladder`, `tia_test_ladder_project`):* Simulates PLC scan cycles instantly in Node.js memory without launching TIA Portal or a physical PLC. Supports multi-block `CALL` hierarchies, GlobalDB/UDT `StartValue` loading, `Temp` reset per scan/`CALL`, requirement traceability (`requirements` / `coverage`), JUnit/JSON reporting, **print-ready FAT/SAT HTML reports with inline SVG scan-cycle timing waveforms (`--format html --out report.html` / `outHtmlPath`)**, and **scan-by-scan behavioral diffing** against a baseline (`baselineBlockDir`).
-  2. *Tier 2 — S7-PLCSIM Advanced Runtime API (`tia_plcsim_runtime`):* Connects to `Siemens.Simatic.Simulation.Runtime.Api.x64.dll` when PLCSIM Advanced Runtime Manager is available (`status.runtimeAvailable: true`), enabling CPU lifecycle control, I/O read/write, and `verify_suite` cross-checking between RAM expectations and the virtual CPU. *(Standard S7-PLCSIM V20 GUI uses SIM Table CSV files generated by `tia_sim_prepare`.)*
-- **Static Analysis & Impact Scoping (`tia_analyze_ladder`):** Detects `DOUBLE_COIL`, `SET_WITHOUT_RESET`, `EDGE_MEM_REUSE`, `TEMP_READ_BEFORE_WRITE`, undeclared symbols, unused variables, and computes transitive `impact` analysis across callers (`targetBlock` / `targetSymbol`).
-- **SCL External Text Sources (`tia_scl_source`):** Imports and exports `.scl`, `.db`, and `.udt` sources directly into TIA Portal with automatic backup of matched existing blocks and temp cleanup.
-- **Watch Tables, Cross-Reference & Editor Navigation (`tia_watch_table`, `tia_cross_reference`, `tia_show_in_editor`):** Creates, reads, updates, exports/imports Watch Tables, lists Force Tables, queries project-wide or block-scoped read/write cross-references, and opens blocks/tables/hardware views directly inside the TIA Portal UI.
-- **Zero-to-Project Hardware & PROFINET Configuration (`tia_hardware_config`, `tia_network_config`):** Searches the Hardware Catalog, adds CPUs from order-number presets (preserving CPU security defaults unless `disableSecurity: true` is explicitly requested for simulation projects), plugs expansion modules, configures System/Clock Memory, PUT/GET, Technological Objects (`TO_PositioningAxis`, `PID_Compact`, etc.), IP/Subnet settings, PROFINET IO-Systems (`createIoSystem`, `connect_io_system`), and OPC UA.
-- **Operator-Gated PLC Download & Checksum-Verified Rollback:** Enforces `prepare_download` verification (strict LAD suite + compile + single-use 5-minute `confirmationId`) and displays a native Windows operator approval dialog (`WTSSendMessageW`) for non-PLCSIM-slot-1 or real-PLC targets before writing to a PLC. Creates project/PLC-scoped XML backups with SHA-256 checksum verification before destructive edits or deletions.
-- **Universal Dynamic Reflection Escape Hatch (`tia_escape_hatch`):** Inspects properties, compositions, services, and methods on any `IEngineeringObject` (`obj:N` handles up to 500 LRU entries), eliminates API blind spots, and blocks unsafe direct `Download` bypasses.
-
----
-
-## 2. Architecture & Runtime Guarantees
-
-- **FIFO Serialization & Cancellation:** MCP `tools/call` requests execute strictly in FIFO order so TIA Openness COM calls never collide. Queued requests can be cancelled via `notifications/cancelled`. If an active mutating bridge call times out, the server reports `outcome: "unknown"` and waits for the underlying bridge call to finish before dispatching the next bridge operation.
-- **Build & Queue Diagnostics (`tia_status`):** Reports Git `HEAD`, Node.js server source `sourceSha256`, bridge GUID `bridgeBuild`, loaded Openness assembly version, and `recentQueue` / `recentCommands` timing breakdowns.
-- **Project & PLC Cache Isolation:** Tag caches, DB/UDT caches, and learned `CALL` signatures are strictly isolated in memory per `(projectPath, plcName)` scope. Only generic LAD part metadata is persisted to `exports/learned_catalog.json`.
-
-```text
-TIA_Portal_V20_MCP/
-├── .github/workflows/
-│   ├── offline-tests.yml             # CI: profile check & 36 offline test groups on Windows
-│   └── tia-integration.yml           # Self-hosted TIA V20 integration & multi-PLC isolation CI
-├── benchmarks/lad/                   # 6-task LAD agent acceptance benchmark & scoring CLI
-├── bridge/                           # C# (.NET Framework 4.8 x64) TIA Openness bridge
-│   ├── TiaBridge.cs                  # Core Openness, projects, blocks, tags, compile, download
-│   ├── TiaBridge.WatchAndScl.cs      # Watch Tables, ShowInEditor, SCL sources, Cross-Reference
-│   ├── TiaBridge.HardwareAndNet.cs   # Hardware Catalog, CPU/modules, TO, IP, PROFINET, OPC UA
-│   └── TiaBridge.PlcsimAndEscape.cs  # S7-PLCSIM Advanced Runtime API & dynamic reflection hatch
-├── examples/
-│   ├── inspection/                   # Multi-block offline LAD regression example + suite.json
-│   └── typed-inspection/             # Typed GlobalDB, UDT & PLC Tag Table offline test example
-├── server/                           # Zero-dependency Node.js MCP stdio JSON-RPC 2.0 server
-│   ├── index.js                      # MCP protocol loop & FIFO dispatcher
-│   ├── tools.js                      # 31 annotated tool schemas (29 in V16 mode)
-│   ├── handlers.js                   # Tool handlers, workflow validation & structuredContent
-│   ├── bridge_client.js              # Bridge lifecycle, scoped caches & timeout safety
-│   ├── online_backups.js             # Scoped XML backup & checksum-verified rollback
-│   ├── plcsim_suite.js               # PLCSIM Advanced suite alignment & verification
-│   ├── tia_profile.js                # V16 / V20 capability profile & README sync check
-│   ├── build_info.js                 # Server source SHA-256 & git HEAD diagnostics
-│   ├── test-project.js               # Standalone offline project test CLI (text/JSON/JUnit)
-│   └── ladder/                       # Bidirectional DSL parser, AST, generator, analyzer & simulator
-├── skill/
-│   └── SKILL.md                      # Agent workflow guide for MCP-capable AI coding clients
-├── tests/                            # Automated offline, bridge, and live TIA test suites
-├── build.ps1                         # Compiles TiaBridge.exe / TiaBridge.V16.exe via Windows csc.exe
-├── Run-Offline-Demo.cmd              # One-click Windows offline LAD demo
-├── package.json
-├── LICENSE                           # MIT License
-├── README.md                         # English documentation (primary)
-└── README.vi.md                      # Vietnamese documentation
-```
-
----
-
-## 3. MCP Tools (31 Tools in V20 / 29 Tools in V16)
-
-1. **Session & Project Lifecycle (5 tools)**
-   - `tia_status`: Check TIA Portal connection, Openness accessibility, build IDs, and diagnostics.
-   - `tia_connect`: Attach to an active TIA Portal instance or launch a new session (GUI or headless).
-   - `tia_open_project`: Open a `.ap20` (or native `.ap16` in V16 mode) project.
-   - `tia_save_project`: Save the currently open TIA Portal project.
-   - `tia_close_project`: Close project and optionally disconnect/close TIA (`disconnect`/`closeTia` work even when no project is open).
-
-2. **Project Data & Structure (6 tools)**
-   - `tia_project_blueprint`: Summarize PLCs, Blocks, DBs, UDTs, Technological Objects, I/O addresses/HwIDs, and Tags (supports `group` filtering, `maxLearnBlocks`, and `structuredContent`).
-   - `tia_list_blocks`: List OB, FB, FC, and DB blocks.
-   - `tia_read_tags`: Read PLC tag tables.
-   - `tia_upsert_tags`: Create, update, or delete PLC tags (`delete: ["TagName"]`).
-   - `tia_read_db_udt`: Read Global DB, Instance DB, or UDT structure.
-   - `tia_edit_db_udt`: Create, edit, or delete Global DB, Instance DB, or UDT (creates scoped XML backup before deletion).
-
-3. **Ladder Logic Engineering (7 tools)**
-   - `tia_read_ladder`: Read LAD blocks as compact DSL, ASCII rungs, or both (supports `networks` slice filtering).
-   - `tia_patch_ladder_network`: Preview (`previewOnly: true`) or apply surgical network edits (`replace`, `insert`, `append`, `delete`, `set_text`) while leaving untouched networks byte-for-byte identical.
-   - `tia_create_ladder_block`: Create OB, FB, or FC LAD blocks (supports `secondaryType: ProgramCycle | Startup | CyclicInterrupt` for OBs and offline XML output via `importToTia: false`).
-   - `tia_edit_block_interface`: Modify `Input`, `Output`, `InOut`, `Static`, `Temp`, `Constant`, and `Return` sections (`startValue`, `retain`, nested `Struct` `members`).
-   - `tia_analyze_ladder`: Run static checks (Double Coil, Set-without-Reset, Edge reuse, Temp read-before-write, Cross-Reference, and `impact` scoping).
-   - `tia_rollback_block`: List backups, restore verified XML snapshots, or delete blocks/UDTs with pre-delete backup.
-   - `tia_export_raw`: Export raw SimaticML XML for deep inspection.
-
-4. **Simulation, Acceptance Testing & Safe Download (5 tools)**
-   - `tia_dry_run_ladder`: Execute fast in-RAM PLC scan-cycle simulation on inline blocks, XML paths, or live blocks.
-   - `tia_test_ladder_project`: Run multi-block `suite.json` acceptance & regression tests (offline XML or `live` TIA snapshot, `scope: "affected" | "full"`, `baselineBlockDir` comparison, `requirements` coverage, text/JSON/JUnit output).
-   - `tia_compile`: Compile Software and/or Hardware with detailed error diagnostics.
-   - `tia_sim_prepare`: Launch S7-PLCSIM V20 and export a SIM Table CSV.
-   - `tia_download_and_online`: List connections (`list_connections`), verify & stage safe downloads (`prepare_download`), execute operator-approved `download`, or manage online state.
-
-5. **Watch Table, SCL, Cross-Reference & Editor UI (4 tools)**
-   - `tia_watch_table`: Create, read, update, delete, export/import Watch Tables (and list Force Tables).
-   - `tia_show_in_editor`: Open a block, Watch Table, Tag Table, UDT, or Hardware/Network view directly in TIA Portal.
-   - `tia_scl_source`: Import/export `.scl`/`.db`/`.udt` external text sources with backup of overwritten blocks.
-   - `tia_cross_reference`: Query project-wide or block-scoped read/write cross-references for tags, DBs, and UDTs.
-
-6. **Hardware, Networking, PLCSIM Runtime & Escape Hatch (4 tools)**
-   - `tia_hardware_config`: Search Hardware Catalog, inspect CPU order presets, add CPUs/modules, configure System/Clock Memory, PUT/GET, and Technological Objects.
-   - `tia_network_config`: Inspect devices across `DeviceGroups`, set IP/Subnet, create/connect PROFINET IO-Systems (`createIoSystem`, `connect_io_system`), and configure OPC UA.
-   - `tia_plcsim_runtime`: Control virtual CPUs via S7-PLCSIM Advanced Runtime API (`status`, `register`, Power/Run/Stop, signal read/write, `run_sequence`, and `verify_suite` parity checking).
-   - `tia_escape_hatch`: Dynamic reflection (`inspect`, `get`, `set`, `invoke`, `list_handles`) on `IEngineeringObject` trees (supports `FileInfo`/`DirectoryInfo` string paths, `Nullable<T>`, and `target: "device:<Name>"`).
-
-### Prepared & Operator-Gated PLC Download Workflow
-
-1. Save the project, call `tia_download_and_online(action="list_connections")`, and select the exact `plcName`, `pcInterface`, and `targetInterfaceIndex`.
-2. Call `tia_download_and_online(action="prepare_download", ...)` with `manifestPath` (using `strictSymbols: true`), `blocks`, and `udts` covering the LAD acceptance suite. Physical PLCs require an IP in `targetAddress`. The bridge captures an exclusive XML snapshot, runs static analysis + simulation, and compiles only after the suite passes.
-3. Review `verification.verifiedLadBlocks`, target details, Software/Hardware scope, and compile output, then call `tia_download_and_online(action="download", confirmationId="...")` (single-use, 5-minute TTL).
-4. When `operatorApprovalRequired: true` (all targets except dedicated `PN/IE / PLCSIM` slot 1 without an explicit IP), the bridge opens a native Windows approval dialog (`WTSSendMessageW`) on the active desktop session; the operator has 60 seconds to confirm **Yes** (default **No**). After approval, the bridge re-verifies target revision and interface before downloading. Inspect `configLog` (`CurrentSelection` and `availableSelections`) afterward.
-
-### LAD DSL Quick Reference
-
-| Construct | DSL Example |
-|---|---|
-| Latch (Reset-dominant / Set-dominant) | `NO(#Set) => SR(#Bit, R1=NO(#Reset), Q=#State)` · `NO(#Reset) => RS(#Bit, S1=NO(#Set)) => COIL(#State)` |
-| Range Comparison (inclusive) | `IN_RANGE(0, #Val, 100, Int) => COIL(#Inside)` · `OUT_RANGE(0, #Val, 100, Int) => COIL(#Outside)` |
-| Multiplex Select | `SEL(#UseHigh, #Low, #High, #Result, Int)` |
-| Slice Access & Bitwise / Shift | `NO(#Ctrl.%X0) => COIL(#Status.%X3)` · `W_AND(#A, #B, #Out, Word)` · `SHL(#A, 2, #Out, Word)` · `SHR(#B, 1, #Out, Word)` |
-| Nested `Struct` & Multi-level UDT | Declare `type: "Struct", members: [...]`; automatic type inference across UDT chains (`"DB_Line".Motor1.Cfg.MaxSpeed`) |
-| Operand Edge Contacts | `PCONTACT(#Signal, #RiseMem) => COIL(#Rise)` · `NCONTACT(#Signal, #FallMem) => COIL(#Fall)` |
-| Variadic Math (`ADD`, `MUL`, `MIN`, `MAX`) | `ADD(#A, #B, #C, #D, #Sum, Int)` (two-input `ADD(#A, #B, #Sum, Int)` also supported) |
-| FC Return Parameter | Declare `interface.Return: [{"name":"Ret_Val","type":"Int"}]` and wire `CALL("FC_X", Ret_Val=#Out)` |
-
----
-
-## 4. Offline Regression Testing, PLCSIM Parity & Benchmarking
-
-### Running Multi-Block Offline Regression Suites
-
-Copy `examples/inspection` or `examples/typed-inspection` as a starting template. Place SimaticML XML exports of your OB/FB/FC blocks, Global DBs, UDTs, and PLC Tag Tables under `blocks/` (`blockDir` resolves relative to `suite.json`).
-
-```powershell
-node server/test-project.js examples/inspection/suite.json
-node server/test-project.js examples/inspection/suite.json --format json
-node server/test-project.js examples/inspection/suite.json --format junit
-node server/test-project.js examples/inspection/suite.json --format html --out reports/fat-report.html
-```
-
-Exit codes: `0` when all static checks and cases pass; `1` on static findings or assertion failures; `2` on invalid suite/CLI arguments.
-
-- **Strict Symbol Validation (`"strictSymbols": true`):** Validates symbol names, nested struct/UDT paths, array bounds, and scalar types across LAD networks and test steps (`init`, `set`, `watch`, `expect`, `until`).
-- **Requirements Traceability:** Declare `"requirements": [{"id":"MOTOR-03","description":"Stop overrides Start"}]` and link cases via `"requirementIds": ["MOTOR-03"]` to generate `passed` / `failed` / `unverified` / `untested` coverage reports.
-- **Scan-by-Scan Baseline Comparison:** Pass `"baselineBlockDir": "blocks-before"` in `suite.json` (or `--baseline blocks-before` on CLI) to detect the exact first scan divergence between two block revisions:
-  ```powershell
-  node server/test-project.js examples/typed-inspection/suite.json --baseline blocks --format json
-  ```
-- **Scoped Fast Iteration in MCP (`tia_test_ladder_project`):** Pass `scope: "affected"` with `targetBlock` or `targetSymbol` during edits, and run `scope: "full"` (including `live` TIA export snapshots) before final acceptance.
-- **Simulation Bounds:** `tia_dry_run_ladder` caps simulation at `100,000` scans per case (`500,000` per suite) and records up to `10,000` timeline transitions per case.
-
-### Cross-Checking Against PLCSIM Advanced (`verify_suite`)
-
-With a compiled program running on a PLCSIM Advanced virtual CPU, call `tia_plcsim_runtime` with `action: "verify_suite"` using the same `suite.json` (`strictSymbols: true`) and I/O bindings:
-
-```json
-{
-  "action": "verify_suite",
-  "instanceName": "Virtual_Test",
-  "manifestPath": "D:/demo/suite.json",
-  "inputBindings": { "#Start": "%I0.0", "#Stop": "%I0.1" },
-  "outputBindings": { "#Run": "%Q0.0" },
-  "resetSteps": [
-    { "write": { "#Start": false, "#Stop": true }, "waitMs": 100 },
-    { "write": { "#Stop": false }, "waitMs": 100 }
-  ]
-}
-```
-
-> Note: PLCSIM wall-clock timings are machine-dependent; multi-address writes may span scans unless synchronized via PLCSIM Advanced cycle synchronization. See [Siemens PLCSIM Advanced API Manual](https://support.industry.siemens.com/cs/attachments/109977690/s7-plcsim_advanced_function_manual_API_en-US_en-US.pdf).
-
-### LAD Agent Benchmark (`benchmarks/lad/`)
-
-Benchmark and score AI coding agents across 6 standardized LAD acceptance tasks (`motor-latch`, `start-delay`, `batch-counter`, `hysteresis`, `diverter`, `quality-call`):
-
-```powershell
-npm run benchmark:lad
-```
-
-See [benchmarks/lad/README.md](benchmarks/lad/README.md) for prompt export (`prompts`) and agent grading (`score agent-run.json`) instructions.
-
----
-
-## 5. Installation & Configuration (Live TIA Portal)
-
-### Prerequisites
-- Windows x64 with **Node.js** (tested on Node 24 in CI) and **.NET Framework 4.8** (`csc.exe`).
-- **Siemens TIA Portal V20** (or **V16**) with **TIA Portal Openness** installed.
-
-### Step 1: Add Your Windows User to `Siemens TIA Openness` (One-Time Setup)
-
-Run PowerShell as Administrator:
-
-```powershell
-net localgroup "Siemens TIA Openness" $env:USERNAME /add
-```
-
-Sign out and sign back in to Windows for group membership to take effect.
-
-### Step 2: Build the C# Openness Bridge
-
-From the repository root:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-This compiles `bridge\TiaBridge.exe` using the built-in Windows `csc.exe` (and automatically detects `Siemens.Simatic.Simulation.Runtime.Api.x64.dll` if PLCSIM Advanced V20 is installed).
-
-### Step 3: Run Environment Doctor & Automated Tests
-
-Run the built-in environment doctor to verify Node.js, `.NET 4.8 csc.exe`, `Siemens TIA Openness` group membership, installed TIA Portal versions (`V16`/`V20`), compiled bridges, and generate ready-to-paste (or auto-merged) MCP client config:
-
-```powershell
-npm run doctor                                           # Inspect environment & print MCP config
-node server/doctor.js --write-config path\to\mcp.json    # Auto-merge into client config (creates .bak)
-npm run test:offline                                     # Node.js only; no TIA Portal or bridge build required
-npm run test:tia                                         # Live TIA Portal V20 + Openness smoke tests
-npm run test:tia-isolation                               # Multi-PLC isolation & backup checksum tests (headless TIA)
-npm test                                                 # Runs full suite
-```
-
-### Step 4: Configure Your MCP Client
-
-Add the server to your MCP client configuration (Claude Code, Claude Desktop, Cursor, Antigravity, Codex CLI, etc.):
+The server speaks JSON-RPC over stdio. For clients that accept an `mcpServers` object, replace the example path with the absolute path to your checkout:
 
 ```json
 {
   "mcpServers": {
-    "tia-portal-v20": {
+    "tia-ladder": {
       "command": "node",
-      "args": [
-        "D:\\TIA_Portal_V20_MCP\\server\\index.js"
-      ],
-      "cwd": "D:\\TIA_Portal_V20_MCP",
-      "env": {
-        "TIA_PUBLIC_API_DIR": "C:\\Program Files\\Siemens\\Automation\\Portal V20\\PublicAPI\\V20"
-      }
+      "args": ["/absolute/path/to/tia-portal-v20-ladder-mcp/server/index.js"]
     }
   }
 }
 ```
 
-### TIA Portal V16 Mode
+Try `tia_test_ladder_project` with `manifestPath` set to the absolute path of the inspection suite. For a local preview, set `importToTia: false` when generating a block. The MCP server can also write files and change engineering projects. Give clients only the permissions required for the task.
 
-To build and run against **STEP 7 / TIA Portal Openness V16** (native `.ap16` projects and V16 SimaticML):
-
-```powershell
-$env:TIA_PORTAL_VERSION = '16'
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -PortalVersion 16
-node server/index.js
-```
-
-Set `"TIA_PORTAL_VERSION": "16"` (and `"TIA_PUBLIC_API_DIR"` if installed in a non-default folder) in your MCP client `env`. Both `TiaBridge.exe` (V20) and `TiaBridge.V16.exe` (V16) can coexist in `bridge/`.
+### TIA Portal profiles
 
 <!-- tia-profile:start -->
 | MCP Profile | V16 | V20 |
@@ -289,17 +74,12 @@ Set `"TIA_PORTAL_VERSION": "16"` (and `"TIA_PUBLIC_API_DIR"` if installed in a n
 | Unavailable tools | `tia_cross_reference`, `tia_plcsim_runtime` | — |
 <!-- tia-profile:end -->
 
-Run `npm run test:tia-v16 -- "D:\Test\Copy\Copy.ap16" "PLC_1"` on a dedicated test copy of a V16 project to verify V16 integration. See [Siemens Openness V16 Documentation](https://support.industry.siemens.com/cs/attachments/109773802/TIAPortalOpenness_en-US.pdf).
+V20 is the default. For live project access, follow the [Windows bridge setup](docs/reference.md#windows-setup). Use a disposable project copy for integration tests. PLCSIM Advanced requires its own runtime. An offline result cannot establish physical timing or authorize commissioning.
 
----
+## Development
 
-## 6. Agent Skills & Commercial Support
+- [Tool list, Ladder syntax and architecture](docs/reference.md)
+- [How to contribute a small regression case](CONTRIBUTING.md)
+- [Agent workflow](skill/SKILL.md)
 
-- **Included Starter Skill:** See [skill/SKILL.md](skill/SKILL.md) for agent workflow instructions covering closed-loop LAD development, DSL syntax, static analysis, dry-run simulation, and gated download safety rules.
-- **Commercial Engineering & Integration Support:** Need help deploying this MCP server for an engineering team, building custom `suite.json` regression suites for your plant FB/UDT standards, integrating self-hosted TIA Openness CI pipelines, or adding tailored automation workflows? Reach out directly at `huykhue.professional@gmail.com`.
-
----
-
-## License
-
-Released under the [MIT License](LICENSE). Copyright (c) 2026 `huykhue-maker`.
+Independent project, released under the [MIT license](LICENSE). Siemens does not sponsor or endorse this project. Siemens software requires its own licenses.

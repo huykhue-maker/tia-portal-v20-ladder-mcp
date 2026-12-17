@@ -8,6 +8,7 @@ const { createHash } = require('node:crypto');
 const { once } = require('node:events');
 const { performance } = require('node:perf_hooks');
 const { createInterface } = require('node:readline');
+const { readBlock, formatBlock } = require('../../server/ladder/block');
 const { parseManifest, runProject, summarizeReport } = require('../../server/ladder/project');
 
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -108,6 +109,9 @@ function attemptMeasurements(attempt, recordDir) {
     if (value < 0 || (key === 'wallMs' ? !Number.isFinite(value) : !Number.isSafeInteger(value))) {
       throw new Error('Invalid measurement ' + key);
     }
+    if (derived[key] !== undefined && derived[key] !== value) {
+      throw new Error('Manual measurement conflicts with Codex trace: ' + key);
+    }
     values[key] = value;
   }
   if (values.cachedInputTokens > values.inputTokens) throw new Error('cachedInputTokens exceeds inputTokens');
@@ -205,19 +209,35 @@ async function verify(call, task, blocks, directory) {
   return { ...result, mcpCalls, responseBytes, verificationMs: elapsed(verification), wallMs: elapsed(started) };
 }
 
+// Measure only the generated reference blocks, outside the timed MCP calls.
+function blockSizes(directory, blocks) {
+  return blocks.map(({ name }) => {
+    const xml = fs.readFileSync(path.join(directory, 'blocks', name + '.xml'), 'utf8');
+    const parsed = readBlock(xml, { format: 'dsl' });
+    return {
+      name, xmlBytes: Buffer.byteLength(xml), formattedBytes: Buffer.byteLength(formatBlock(parsed)),
+      networks: parsed.networks.length,
+      editable: parsed.networks.filter(network => network.editable).length,
+    };
+  });
+}
+
 async function replay(benchmark) {
   const root = fs.realpathSync(os.tmpdir());
   const temp = fs.mkdtempSync(path.join(root, 'tia-lad-benchmark-'));
   const references = readJson(path.join(__dirname, 'references.json'));
   const tasks = [];
   const negativeControls = [];
+  const sizes = [];
   let server;
   try {
     await withMcp(async (call, serverInfo) => {
       server = serverInfo;
       for (const task of benchmark.tasks) {
         const { blocks, mutant } = references[task.id];
-        const baseline = await verify(call, task, blocks, path.join(temp, task.id, 'reference'));
+        const directory = path.join(temp, task.id, 'reference');
+        const baseline = await verify(call, task, blocks, directory);
+        sizes.push(...blockSizes(directory, blocks));
         tasks.push(taskResult(task.id, [baseline]));
         const changed = structuredClone(blocks);
         changed.find(block => block.name === mutant.block).networks[mutant.network - 1] = mutant.dsl;
@@ -233,7 +253,12 @@ async function replay(benchmark) {
     }
     fs.rmSync(resolved, { recursive: true, force: true });
   }
-  return report(benchmark, 'reference-replay', tasks, { server, negativeControls });
+  const representation = {
+    blocks: sizes,
+    xmlBytes: sizes.reduce((sum, row) => sum + row.xmlBytes, 0),
+    formattedBytes: sizes.reduce((sum, row) => sum + row.formattedBytes, 0),
+  };
+  return report(benchmark, 'reference-replay', tasks, { server, negativeControls, representation });
 }
 
 async function main() {
