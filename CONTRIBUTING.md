@@ -25,7 +25,7 @@ Run `node examples/timer/compare.js` to check both XML profiles. If the scenario
 
 Include the smallest synthetic fixture, exact command, expected and actual behavior, and relevant version profile. Explain any change to public MCP inputs or outputs. Distinguish simulated results from evidence on a licensed installation. Preserve contributor attribution and license notices.
 
-Remove plant identifiers, project archives, credentials, contact details, raw agent logs and proprietary binaries. For a security concern, use GitHub private vulnerability reporting if enabled. Keep sensitive details out of public issues.
+Remove plant identifiers, project archives, credentials, contact details, raw agent logs and proprietary binaries. For a security concern, follow the [private reporting instructions](SECURITY.md).
 
 ## Scope of review
 

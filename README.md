@@ -37,7 +37,7 @@ node server/test-project.js examples/typed-inspection/suite.json --format json
 npm run test:offline
 ```
 
-Open `reports/inspection.html` locally for the timing diagrams. Each example has three cases. To test your own logic, copy a sample directory, replace its XML with sanitized exports, and specify the inputs, expected outputs and scan period in `suite.json`. Keep every block called by the entry block.
+Open `reports/inspection.html` locally for the timing diagrams. The inspection and typed-inspection suites each have three cases. To test your own logic, copy a sample directory, replace its XML with sanitized exports, and specify the inputs, expected outputs and scan period in `suite.json`. Keep every block called by the entry block.
 
 | Task | Starting point |
 | --- | --- |
@@ -46,7 +46,7 @@ Open `reports/inspection.html` locally for the timing diagrams. Each example has
 | Compare two revisions | [Baseline comparison and JUnit output](docs/reference.md#offline-tests) |
 | Evaluate an agent's edits | [Six tasks and six deliberately faulty variants](benchmarks/lad/README.md) |
 
-The reference benchmark replays known solutions. It reports XML and formatted text sizes in UTF-8 bytes. Measuring token use requires a model run with recorded usage. A skipped bridge test leaves that integration unverified.
+The reference benchmark replays known solutions. It reports XML and formatted text sizes in UTF-8 bytes. For end-to-end token counts, record the usage reported by the model. A skipped bridge test leaves that integration unverified.
 
 ## Connect an MCP client
 
@@ -81,5 +81,11 @@ V20 is the default. For live project access, follow the [Windows bridge setup](d
 - [Tool list, Ladder syntax and architecture](docs/reference.md)
 - [How to contribute a small regression case](CONTRIBUTING.md)
 - [Agent workflow](skill/SKILL.md)
+
+## Maintainer and contributions
+
+[Nguyễn Huy Khuê](https://github.com/huykhue-maker) maintains this project. For engineering and integration questions, contact <huykhue.professional@gmail.com>. Use [GitHub Issues](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/issues) for reproducible bugs and the [private reporting instructions](SECURITY.md) for security concerns.
+
+[nguyenthanhlongxtlctybg-del](https://github.com/nguyenthanhlongxtlctybg-del) contributed [offline previews and rollback](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/1), [project tests through the CLI and MCP](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/2), and [typed regression tests and the initial V16 profile](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/3).
 
 Independent project, released under the [MIT license](LICENSE). Siemens does not sponsor or endorse this project. Siemens software requires its own licenses.

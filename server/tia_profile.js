@@ -29,19 +29,26 @@ if (require.main === module) {
   const { toolCount: v16Count, unavailableTools: v16Missing } = capabilities('16');
   const { toolCount: v20Count, unavailableTools: v20Missing } = capabilities('20');
   const formatMissing = names => names.length ? names.map(name => '\x60' + name + '\x60').join(', ') : '—';
-  const table = [
-    '| MCP Profile | V16 | V20 |',
+  const table = (profile, count, missing) => [
+    '| ' + profile + ' | V16 | V20 |',
     '|---|---|---|',
-    '| Exposed tools | ' + v16Count + ' | ' + v20Count + ' |',
-    '| Unavailable tools | ' + formatMissing(v16Missing) + ' | ' + formatMissing(v20Missing) + ' |',
+    '| ' + count + ' | ' + v16Count + ' | ' + v20Count + ' |',
+    '| ' + missing + ' | ' + formatMissing(v16Missing) + ' | ' + formatMissing(v20Missing) + ' |',
   ].join('\n');
+  const english = table('MCP Profile', 'Exposed tools', 'Unavailable tools');
   if (process.argv[2] === '--check-readme') {
-    const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8').replace(/\r\n/g, '\n');
-    if (!readme.includes('<!-- tia-profile:start -->\n' + table + '\n<!-- tia-profile:end -->')) {
-      console.error('README capability table differs from server profile:\n' + table);
-      process.exitCode = 1;
+    const pages = [
+      ['README.md', english],
+      ['README.vi.md', table('Danh mục MCP', 'Số công cụ công bố', 'Công cụ ngoài cấu hình')],
+    ];
+    for (const [file, expected] of pages) {
+      const readme = fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r\n/g, '\n');
+      if (!readme.includes('<!-- tia-profile:start -->\n' + expected + '\n<!-- tia-profile:end -->')) {
+        console.error(file + ' capability table differs from server profile:\n' + expected);
+        process.exitCode = 1;
+      }
     }
   } else {
-    console.log(table);
+    console.log(english);
   }
 }

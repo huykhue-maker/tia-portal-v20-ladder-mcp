@@ -37,7 +37,7 @@ node server/test-project.js examples/typed-inspection/suite.json --format json
 npm run test:offline
 ```
 
-Mở `reports/inspection.html` để xem đồ thị. Mỗi bộ ví dụ có ba ca kiểm thử. Để thử chương trình của mình, hãy sao chép thư mục mẫu, thay XML bằng dữ liệu đã loại bỏ thông tin nhạy cảm rồi chỉnh đầu vào, kết quả mong đợi và chu kỳ quét trong `suite.json`. Giữ đủ các khối được gọi từ khối chính.
+Mở `reports/inspection.html` để xem đồ thị. Hai bộ inspection và typed-inspection có ba ca kiểm thử mỗi bộ. Để thử chương trình của mình, hãy sao chép thư mục mẫu, thay XML bằng dữ liệu đã loại bỏ thông tin nhạy cảm rồi chỉnh đầu vào, kết quả mong đợi và chu kỳ quét trong `suite.json`. Giữ đủ các khối được gọi từ khối chính.
 
 | Việc cần làm | Ví dụ hoặc hướng dẫn |
 | --- | --- |
@@ -81,5 +81,11 @@ Mặc định là V20. Để mở dự án trên Windows, xem [hướng dẫn c�
 - [Kiến trúc, danh sách công cụ và cú pháp Ladder](docs/reference.vi.md)
 - [Hướng dẫn đóng góp ca kiểm thử](CONTRIBUTING.md)
 - [Quy trình cho trợ lý lập trình](skill/SKILL.md)
+
+## Người duy trì và đóng góp
+
+[Nguyễn Huy Khuê](https://github.com/huykhue-maker) duy trì dự án này. Liên hệ <huykhue.professional@gmail.com> để trao đổi về kỹ thuật và tích hợp. Với lỗi có thể tái hiện, hãy mở [GitHub Issue](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/issues). Nếu phát hiện vấn đề bảo mật, hãy [báo riêng](SECURITY.md).
+
+[nguyenthanhlongxtlctybg-del](https://github.com/nguyenthanhlongxtlctybg-del) đã đóng góp [chức năng xem trước và khôi phục XML ngoại tuyến](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/1), [kiểm thử dự án qua CLI và MCP](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/2), [kiểm thử hồi quy với dữ liệu có kiểu và cấu hình V16 ban đầu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/3).
 
 Dự án độc lập theo [giấy phép MIT](LICENSE). Siemens không tài trợ hoặc bảo trợ dự án này. Phần mềm Siemens cần giấy phép riêng.
