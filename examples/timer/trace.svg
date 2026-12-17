@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 916 306" width="916" height="306" role="img" aria-labelledby="title desc">
+<title id="title">A one-scan Cancel pulse resets the on-delay timer</title>
+<desc id="desc">Ready rises at 350 ms with the Cancel contact and at 200 ms without it. All times refer to scan starts.</desc>
+<rect width="916" height="306" rx="10" fill="#f8fafc"/>
+<g font-family="Arial, sans-serif" fill="#142b41">
+<text x="24" y="32" font-size="19" font-weight="bold">TON · 200 ms</text>
+<text x="876" y="32" text-anchor="end" font-size="15">Offline simulation  /  50 ms per scan</text>
+<rect x="480" y="145" width="198" height="106" fill="#fee6d7"/>
+<path d="M216 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="216" y="274" font-size="14" text-anchor="middle">0</text>
+<path d="M282 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="282" y="274" font-size="14" text-anchor="middle">50</text>
+<path d="M348 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="348" y="274" font-size="14" text-anchor="middle">100</text>
+<path d="M414 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="414" y="274" font-size="14" text-anchor="middle">150</text>
+<path d="M480 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="480" y="274" font-size="14" text-anchor="middle">200</text>
+<path d="M546 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="546" y="274" font-size="14" text-anchor="middle">250</text>
+<path d="M612 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="612" y="274" font-size="14" text-anchor="middle">300</text>
+<path d="M678 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="678" y="274" font-size="14" text-anchor="middle">350</text>
+<path d="M744 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="744" y="274" font-size="14" text-anchor="middle">400</text>
+<path d="M810 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="810" y="274" font-size="14" text-anchor="middle">450</text>
+<path d="M876 51 V250" stroke="#cad6e0" stroke-dasharray="3 4"/>
+<text x="876" y="274" font-size="14" text-anchor="middle">500</text>
+<text x="24" y="77" font-size="16">Request</text>
+<path d="M216 84 H216 V59 H810 V84 H876" fill="none" stroke="#365f8a" stroke-width="3"/>
+<text x="24" y="125" font-size="16">Cancel</text>
+<path d="M216 132 H348 V107 H414 V132 H876" fill="none" stroke="#365f8a" stroke-width="3"/>
+<text x="24" y="174" font-size="16">Ready · reference</text>
+<path d="M216 181 H678 V156 H810 V181 H876" fill="none" stroke="#007660" stroke-width="3"/>
+<text x="24" y="232" font-size="16">Ready · no Cancel</text>
+<path d="M216 239 H480 V214 H810 V239 H876" fill="none" stroke="#ae3c0a" stroke-width="3"/>
+<text x="579" y="204" fill="#912e08" font-size="15" font-weight="bold" text-anchor="middle">150 ms early</text>
+<text x="24" y="274" font-size="14">Scan start (ms)</text>
+</g>
+</svg>

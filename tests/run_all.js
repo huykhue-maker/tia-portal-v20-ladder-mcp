@@ -159,6 +159,15 @@ async function main() {
   await test('TIA V16 profile: matching bridge, V16 XML, patching and offline simulation', () =>
     require('./tia_v16_profile')(withMcpServer));
 
+  await test('V16 and V20 timer XML: reset on Cancel, detect a missing contact and verify the README trace', () => {
+    const { compare } = require('../examples/timer/compare');
+    const { plot } = require('../examples/timer/plot');
+    const v20 = compare('20');
+    assert.deepStrictEqual(compare('16'), v20);
+    const svg = fs.readFileSync(path.join(__dirname, '../examples/timer/trace.svg'), 'utf8');
+    assert.strictEqual(svg.replace(/\r\n/g, '\n'), plot(v20), 'Run node examples/timer/plot.js after checking trace changes');
+  });
+
   await test('Offline MCP: until obeys the simulated deadline', async () => {
     await withMcpServer(async rpc => {
       async function simulate(step, scanMs = 10) {

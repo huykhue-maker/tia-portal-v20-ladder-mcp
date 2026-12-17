@@ -1,0 +1,19 @@
+{
+  "entry": "FB_StartDelay",
+  "strictSymbols": true,
+  "cases": [{
+    "name": "A single Cancel scan restarts the 200 ms delay",
+    "scanMs": 50,
+    "watch": ["#Request", "#Cancel", "#Ready"],
+    "steps": [
+      { "set": { "#Request": true }, "run": 2, "expect": { "#Ready": false } },
+      { "set": { "#Cancel": true }, "run": 1, "expect": { "#Ready": false } },
+      { "set": { "#Cancel": false }, "run": 1, "expect": { "#Ready": false } },
+      { "run": 1, "expect": { "#Ready": false } },
+      { "run": 2, "expect": { "#Ready": false } },
+      { "run": 1, "expect": { "#Ready": true } },
+      { "run": 1, "expect": { "#Ready": true } },
+      { "set": { "#Request": false }, "run": 1, "expect": { "#Ready": false } }
+    ]
+  }]
+}
