@@ -4,3 +4,4 @@
 - Sau C · Chốt giao diện và điều kiện dừng trước khi sửa mã.
 - Sau D · Triển khai expectEachScan và regression theo đặc tả.
 - Sau E · So sánh 25247c5 bằng bảng giá trị viết trước.
+- Sau F · Bàn giao bài thực hành, đối chiếu runtime và thử người dùng khi đủ điều kiện.

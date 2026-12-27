@@ -103,6 +103,12 @@ async function main() {
   await test('Bridge timeout reports an uncertain mutation and lets the original call finish before accepting more work', () =>
     require('./bridge_workflow').testTimeout());
 
+  await test('Seven scan windows: hand-derived traces, controls and first violations in XML V16/V20', () => {
+    const score = require('../benchmarks/scan/run').benchmark(null, 1);
+    assert.strictEqual(score.inputs, 28);
+    assert.deepStrictEqual(score.rows.map(row => [row.tp, row.fp, row.localized]),
+      [[2, 0, 0], [14, 0, 14], [14, 0, 12], [14, 0, 14]]);
+  });
   await test('Strict Bool checks sample every scan via project CLI and MCP', () =>
     require('./scan_checks').projectChecks(withMcpServer));
   await test('TONR pause and reset, preset sampling, CTUD simultaneous edges at saturation', () =>

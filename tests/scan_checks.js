@@ -89,10 +89,12 @@ async function projectChecks(withMcpServer) {
   }
 }
 
-function statefulChecks() {
+function statefulChecks(onFixture) {
   for (const version of ['16', '20']) {
     const check = (dsl, steps) => {
-      const report = run(xmlFor([dsl], version), steps);
+      const xml = xmlFor([dsl], version);
+      const report = run(xml, steps);
+      if (onFixture) onFixture(version, dsl, xml, suite(steps));
       assert(report.ok, formatReport(report));
     };
     check('NO(#In) => TONR(#T, PT=T#200ms, R=NO(#Reset)) => COIL(#Q)', [
