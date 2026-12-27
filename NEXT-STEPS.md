@@ -2,3 +2,4 @@
 - Sau A · Đối chiếu TONR và nhu cầu kiểm tra giữa hai mốc.
 - Sau B · Đối chiếu công cụ Siemens và các hướng đầu tư.
 - Sau C · Chốt giao diện và điều kiện dừng trước khi sửa mã.
+- Sau D · Triển khai expectEachScan và regression theo đặc tả.
