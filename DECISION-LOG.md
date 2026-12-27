@@ -7,3 +7,4 @@
 - F · Đạt cổng kỹ thuật mẫu nhỏ, chưa đủ bằng chứng nghiệm thu hoặc bán hàng
 - G · Tách chế độ đọc một suite và chỉ rõ nơi ghi thay vì đoán nguyên nhân
 - H · Chỉ định vị ghi trực tiếp trong scan vi phạm, không gán nguyên nhân
+- I · Giới hạn MCP review ở một suite do người vận hành chọn

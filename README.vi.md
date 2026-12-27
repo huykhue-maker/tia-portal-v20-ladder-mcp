@@ -52,6 +52,8 @@ Dùng [expectEachScan](docs/validation/scan-checks.md) trong suite ngoại tuy�
 
 ## Dùng với ứng dụng hỗ trợ MCP
 
+Để AI chỉ chạy một suite đã chọn, xem [bài thực hành và cấu hình chỉ đọc](START-HERE.md). Cấu hình dưới đây mở profile đầy đủ, bao gồm các công cụ có thể ghi.
+
 Máy chủ dùng JSON-RPC qua stdio. Với ứng dụng hỗ trợ dạng cấu hình `mcpServers`, thay đường dẫn dưới đây bằng đường dẫn tuyệt đối trên máy.
 
 ```json

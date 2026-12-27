@@ -103,6 +103,7 @@ async function main() {
   await test('Bridge timeout reports an uncertain mutation and lets the original call finish before accepting more work', () =>
     require('./bridge_workflow').testTimeout());
 
+  await test('Read-only offline review over stdio: single suite, no writes or subprocesses', require('./offline_review'));
   await test('Seven scan windows: hand-derived traces, controls and first violations in XML V16/V20', () => {
     const score = require('../benchmarks/scan/run').benchmark(null, 1);
     assert.strictEqual(score.inputs, 28);
@@ -1207,6 +1208,7 @@ async function main() {
     }
     const tool = name => tools.find(t => t.name === name);
     assert.strictEqual(tool('tia_analyze_ladder').annotations.readOnlyHint, true);
+    assert.strictEqual(tool('tia_test_ladder_project').annotations.readOnlyHint, false);
     assert.strictEqual(tool('tia_download_and_online').annotations.openWorldHint, true);
     assert.strictEqual(tool('tia_edit_db_udt').annotations.destructiveHint, true);
     const props = name => tool(name).inputSchema.properties;

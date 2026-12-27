@@ -52,6 +52,8 @@ The reference benchmark replays known solutions. It reports XML and formatted te
 
 ## Connect an MCP client
 
+For offline review of one trusted suite, use Node 24 with `node server/index.js --offline-review /absolute/path/to/suite.json`. This exposes only `tia_test_ladder_project` with `{}` or `{"format":"json"}`. Restart after editing the suite. The full profile below also exposes write operations.
+
 The server speaks JSON-RPC over stdio. For clients that accept an `mcpServers` object, replace the example path with the absolute path to your checkout:
 
 ```json

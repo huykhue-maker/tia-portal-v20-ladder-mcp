@@ -8,3 +8,4 @@ Mốc 25247c59782df098099d710059ec26d202a322b2. Tra commit bằng git log --onel
 - F · [Benchmark và nguồn](benchmarks/scan/README.md) · 42 đạt, 1 bỏ qua, 0 lỗi. 14/14 bắt lỗi, 0/14 báo sai trên dữ liệu tổng hợp.
 - G · [Hồ sơ tiếp quản](HANDOVER.md) · đã xác nhận GitHub a00d60a, mã và kết quả F giữ nguyên. Đang kiểm tra khả năng truy vết.
 - H · [Kết quả truy vết](TEST-REPORT.md) · 42/1/0, 14/14 vị trí ghi đúng. GitHub đã xác nhận b412075.
+- I · [Chỉ đọc và hướng dẫn AI](START-HERE.md) · đã xác minh 0c681ac trên GitHub. 43 đạt, 1 bỏ qua, 0 lỗi.

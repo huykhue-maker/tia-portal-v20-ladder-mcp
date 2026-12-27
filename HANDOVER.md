@@ -11,3 +11,9 @@ Node 24, không cài package. Chạy node server/tia_profile.js --check-readme, 
 - [7466e25](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/7466e2597fa51a7954c8fde1e76c1d08537a0464)
 - [5d214e0](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/5d214e09c816f9759898f937eac2d2ee3a089a87)
 - [a00d60a](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/a00d60a6353cc6f31eb5af83e08dbaffb4c20a77)
+
+## Điểm bảo trì
+
+- server/index.js chọn dispatcher. server/offline_review.js không nhập handlers.js. Không đưa tùy chọn ghi, đường dẫn do model chọn hay kết nối vào dispatcher này. tests/offline_review.js kiểm tra trên stdio có giới hạn quyền Node.
+- server/ladder/project.js xác thực suite. simulator.js lấy mẫu trong advance sau scan, giữ vị trí ghi của một vòng. project_compare.js xử lý nhiều lỗi song song. report_html.js bỏ waveform thiếu dữ liệu. tests/scan_checks.js và benchmarks/scan kiểm tra hai profile.
+- Mọi thử nghiệm ngoài máy ảo phải được cấp quyền riêng. Nếu phát hiện khác biệt, thêm ca tái hiện với kỳ vọng độc lập, lưu phiên bản và phạm vi, kiểm tra lại trước khi đổi mô hình. Không dùng báo cáo làm lệnh điều khiển.
