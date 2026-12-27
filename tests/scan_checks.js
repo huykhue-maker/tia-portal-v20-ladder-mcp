@@ -37,6 +37,17 @@ async function projectChecks(withMcpServer) {
   const [late, early, final] = report.cases[0].result.expects;
   assert.deepEqual([late.scan, late.violations, early.scan, early.violations, final.ok], [4, 2, 2, 1, true]);
   assert.equal(summarizeReport(report).failures[0].firstFailure, early);
+  assert.deepEqual(early.lastWrite, { block: entry, network: 1 });
+  assert.deepEqual(late.lastWrite, { block: entry, network: 2 });
+  const retained = run(xmlFor(['NO(#In) => SET(#Q)']), [
+    { set: { '#In': true }, run: 1, expectEachScan: { '#Q': true } },
+    { set: { '#In': false }, run: 2, expectEachScan: { '#Q': false } },
+  ]);
+  assert.equal(retained.cases[0].result.expects[1].lastWrite, null);
+  const caller = runProject(path.resolve(__dirname, '../examples/inspection/suite.json'), {
+    manifest: { ...suite([{ run: 1, expectEachScan: { '#Ready': true } }]), entry: 'FB_Inspection' },
+  });
+  assert.deepEqual(caller.cases[0].result.expects[0].lastWrite, { block: 'FB_Inspection', network: 2 });
   assert.equal(run(xml, [{ run: 1, expectEachScan: { '#Q': false } }]).ok, true);
   for (const invalid of [
     { run: 0 }, { run: '1s' }, { run: 1.5 }, { until: { '#Q': true } },
@@ -66,7 +77,7 @@ async function projectChecks(withMcpServer) {
     for (const format of ['text', 'html', 'junit', 'json']) {
       const result = spawnSync(process.execPath, [cli, manifestPath, '--format', format], { encoding: 'utf8' });
       assert.equal(result.status, 1, result.stderr);
-      assert.match(result.stdout, /first failing scan 2/);
+      assert.match(result.stdout, /first failing scan 2, last write FB_Test NW1/);
       if (format === 'json') assert.equal(JSON.parse(result.stdout).coverage.counts.failed, 1);
       if (format === 'html') assert(!result.stdout.includes('scanMs=undefined'));
     }

@@ -140,6 +140,7 @@ function benchmark(before, repeats) {
           }
           if (row.mode === 'window') {
             const check = test.result.expects[0];
+            if (firstScan) assert.deepEqual(check.lastWrite, { block: entry, network: task.writer }, label);
             assert.equal(check.samples, truth.length, label);
             assert.equal(check.violations, [...truth].filter((b, k) => b !== task.expected[k]).length, label);
             assert.equal(check.scan, firstScan ?? offset + truth.length, label);
@@ -155,6 +156,7 @@ function benchmark(before, repeats) {
             if (variant === 'bad') {
               matrix[i] ??= { id: task.id, version, firstScan };
               matrix[i][row.mode] = found;
+              if (row.mode === 'window') matrix[i].lastWriteNW = failure.lastWrite.network;
             }
           }
         });

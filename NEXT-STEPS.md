@@ -6,3 +6,4 @@
 - Sau E · So sánh 25247c5 bằng bảng giá trị viết trước.
 - Sau F · Bàn giao bài thực hành, đối chiếu runtime và thử người dùng khi đủ điều kiện.
 - Sau G · Thực hiện hai tiêu chí bổ sung trong TECHNICAL-SPEC.md.
+- Sau H · Thử profile chỉ đọc với JSON-RPC rồi đóng gói.

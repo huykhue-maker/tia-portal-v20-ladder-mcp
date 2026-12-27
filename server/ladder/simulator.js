@@ -189,6 +189,12 @@ class Simulator {
     const key = this.resolveKey(op, f);
     if (typeof v === 'number' && this.types(op) === 'Bool') v = v !== 0;
     this.mapOf(op, f).set(key, v);
+    this.recordWrite(op, f, key);
+  }
+  recordWrite(op, frame, key) {
+    if (!this.scanWrites || !this.currentNetwork) return;
+    if (op.k === 'local' && frame !== this.root) return;
+    this.scanWrites.set(key, this.currentNetwork);
   }
   setInput(key, value) {
     const op = D.parseOperandString(key);
@@ -214,6 +220,7 @@ class Simulator {
       case 'rtrig': case 'ftrig': {
         const memKey = this.resolveKey(n.mem, f), map = this.mapOf(n.mem, f); const old = !!map.get(memKey);
         map.set(memKey, rlo);
+        this.recordWrite(n.mem, f, memKey);
         return n.t === 'rtrig' ? (rlo && !old) : (!rlo && old);
       }
       case 'edgeContact': {
@@ -579,13 +586,22 @@ class Simulator {
     }
     return this.next(a, true, f);
   }
-  runFlows(flows, f) { for (const fl of flows) this.flow(fl, true, f); }
+  runFlows(flows, f) {
+    // Nested CALLs restore the caller's site before copying output pins back.
+    const caller = this.currentNetwork;
+    for (const fl of flows) {
+      this.currentNetwork = fl.site;
+      this.flow(fl, true, f);
+    }
+    this.currentNetwork = caller;
+  }
   resetTemps(block, frame) {
     for (const m of (block.temps || [])) frame.locals.set('#' + m.name, /^Bool$/i.test(m.type) ? false : 0);
   }
   scan() {
     const entry = this.program.blocks[this.entry];
     if (!entry) throw new Error('entry block "' + this.entry + '" not found');
+    this.scanWrites?.clear();
     this.resetTemps(entry, this.root);
     if (entry.type === 'OB' && entry.inputs.includes('Initial_Call')) this.root.locals.set('#Initial_Call', this.scans === 0);
     this.runFlows(entry.flows, this.root);
@@ -640,7 +656,8 @@ function buildProgram(blockReads, entry) {
       for (const call of calls(n.flows)) {
         if (!names.has(call.name)) throw new Error(r.block.name + ' NW' + n.index + ': missing CALL target ' + call.name);
       }
-      flows.push(...n.flows);
+      const site = { block: r.block.name, network: n.index };
+      for (const flow of n.flows) flows.push({ ...flow, site });
     }
     blocks[r.block.name] = {
       name: r.block.name, type: r.block.type, flows, skipped,
@@ -714,6 +731,10 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
             check.actual = actual;
             check.scan = sim.scans;
             check.t = sim.time;
+            if (!check.ok) {
+              const key = sim.resolveKey(sim.operands.get(check.key), sim.root);
+              check.lastWrite = sim.scanWrites.get(key) ?? null;
+            }
           }
         }
       }
@@ -741,12 +762,19 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
       const checks = st.expectEachScan && Object.entries(st.expectEachScan).map(([key, expected]) => ({
         kind: 'eachScan', step: stepNo, key, expected, ok: true, samples: count, violations: 0,
       }));
+      if (checks) sim.scanWrites = new Map();
       advance(count, checks);
       if (checks) {
+        sim.scanWrites = undefined;
         for (const check of checks) {
           check.note = 'each scan: ' + check.violations + '/' + count + ' violations, ' +
             (check.ok ? 'last' : 'first failing') + ' scan ' + check.scan;
-          if (!check.ok) results.ok = false;
+          if (!check.ok) {
+            results.ok = false;
+            check.note += check.lastWrite
+              ? ', last write ' + check.lastWrite.block + ' NW' + check.lastWrite.network
+              : ', no direct write observed in this scan';
+          }
           results.expects.push(check);
         }
       }
