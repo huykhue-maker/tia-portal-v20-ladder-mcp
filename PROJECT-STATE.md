@@ -2,3 +2,4 @@
 Mốc 25247c59782df098099d710059ec26d202a322b2. Tra commit bằng git log --oneline -- PROJECT-STATE.md. Thứ tự từ cũ đến mới.
 - A · [Kiểm toán](docs/validation/audit.md) · 39 đạt, 1 bỏ qua, 0 lỗi. 6/6 đối chứng âm.
 - B · [Nhu cầu và nguồn](docs/validation/needs.md) · kế thừa A, chưa đổi mã.
+- C · [Đối chứng](docs/validation/competition.md) · chạy rank.js, 9 hướng, 4 bộ trọng số. Kết quả A giữ nguyên.

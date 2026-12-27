@@ -1,3 +1,4 @@
 # Nhật ký quyết định
 - A · Dùng 25247c5 làm chuẩn ngoại tuyến
 - B · Ưu tiên kiểm tra xung ngoài ý muốn, chưa kết luận về sức mua
+- C · Thử kiểm tra theo khoảng với đối chứng mạnh
