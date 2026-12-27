@@ -1,6 +1,6 @@
 # Bắt đầu trên laptop
 
-Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
+Nếu đang xem GitHub, chọn nhánh `research/mcp-product-validation-v2` rồi **Code → Download ZIP**. Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
 
 ```powershell
 node -v

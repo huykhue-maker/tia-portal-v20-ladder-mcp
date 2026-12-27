@@ -8,3 +8,4 @@
 - G · Tách chế độ đọc một suite và chỉ rõ nơi ghi thay vì đoán nguyên nhân
 - H · Chỉ định vị ghi trực tiếp trong scan vi phạm, không gán nguyên nhân
 - I · Giới hạn MCP review ở một suite do người vận hành chọn
+- J · Chốt bản thử ngoại tuyến, giữ mốc gốc và hồ sơ tách biệt

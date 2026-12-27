@@ -1,5 +1,7 @@
 # Kết quả thực nghiệm
 
+**Chốt bản mã a808020 · 43 đạt, 1 bỏ qua, 0 lỗi.** Xem kết quả chạy từ thư mục sạch ở cuối.
+
 Linux x64, Node 24.22.3, 27-12-2026 UTC. Mỗi hàng là một lần chạy npm run test:offline. Thứ tự là đạt / bỏ qua / lỗi.
 
 |Mốc|Nhóm|Bằng chứng khác|
@@ -19,3 +21,16 @@ Linux x64, Node 24.22.3, 27-12-2026 UTC. Mỗi hàng là một lần chạy npm 
 43 đạt / 1 bỏ qua / 0 lỗi. Lúc thử riêng initialize thất bại vì còn tham chiếu bridge ngoài phạm vi. Sau sửa, tests/offline_review.js chạy tiến trình Node 24 thật với --permission --allow-fs-read=*, 15 yêu cầu stdio gồm initialize, tools/list, hai dạng kết quả và các yêu cầu bị từ chối. Một yêu cầu hợp lệ sau chuỗi từ chối vẫn trả đúng. Thử thêm 3 lần khởi động sai, đều thoát lỗi. Kiểm tra schema profile đầy đủ và profile V16 qua bộ có sẵn. Chưa chạy với giao diện AI thương mại hoặc phiên TIA thực.
 
 Kiểm tra bảng profile đạt. Replay LAD 6/6, đối chứng âm 6/6. Lặp benchmark scan với mã cũ từ archive, trùng kết quả H sau khi loại thời gian chạy. Tệp JSON ở F giữ nguyên để không ghi đè bằng chứng lịch sử.
+
+## J · Bản giải nén sạch từ GitHub a808020
+
+Đối chiếu FETCH_HEAD với HEAD. Xuất git archive vào thư mục trống ngoài checkout. Chạy kiểm tra profile, hai bản timer, hai suite inspection và typed-inspection (3/3 mỗi bộ), npm run test:offline (43 đạt, 1 codec bỏ qua, 0 lỗi) và benchmark LAD (6/6 đúng, phát hiện 6/6 lỗi). [Kết quả thô cuối](benchmarks/scan/observations.json) so với 25247c5, trung vị trên 28 lượt khi chạy 9 vòng.
+
+|Cách|Bước|Bắt lỗi|Báo sai|Đúng scan đầu trong khoảng|ms|
+|---|---:|---:|---:|---:|---:|
+|Cũ cuối bước|11|2/14|0/14|0/14|13,51|
+|Cũ dày|37|14/14|0/14|14/14|13,03|
+|Cũ có XML chuẩn|11|14/14|0/14|12/14|28,93|
+|Mới có truy vết|11|14/14|0/14|14/14|18,58|
+
+Quan sát khớp H ngoài thời gian. Với demo tạo mới, good trả 0. bad trả 1 như mong đợi và xuất HTML. Chạy bad qua server chỉ đọc với quyền Node hạn chế cho cùng kết quả bước 2, scan 2, cuối 100 ms, 1/5 vi phạm, Rotate cần false nhưng là true, nơi ghi FB_Return NW1. Đã thử CLI và stdio trên Linux. Chưa chạy PowerShell hoặc xác nhận nhãn và menu của client AI cụ thể.
