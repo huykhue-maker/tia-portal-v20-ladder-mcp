@@ -104,7 +104,7 @@ function validateScenario(test, entry, resolve) {
   if (test.init !== undefined && (!test.init || typeof test.init !== 'object' || Array.isArray(test.init))) throw new Error('init must be a variable map');
   if (test.watch !== undefined && !Array.isArray(test.watch)) throw new Error('watch must be an array of variables');
   const locals = new Set(Object.values(entry.interface).flat().map(member => member.name));
-  function checkKeys(values, where, isWatch = false) {
+  function checkKeys(values, where, isWatch = false, eachScan = false) {
     const entries = isWatch ? values.map(key => [key]) : Object.entries(values);
     for (const [key, value] of entries) {
       if (typeof key !== 'string') throw new Error(where + ': expected a variable name');
@@ -115,6 +115,9 @@ function validateScenario(test, entry, resolve) {
       if (!resolve && op.k === 'local' && !locals.has(op.path[0])) throw new Error('Unknown local ' + key + ' in ' + entry.block.name);
       if (resolve) {
         const type = validateOperand(op, resolve, where);
+        if (eachScan && (!/^bool$/i.test(type) || typeof value !== 'boolean' || op.slice || op.idx)) {
+          throw new Error(where + ': expected a non-indexed Bool and true/false for ' + key);
+        }
         if (!isWatch && !acceptsValue(type, value, S.parseTime)) throw new Error(where + ': invalid ' + type + ' value for ' + key);
       }
     }
@@ -125,14 +128,28 @@ function validateScenario(test, entry, resolve) {
     const label = 'step ' + (i + 1);
     if (!step || typeof step !== 'object' || Array.isArray(step)) throw new Error(label + ': expected an object');
     for (const field of Object.keys(step)) {
-      if (!['run', 'set', 'expect', 'until', 'timeout', 'tolerance'].includes(field)) throw new Error(label + ': unknown field ' + field);
+      if (!['run', 'set', 'expect', 'expectEachScan', 'until', 'timeout', 'tolerance'].includes(field)) throw new Error(label + ': unknown field ' + field);
     }
-    for (const field of ['set', 'expect', 'until']) {
+    if (step.expectEachScan !== undefined) {
+      if (!resolve) throw new Error(label + ': expectEachScan requires strictSymbols: true');
+      if (!Number.isSafeInteger(step.run) || step.run <= 0 || step.until !== undefined) {
+        throw new Error(label + ': expectEachScan requires a positive integer run without until');
+      }
+    }
+    for (const field of ['set', 'expect', 'until', 'expectEachScan']) {
       const values = step[field];
       if (values === undefined) continue;
       if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error(label + ': expected a variable map');
-      checkKeys(values, label + ' ' + field);
+      const eachScan = field === 'expectEachScan';
+      if (eachScan && !Object.keys(values).length) throw new Error(label + ': empty expectEachScan');
+      checkKeys(values, label + ' ' + field, false, eachScan);
     }
+  }
+}
+
+function rejectScanChecks(manifest, operation) {
+  if (manifest.cases.some(test => Array.isArray(test?.steps) && test.steps.some(step => step?.expectEachScan !== undefined))) {
+    throw new Error(operation + ' cannot verify expectEachScan. Use an offline project suite.');
   }
 }
 
@@ -144,6 +161,7 @@ function parseManifest(text) {
   const manifest = JSON.parse(text.replace(/^\uFEFF/, ''));
   if (!manifest || !Array.isArray(manifest.cases) || !manifest.cases.length) throw new Error('Expected non-empty cases in project manifest');
   if (manifest.strictSymbols !== undefined && typeof manifest.strictSymbols !== 'boolean') throw new Error('strictSymbols must be a boolean');
+  if ('expectEachScan' in manifest) throw new Error('expectEachScan belongs inside a case step');
   validateRequirements(manifest);
   return manifest;
 }
@@ -277,7 +295,7 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
     try {
       if (!reads.has(entry)) throw new Error('Unknown entry block: ' + entry);
       validateScenario(test, reads.get(entry), resolvers.get(entry));
-      const result = S.runScenario({ ...program, entry }, test, undefined, { traceFromInit: compare, trace, scanBudget });
+      const result = S.runScenario({ ...program, entry }, test, undefined, { traceFromInit: compare, trace, scanBudget, strictProject: manifest.strictSymbols });
       if (!result.expects.length) throw new Error('Case needs at least one expect or until assertion');
       const unsupported = result.warnings.find(warning => warning.startsWith('cannot simulate '));
       if (unsupported) throw new Error(unsupported);
@@ -299,8 +317,8 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
 
 function caseDetails(c) {
   if (!c.result) return c.message;
-  const lines = c.result.expects.filter(e => !e.ok).map(e =>
-    'step ' + e.step + ' @' + e.t + 'ms: ' + e.key + ' expected ' + e.expected + ', got ' + e.actual);
+  const lines = c.result.expects.filter(e => !e.ok || e.kind === 'eachScan').map(e =>
+    'step ' + e.step + ' @' + e.t + 'ms: ' + e.key + ' expected ' + e.expected + ', got ' + e.actual + (e.kind === 'eachScan' ? ' (' + e.note + ')' : ''));
   return lines.concat(c.result.warnings).join('\n');
 }
 
@@ -324,6 +342,13 @@ function summarizeReport(report) {
     ...(report.selection && { selection: report.selection }),
     ...(report.snapshot && { snapshot: report.snapshot }),
   };
+  let scanSamples = 0;
+  for (const test of report.cases) {
+    for (const check of test.result?.expects || []) {
+      if (check.kind === 'eachScan') scanSamples += check.samples;
+    }
+  }
+  if (scanSamples) summary.eachScanSignalSamples = scanSamples;
   const findings = report.analysis.findings;
   if (report.analysis.summary.error || report.analysis.summary.warning) {
     summary.findings = findings.filter(finding => finding.level === 'error')
@@ -338,7 +363,7 @@ function summarizeReport(report) {
       const failed = test.result?.expects.filter(assertion => !assertion.ok) || [];
       return { name: test.name, entry: test.entry, status: test.status, error: test.message,
         ...(test.requirementIds && { requirementIds: test.requirementIds }),
-        firstFailure: failed[0], failedAssertions: failed.length };
+        firstFailure: failed.reduce((first, e) => !first || e.t < first.t ? e : first, undefined), failedAssertions: failed.length };
     });
   }
   if (report.analysis.impact) {
@@ -427,4 +452,4 @@ function formatReport(report, format = 'text', options) {
   return lines.join('\n');
 }
 
-module.exports = { readManifest, parseManifest, runProject, formatReport, summarizeReport };
+module.exports = { rejectScanChecks, readManifest, parseManifest, runProject, formatReport, summarizeReport };

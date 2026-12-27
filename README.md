@@ -48,6 +48,8 @@ Open `reports/inspection.html` locally for the timing diagrams. The inspection a
 
 The reference benchmark replays known solutions. It reports XML and formatted text sizes in UTF-8 bytes. For end-to-end token counts, record the usage reported by the model. A skipped bridge test leaves that integration unverified.
 
+[Check a Bool on every simulated scan](docs/validation/scan-checks.md) with `expectEachScan` in a strict offline project suite. This detects a brief violation even when the endpoint passes.
+
 ## Connect an MCP client
 
 The server speaks JSON-RPC over stdio. For clients that accept an `mcpServers` object, replace the example path with the absolute path to your checkout:

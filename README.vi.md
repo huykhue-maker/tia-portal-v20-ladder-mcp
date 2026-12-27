@@ -48,6 +48,8 @@ Mở `reports/inspection.html` để xem đồ thị. Hai bộ inspection và ty
 
 Bộ bài mẫu chạy lại lời giải đã biết. Phép đo kích thước so sánh số byte UTF-8 của XML và văn bản. Muốn đo token, cần nhật ký sử dụng của mô hình. Nếu kiểm thử cầu nối bị bỏ qua, phần tích hợp đó vẫn chưa được xác minh.
 
+Dùng [expectEachScan](docs/validation/scan-checks.md) trong suite ngoại tuyến với `strictSymbols: true` để kiểm tra Bool sau từng chu kỳ. Ví dụ `{"run":5,"expectEachScan":{"#Rotate":false}}` sẽ báo nếu van có lệnh bật trong bất kỳ chu kỳ nào trong năm chu kỳ, kể cả khi cuối bước đã tắt.
+
 ## Dùng với ứng dụng hỗ trợ MCP
 
 Máy chủ dùng JSON-RPC qua stdio. Với ứng dụng hỗ trợ dạng cấu hình `mcpServers`, thay đường dẫn dưới đây bằng đường dẫn tuyệt đối trên máy.

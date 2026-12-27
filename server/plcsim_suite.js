@@ -104,7 +104,7 @@ function matches(a, b, tolerance) {
   return a === b;
 }
 
-async function verifyPlcsimSuite(bridge, args, candidate) {
+async function verifyPlcsimSuite(bridge, args, candidate, manifest = P.readManifest(args.manifestPath)) {
   if (typeof args.instanceName !== 'string' || !args.instanceName.trim()) throw new Error('verify_suite requires an explicit instanceName');
   const timeoutMs = args.timeoutMs ?? 120000;
   const sampleIntervalMs = args.sampleIntervalMs ?? 10;
@@ -112,7 +112,7 @@ async function verifyPlcsimSuite(bridge, args, candidate) {
       !Number.isSafeInteger(sampleIntervalMs) || sampleIntervalMs < 10 || sampleIntervalMs > 1000) {
     throw new Error('verify_suite needs timeoutMs 1000–240000 and sampleIntervalMs 10–1000');
   }
-  const manifest = P.readManifest(args.manifestPath);
+  P.rejectScanChecks(manifest, 'PLCSIM wall-clock checkpoints');
   if (!manifest.strictSymbols) throw new Error('verify_suite requires strictSymbols: true');
   const model = P.runProject(args.manifestPath, { manifest, candidate, trace: false });
   const summary = P.summarizeReport(model);

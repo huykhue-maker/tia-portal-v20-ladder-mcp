@@ -4,3 +4,4 @@ Mốc 25247c59782df098099d710059ec26d202a322b2. Tra commit bằng git log --onel
 - B · [Nhu cầu và nguồn](docs/validation/needs.md) · kế thừa A, chưa đổi mã.
 - C · [Đối chứng](docs/validation/competition.md) · chạy rank.js, 9 hướng, 4 bộ trọng số. Kết quả A giữ nguyên.
 - D · [Đặc tả và thử nhu cầu](docs/validation/decision.md) · chưa đổi mã, dùng chuẩn A.
+- E · [Giao diện và nguồn Siemens](docs/validation/scan-checks.md) · 41 đạt, 1 bỏ qua codec, 0 lỗi. 6/6 chuẩn, 6/6 lỗi phát hiện.

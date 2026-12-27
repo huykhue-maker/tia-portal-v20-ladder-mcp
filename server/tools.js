@@ -389,7 +389,7 @@ const TOOLS = [
   {
     name: 'tia_test_ladder_project',
     annotations: toolAnnotations(true),
-    description: 'Analyze LAD and run named acceptance cases on offline XML or selected live blocks. Use suite requirements and case requirementIds to report coverage, and strictSymbols to validate types. Summary is the default. Use json for full traces or baselineBlockDir to compare watched signals.',
+    description: 'Analyze LAD and run named acceptance cases on offline XML or selected live blocks. Use suite requirements and case requirementIds to report coverage, and strictSymbols to validate types. Offline strict suites can use expectEachScan with Bool values and a positive integer run to check every scan. Summary is the default. Use json for full traces or baselineBlockDir to compare watched signals.',
     inputSchema: {
       type: 'object', required: ['manifestPath'],
       properties: {

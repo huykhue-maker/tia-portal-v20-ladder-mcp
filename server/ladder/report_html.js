@@ -255,11 +255,11 @@ function formatHtmlReport(report, options = {}) {
     const comp = compByName.get(c.name);
     const r = c.result;
     const reqChips = (c.requirementIds || []).map(id => `<span class="chip mono">${esc(id)}</span>`).join(' ');
-    const waveform = renderWaveformSvg(c, comp);
+    const waveform = r?.timelineTruncated ? '' : renderWaveformSvg(c, comp);
     const expectsRows = (r?.expects || []).map(e => `
       <tr class="${e.ok ? '' : 'row-fail'}">
         <td class="mono">${e.step}</td>
-        <td class="mono">${e.t} ms</td>
+        <td class="mono">${e.t} ms${e.kind === 'eachScan' ? '<br>' + esc(e.note) : ''}</td>
         <td class="mono">${esc(e.key)}</td>
         <td class="mono">${esc(fmtVal(e.expected))}</td>
         <td class="mono">${esc(fmtVal(e.actual))}</td>
@@ -279,6 +279,7 @@ function formatHtmlReport(report, options = {}) {
       </div>
       ${c.message ? `<div class="err-box mono">${esc(c.message)}</div>` : ''}
       ${warningsHtml}
+      ${r?.timelineTruncated ? '<div class="warn-box">Timeline truncated. Waveform omitted.</div>' : ''}
       ${waveform ? `<div class="wave-wrap"><div class="wave-caption">Scan-Cycle Timing Waveform (green = digital HIGH / assertion pass, blue = numeric/analog, red = failure / divergence)</div>${waveform}</div>` : ''}
       ${expectsRows ? `
       <table>

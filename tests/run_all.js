@@ -103,6 +103,11 @@ async function main() {
   await test('Bridge timeout reports an uncertain mutation and lets the original call finish before accepting more work', () =>
     require('./bridge_workflow').testTimeout());
 
+  await test('Strict Bool checks sample every scan via project CLI and MCP', () =>
+    require('./scan_checks').projectChecks(withMcpServer));
+  await test('TONR pause and reset, preset sampling, CTUD simultaneous edges at saturation', () =>
+    require('./scan_checks').statefulChecks());
+
   await test('Offline MCP: dry-run input validation, coverage and bounded timeline', async () => {
     await withMcpServer(async rpc => {
       const entry = 'FB_Toggle';

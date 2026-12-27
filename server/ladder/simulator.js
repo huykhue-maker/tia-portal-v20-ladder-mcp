@@ -482,13 +482,19 @@ class Simulator {
 
   box(a, rlo, f) {
     const B = C.BOXES[a.name];
-    if (B.kind === 'motion') return this.motionBox(a, rlo, f, B);
+    if (B.kind === 'motion') {
+      this.warnings.add('Motion is approximate: no physical axis dynamics or hardware timing.');
+      return this.motionBox(a, rlo, f, B);
+    }
     const st = this.storeOf(a.inst, f), key = this.resolveKey(a.inst, f);
     if (B.kind === 'timer') {
       let t = st.timers.get(key);
       if (!t) { t = { kind: a.name, inp: false, q: false, et: 0, pt: 0, start: 0, running: false, acc: 0 }; st.timers.set(key, t); }
-      t.pt = a.params.PT ? num(this.paramVal(a.params.PT, f)) : 0;
       const now = this.time, IN = rlo;
+      // Sample the preset on an input edge, not on every scan during timing.
+      if (a.name !== 'TONR' && IN !== t.inp && !(a.name === 'TP' && t.running)) {
+        t.pt = a.params.PT ? num(this.paramVal(a.params.PT, f)) : 0;
+      }
       if (a.name === 'TON') {
         if (IN) { if (!t.inp) t.start = now; t.et = Math.min(now - t.start, t.pt); t.q = t.et >= t.pt; } else { t.et = 0; t.q = false; }
       } else if (a.name === 'TOF') {
@@ -504,9 +510,20 @@ class Simulator {
         else if (!IN) t.et = 0;
       } else { // TONR
         const R = a.params.R ? this.paramBool(a.params.R, f) : false;
-        if (R) { t.acc = 0; t.et = 0; t.q = false; t.running = false; }
-        else if (IN) { if (!t.inp) t.start = now; t.et = Math.min(t.acc + (now - t.start), t.pt); t.q = t.et >= t.pt; t.running = true; }
-        else { if (t.running) { t.acc = t.et; t.running = false; } }
+        if (R) {
+          t.acc = 0; t.et = 0; t.q = false; t.running = false;
+        } else if (!t.q && (IN || t.running)) {
+          // Count the elapsed interval up to a falling edge. Reset discards
+          // the old start time even if IN remains high throughout reset.
+          if (!t.running) {
+            t.start = now;
+            if (a.params.PT) t.pt = num(this.paramVal(a.params.PT, f));
+          }
+          t.et = Math.min(t.acc + (now - t.start), t.pt);
+          t.q = t.et >= t.pt;
+          t.running = IN && !t.q;
+          if (!t.running) t.acc = t.et;
+        }
       }
       t.inp = IN;
       if (a.params.ET) this.write(a.params.ET.op, t.et, f);
@@ -525,7 +542,12 @@ class Simulator {
     const up = CU && !c.cuPrev, down = CD && !c.cdPrev;
     if (a.name === 'CTU') { if (R) c.cv = 0; else if (up && c.cv < rg[1]) c.cv++; }
     else if (a.name === 'CTD') { if (LD) c.cv = c.pv; else if (down && c.cv > rg[0]) c.cv--; }
-    else { if (R) c.cv = 0; else if (LD) c.cv = c.pv; else { if (up && c.cv < rg[1]) c.cv++; if (down && c.cv > rg[0]) c.cv--; } }
+    else if (R) c.cv = 0;
+    else if (LD) c.cv = c.pv;
+    else if (up !== down) { // simultaneous edges cancel, including at saturation
+      if (up && c.cv < rg[1]) c.cv++;
+      if (down && c.cv > rg[0]) c.cv--;
+    }
     c.cuPrev = CU; c.cdPrev = CD; c.qu = c.cv >= c.pv; c.qd = c.cv <= 0;
     if (a.params.CV) this.write(a.params.CV.op, c.cv, f);
     if (a.params.QU) this.write(a.params.QU.op, c.qu, f);
@@ -652,7 +674,7 @@ function runScans(value, scanMs, where) {
   return duration === 0 ? 0 : Math.max(1, Math.round(duration / scanMs));
 }
 
-function runScenario(program, scenario, types, { traceFromInit = false, trace = true, scanBudget } = {}) {
+function runScenario(program, scenario, types, { traceFromInit = false, trace = true, scanBudget, strictProject = false } = {}) {
   if (!Object.hasOwn(program.blocks, program.entry)) throw new Error('entry block "' + program.entry + '" not found');
   if (scenario.init !== undefined && (!scenario.init || typeof scenario.init !== 'object' || Array.isArray(scenario.init))) {
     throw new Error('init must be a variable map');
@@ -663,15 +685,14 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
   if (scenario.steps !== undefined && !Array.isArray(scenario.steps)) throw new Error('steps must be an array');
   const sim = new Simulator(program, { entry: program.entry, scanMs: scenario.scanMs, types, trace });
   sim.watch = (scenario.watch || []).map(k => O.text(D.parseOperandString(k)));
-  const results = { expects: [], ok: true, scans: 0 };
+  const results = { expects: [], ok: true, scans: 0, scanMs: sim.scanMs };
   for (const [k, v] of Object.entries(scenario.init || {})) sim.setInput(k, v);
   if (traceFromInit) {
-    results.scanMs = sim.scanMs;
     results.initial = Object.fromEntries(sim.watch.map(key => [key, traceValue(sim.get(key))]));
     sim.prev = new Map(Object.entries(results.initial));
   }
   let stepNo = 0;
-  function advance(count) {
+  function advance(count, checks) {
     const where = 'step ' + stepNo;
     if (count > MAX_SCANS - sim.scans) throw new Error(where + ': simulation exceeds ' + MAX_SCANS + ' scans per scenario');
     if (scanBudget && count > scanBudget.remaining) throw new Error(where + ': project suite scan budget exhausted');
@@ -679,6 +700,23 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     for (let i = 0; i < count; i++) {
       if (scanBudget) scanBudget.remaining--;
       sim.scan();
+      if (checks) {
+        // Independent of watch, tracing, and the timeline storage limit.
+        for (const check of checks) {
+          const value = sim.get(check.key);
+          if (typeof value !== 'boolean' && value !== 0 && value !== 1) {
+            throw new Error(where + ': no Bool sample for ' + check.key + ' at scan ' + sim.scans);
+          }
+          const actual = Boolean(value);
+          if (actual !== check.expected) check.violations++;
+          if (check.ok) {
+            check.ok = actual === check.expected;
+            check.actual = actual;
+            check.scan = sim.scans;
+            check.t = sim.time;
+          }
+        }
+      }
     }
   }
   for (const st of (scenario.steps || [])) {
@@ -693,9 +731,25 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     }
     if (st.tolerance !== undefined && (!Number.isFinite(st.tolerance) || st.tolerance < 0)) throw new Error(where + ': invalid tolerance');
     if (st.timeout !== undefined && st.until === undefined) throw new Error(where + ': timeout requires until');
+    if (st.expectEachScan !== undefined && !strictProject) {
+      throw new Error(where + ': expectEachScan requires a strict tia_test_ladder_project suite');
+    }
     if (st.set) for (const [k, v] of Object.entries(st.set)) sim.setInput(k, v);
     if (st.run !== undefined) {
-      advance(runScans(st.run, sim.scanMs, where));
+      const count = runScans(st.run, sim.scanMs, where);
+      // validateScenario checks types, non-empty maps and positive run lengths.
+      const checks = st.expectEachScan && Object.entries(st.expectEachScan).map(([key, expected]) => ({
+        kind: 'eachScan', step: stepNo, key, expected, ok: true, samples: count, violations: 0,
+      }));
+      advance(count, checks);
+      if (checks) {
+        for (const check of checks) {
+          check.note = 'each scan: ' + check.violations + '/' + count + ' violations, ' +
+            (check.ok ? 'last' : 'first failing') + ' scan ' + check.scan;
+          if (!check.ok) results.ok = false;
+          results.expects.push(check);
+        }
+      }
     } else if (st.set && !st.until) advance(1);
     if (st.until !== undefined) {
       if (!st.until || typeof st.until !== 'object' || Array.isArray(st.until) || Object.keys(st.until).length !== 1) {

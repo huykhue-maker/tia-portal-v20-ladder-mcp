@@ -703,6 +703,7 @@ async function handleTool(name, args) {
       if (!['summary', 'text', 'json', 'junit', 'html'].includes(format)) throw new Error('Expected report format summary, text, json, junit or html');
       if (args.scope === 'affected' && format === 'junit') throw new Error('JUnit requires full suite scope');
       const manifest = project.readManifest(args.manifestPath);
+      if (args.live !== undefined) project.rejectScanChecks(manifest, 'live');
       const candidate = args.live === undefined ? undefined : await exportSuiteCandidate(args.live);
       const needTrace = format !== 'summary' || !!args.outHtmlPath;
       const report = project.runProject(args.manifestPath, {
@@ -851,6 +852,7 @@ async function handleTool(name, args) {
           throw new Error('targetInterfaceIndex must be a non-negative 32-bit integer.');
         }
         const manifest = project.readManifest(args.manifestPath);
+        project.rejectScanChecks(manifest, 'prepare_download');
         if (!manifest.strictSymbols) throw new Error('prepare_download requires strictSymbols: true in the acceptance suite.');
         const target = {
           ...suiteSelection(args),
@@ -1232,9 +1234,12 @@ async function handleTool(name, args) {
 
     case 'tia_plcsim_runtime': {
       const action = args.action || 'status';
+      if (action === 'run_sequence') project.rejectScanChecks({ cases: [args] }, action);
       if (action === 'verify_suite') {
+        const manifest = project.readManifest(args.manifestPath);
+        project.rejectScanChecks(manifest, 'PLCSIM wall-clock checkpoints');
         const candidate = args.live === undefined ? undefined : await exportSuiteCandidate(args.live);
-        const result = await verifyPlcsimSuite(bridge, args, candidate);
+        const result = await verifyPlcsimSuite(bridge, args, candidate, manifest);
         return { text: JSON.stringify(result), json: result };
       }
       const payload = {

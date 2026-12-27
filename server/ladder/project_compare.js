@@ -50,18 +50,26 @@ function firstScanDifference(a, b, tolerance) {
 const actual = value => typeof value === 'boolean' ? Number(value) : value === undefined ? 0 : value;
 
 function firstAssertionDifference(a, b, tolerance) {
+  // Parallel scan checks are stored in manifest order, not failure-time order.
+  let earliest;
   for (const [i, left] of a.expects.entries()) {
     const right = b.expects[i];
     const time = Math.min(left.t, right.t);
     const assertion = { kind: 'assertion', time, key: left.key, step: left.step };
-    if (left.t !== right.t) return { ...assertion, field: 'time', baseline: left.t, candidate: right.t };
+    if (earliest && earliest.time <= time) continue;
+    if (left.t !== right.t) {
+      earliest = { ...assertion, field: 'time', baseline: left.t, candidate: right.t };
+      continue;
+    }
     const from = actual(left.actual);
     const to = actual(right.actual);
     if (!same(from, to, tolerance)) {
-      return { ...assertion, field: 'actual', baseline: from, candidate: to };
+      earliest = { ...assertion, field: 'actual', baseline: from, candidate: to };
+    } else if (left.ok !== right.ok) {
+      earliest = { ...assertion, field: 'verdict', baseline: left.ok, candidate: right.ok };
     }
-    if (left.ok !== right.ok) return { ...assertion, field: 'verdict', baseline: left.ok, candidate: right.ok };
   }
+  return earliest;
 }
 
 function compareCase(baseline, candidate, tolerance) {

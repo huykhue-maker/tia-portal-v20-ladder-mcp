@@ -3,3 +3,4 @@
 - Sau B · Đối chiếu công cụ Siemens và các hướng đầu tư.
 - Sau C · Chốt giao diện và điều kiện dừng trước khi sửa mã.
 - Sau D · Triển khai expectEachScan và regression theo đặc tả.
+- Sau E · So sánh 25247c5 bằng bảng giá trị viết trước.

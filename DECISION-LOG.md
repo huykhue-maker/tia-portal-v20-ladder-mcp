@@ -3,3 +3,4 @@
 - B · Ưu tiên kiểm tra xung ngoài ý muốn, chưa kết luận về sức mua
 - C · Thử kiểm tra theo khoảng với đối chứng mạnh
 - D · Quyết định 2, thu hẹp vào kiểm tra hành vi LAD ngoại tuyến
+- E · Kiểm Bool sau mỗi scan và sửa TONR, preset, CTUD
