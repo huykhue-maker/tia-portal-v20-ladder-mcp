@@ -46,9 +46,11 @@ function parse(src) {
       if (e < 0) throw new Error('XML: unterminated declaration');
       i = e + 2; continue;
     }
-    if (src.startsWith('<!', lt)) { i = src.indexOf('>', lt) + 1; continue; }
+    // Comments and CDATA were handled above. This parser does not interpret DTDs.
+    if (src.startsWith('<!', lt)) throw new Error('XML: unsupported declaration at offset ' + lt);
     if (src[lt + 1] === '/') {
       const e = src.indexOf('>', lt);
+      if (e < 0) throw new Error('XML: unterminated closing tag at offset ' + lt);
       const name = src.slice(lt + 2, e).trim();
       const el = stack.pop();
       if (!el || el.name !== name) throw new Error('XML: mismatched closing tag </' + name + '> (expected </' + (el && el.name) + '>) at offset ' + lt);
@@ -71,16 +73,22 @@ function parse(src) {
     const m = /^([^\s/>]+)/.exec(inner);
     if (!m) throw new Error('XML: bad tag at offset ' + lt);
     const attrs = {};
-    const re = /([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-    let am;
+    const re = /\s+([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y;
+    let am, consumed = 0;
     const rest = inner.slice(m[1].length);
-    while ((am = re.exec(rest))) attrs[am[1]] = unescapeXml(am[2] !== undefined ? am[2] : am[3]);
+    while ((am = re.exec(rest))) {
+      consumed = re.lastIndex;
+      if (Object.hasOwn(attrs, am[1])) throw new Error('XML: duplicate attribute ' + am[1] + ' at offset ' + lt);
+      attrs[am[1]] = unescapeXml(am[2] !== undefined ? am[2] : am[3]);
+    }
+    if (rest.slice(consumed).trim()) throw new Error('XML: malformed attribute at offset ' + lt);
     const el = { name: m[1], attrs, children: [], text: '', start: lt, end: j + 1, innerStart: j + 1, innerEnd: j + 1, parent: top, selfClosing };
     top.children.push(el);
     if (!selfClosing) stack.push(el);
     i = j + 1;
   }
   if (stack.length !== 1) throw new Error('XML: unclosed element <' + stack[stack.length - 1].name + '>');
+  if (root.children.length > 1) throw new Error('XML: multiple root elements');
   return root.children[0] || null;
 }
 

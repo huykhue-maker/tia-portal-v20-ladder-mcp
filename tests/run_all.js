@@ -104,6 +104,7 @@ async function main() {
     require('./bridge_workflow').testTimeout());
 
   await test('V3 edge memory in DB, UDT and independent packed FB instances', require('./v3_model'));
+  await test('V3 masked FlgNet mutations', require('./v3_xml'));
   await test('Read-only offline review over stdio: single suite, no writes or subprocesses', require('./offline_review'));
   await test('Seven scan windows: hand-derived traces, controls and first violations in XML V16/V20', () => {
     const score = require('../benchmarks/scan/run').benchmark(null, 1);

@@ -42,3 +42,7 @@ Node 24.22.3 Linux x64, xuất từ commit GitHub 2b4ab6c. Kiểm profile thành
 ## L · Bộ nhớ sườn
 
 Chạy tests/v3_model.js với cùng bộ dữ liệu trên archive 2b4ab6c và mã mới. 16 cặp trạng thái hai kênh × 2 cách khởi tạo × 2 profile = 64 ca, 128 scan, 1024 phép so. V2 sai 224 (Rise/Fall 16 mỗi biến, PulseA/B 32 mỗi biến, WordA/B 64 mỗi biến), V3 sai 0. Kỳ vọng tính từ bảng chân trị RLO trước và sau, kiểm riêng từ nhớ và các bit lân cận. Đột biến trong bản nháp cục bộ thay đọc, thay ghi, dùng chung frame, đảo điều kiện sườn xuống đều bị bắt. Không suy rộng sang khả năng TIA chấp nhận bộ nhớ đóng gói.
+
+## M · XML và network thiếu kết nối
+
+Chạy node tests/v3_xml.js [đường-dẫn-bản-đối-chứng] với seed 314159. Hai profile giữ đúng 18/18 mẫu tốt. Từ 68/68 mẫu hỏng vẫn PASS ở V2 xuống 0/68, gồm mất nhánh OR, Card sai, trùng chân, UId lỗi, thiếu PT/PV. Chọn input cố ý che lỗi. Tiến trình con có giới hạn thời gian kiểm XML cụt, trùng thuộc tính, thiếu nháy, nhiều root. Rà soát độc lập trước khi siết cú pháp thuộc tính xác nhận 324 network tự sinh cho cùng cây đọc như V2. Đây là tập lỗi đích, chưa xác nhận XSD hay mọi dialect SimaticML.

@@ -95,13 +95,21 @@ function readFlgNet(flg, opts) {
   const partsEl = X.kid(flg, 'Parts');
   for (const el of (partsEl ? partsEl.children : [])) {
     const uid = el.attrs.UId;
+    if (!uid) notes.push('missing UId on ' + el.name);
+    if (parts.has(uid)) notes.push('duplicate UId ' + uid + ' in Parts');
     if (el.name === 'Access') parts.set(uid, { uid, kind: 'access', op: readOperand(el, notes, opts.fcReturn) });
     else if (el.name === 'Part') {
       const inst = X.kid(el, 'Instance');
+      const negated = new Set(X.kids(el, 'Negated').map(n => n.attrs.Name));
+      for (const pin of negated) {
+        if (pin !== 'operand' || !['Contact', 'Coil'].includes(el.attrs.Name)) {
+          notes.push('unsupported negation on ' + el.attrs.Name + '#' + uid + '.' + pin);
+        }
+      }
       parts.set(uid, {
         uid, kind: 'part', name: el.attrs.Name, version: el.attrs.Version,
         templates: X.kids(el, 'TemplateValue').map(t => ({ name: t.attrs.Name, type: t.attrs.Type, value: X.textOf(t) })),
-        negated: new Set(X.kids(el, 'Negated').map(n => n.attrs.Name)),
+        negated,
         inst: inst ? instOperand(inst, notes) : null,
       });
     } else if (el.name === 'Call') {
@@ -124,7 +132,22 @@ function readFlgNet(flg, opts) {
       else { net.members.push({ k: 'open' }); notes.push('unknown wire connection ' + m.name); }
     }
     const idx = nets.push(net) - 1;
-    for (const m of net.members) if (m.k === 'name') pinNet.set(m.uid + ':' + m.pin.toLowerCase(), idx);
+    for (const m of net.members) {
+      const part = parts.get(m.uid);
+      if (m.k === 'ident' && part?.kind !== 'access') notes.push('unresolved IdentCon ' + m.uid);
+      if (m.k !== 'name') continue;
+      if (!m.pin || !part || part.kind === 'access') {
+        notes.push('unresolved NameCon ' + m.uid + '.' + m.pin);
+        continue;
+      }
+      const pin = m.pin.toLowerCase();
+      const key = m.uid + ':' + pin;
+      if (pinNet.has(key)) notes.push('duplicate pin ' + key);
+      pinNet.set(key, idx);
+      if (part.kind === 'part' && part.name === 'O' && pin !== 'out') {
+        part.inputCount = (part.inputCount || 0) + 1;
+      }
+    }
   }
   const isOut = (part, pin) => {
     if (!part) return false;
@@ -186,13 +209,18 @@ function readFlgNet(flg, opts) {
     let res;
     if (part && part.kind === 'part' && part.name === 'O' && pin === 'out') {
       const branches = [];
-      const card = parseInt(tpl(part, 'Card') || '0', 10);
-      const maxIn = Math.max(card, 16);
-      for (let i = 1; i <= maxIn; i++) {
+      // Iterate over actual wiring, never over an unchecked XML Card value.
+      // A gap, open input or dropped branch cannot be treated as logic FALSE.
+      const count = part.inputCount || 0;
+      const card = tpl(part, 'Card');
+      for (let i = 1; i <= count; i++) {
         const fin = netOf(uid, 'in' + i);
-        if (fin === undefined) { if (i > card) break; continue; }
+        if (fin === undefined) continue;
         const bSig = netSignal(fin);
         if (bSig.t !== 'open') branches.push(bSig);
+      }
+      if (count < 2 || branches.length !== count || (card !== null && Number(card) !== count)) {
+        notes.push('incomplete OR inputs at O#' + uid + ': wired ' + branches.length + ', Card ' + (card ?? 'unspecified'));
       }
       res = branches.length === 0 ? { t: 'open' } : mkOrFactored(branches);
     } else if (part && part.kind === 'part' && C.PART_KIND[part.name] === 'cond' && pin === 'out') {
@@ -219,7 +247,8 @@ function readFlgNet(flg, opts) {
     if (ni === undefined) return null;
     const net = nets[ni];
     const id = net.members.find(m => m.k === 'ident');
-    if (kind === 'out') return id ? { v: 'op', op: (parts.get(id.uid) || {}).op } : null;
+    if (id && parts.get(id.uid)?.kind !== 'access') return null;
+    if (kind === 'out') return id ? { v: 'op', op: parts.get(id.uid).op } : null;
     if (id && !net.members.some(m => m.k === 'pwr' || (m.k === 'name' && isOut(parts.get(m.uid), m.pin)))) return { v: 'op', op: parts.get(id.uid).op };
     if (kind === 'flow' || kind === 'any') {
       const s = netSignal(ni);
@@ -308,6 +337,8 @@ function readFlgNet(flg, opts) {
       const B = C.BOXES[bk];
       const params = {};
       for (const k of [...B.valIn, ...(B.optIn || [])]) { const P = paramFrom(u, k, 'val'); if (P) params[k] = P; }
+      if (B.kind === 'timer' && !params.PT) notes.push('missing PT on ' + bk + '#' + u);
+      if (B.kind === 'counter' && !params.PV) notes.push('missing PV on ' + bk + '#' + u);
       for (const k of B.flowIn) { const P = paramFrom(u, k, 'flow'); if (P) params[k] = P; }
       for (const k of [...B.valOut, ...B.boolOut]) {
         const P = paramFrom(u, k, 'out') || (k === 'ErrorID' ? paramFrom(u, 'ErrorId', 'out') : null);
