@@ -218,9 +218,10 @@ class Simulator {
       case 'contact': { const v = !!num(this.read(n.op, f)); return rlo && (n.neg ? !v : v); }
       case 'not': return !rlo;
       case 'rtrig': case 'ftrig': {
-        const memKey = this.resolveKey(n.mem, f), map = this.mapOf(n.mem, f); const old = !!map.get(memKey);
-        map.set(memKey, rlo);
-        this.recordWrite(n.mem, f, memKey);
+        // Edge memory is a BOOL operand. Honor DB/UDT starts and update the
+        // actual backing word when the bit is a slice, like an edge contact.
+        const old = !!num(this.read(n.mem, f));
+        this.write(n.mem, rlo, f);
         return n.t === 'rtrig' ? (rlo && !old) : (!rlo && old);
       }
       case 'edgeContact': {

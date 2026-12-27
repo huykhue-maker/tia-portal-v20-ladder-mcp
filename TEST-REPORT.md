@@ -38,3 +38,7 @@ Quan sát khớp H ngoài thời gian. Với demo tạo mới, good trả 0. bad
 ## K · V3 tái lập V2, 27-12-2026
 
 Node 24.22.3 Linux x64, xuất từ commit GitHub 2b4ab6c. Kiểm profile thành công, offline 43 đạt, 1 bỏ qua codec thiếu bridge, 0 lỗi. LAD reference 6/6 và 6/6 lỗi bị phát hiện. Benchmark scan chạy trên cùng runner V2 tái lập 2,14,14,14 lần bắt lỗi theo bốn chế độ. Chưa dùng Siemens hoặc PLC thật.
+
+## L · Bộ nhớ sườn
+
+Chạy tests/v3_model.js với cùng bộ dữ liệu trên archive 2b4ab6c và mã mới. 16 cặp trạng thái hai kênh × 2 cách khởi tạo × 2 profile = 64 ca, 128 scan, 1024 phép so. V2 sai 224 (Rise/Fall 16 mỗi biến, PulseA/B 32 mỗi biến, WordA/B 64 mỗi biến), V3 sai 0. Kỳ vọng tính từ bảng chân trị RLO trước và sau, kiểm riêng từ nhớ và các bit lân cận. Đột biến trong bản nháp cục bộ thay đọc, thay ghi, dùng chung frame, đảo điều kiện sườn xuống đều bị bắt. Không suy rộng sang khả năng TIA chấp nhận bộ nhớ đóng gói.
