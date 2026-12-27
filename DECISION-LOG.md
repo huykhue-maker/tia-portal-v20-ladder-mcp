@@ -5,3 +5,4 @@
 - D · Quyết định 2, thu hẹp vào kiểm tra hành vi LAD ngoại tuyến
 - E · Kiểm Bool sau mỗi scan và sửa TONR, preset, CTUD
 - F · Đạt cổng kỹ thuật mẫu nhỏ, chưa đủ bằng chứng nghiệm thu hoặc bán hàng
+- G · Tách chế độ đọc một suite và chỉ rõ nơi ghi thay vì đoán nguyên nhân
