@@ -1,3 +1,7 @@
+# V3 · research/mcp-autonomous-rd-v3
+
+Xem [checkpoint V3](CHECKPOINT.md), [quyết định](DECISIONS.md) và [tồn đọng](BACKLOG.md). Phần dưới ghi lịch sử V2.
+
 # Tiến độ kiểm chứng · 27-12-2026 UTC
 
 **Bàn giao ngoại tuyến hoàn tất.** Mã chạy gần nhất đã xác minh trên GitHub là [a808020](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/a8080206166ed0cac04cab3578d0fe2519421c2c). [Commit mới nhất gồm hồ sơ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-product-validation-v2) · [Bắt đầu](START-HERE.md) · [Tiếp quản](HANDOVER.md) · [Kết quả](TEST-REPORT.md). Chưa merge hoặc phát hành.

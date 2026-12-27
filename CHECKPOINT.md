@@ -1,0 +1,5 @@
+# V3 · Nhật ký theo thứ tự thời gian
+
+Đầu nhánh [GitHub](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-autonomous-rd-v3). Xác nhận SHA bằng git ls-remote origin refs/heads/research/mcp-autonomous-rd-v3, xem git log --oneline -- CHECKPOINT.md. Xem HANDOVER.md trước khi tiếp tục.
+
+- K · Kiểm tra lại V2 từ git archive 2b4ab6c trên Linux Node 24.22.3. 43/1/0 theo thứ tự đạt/bỏ qua/lỗi. Tiếp theo thử độc lập các lỗi P0. Không có TIA, PLCSIM hay Windows trong máy này.

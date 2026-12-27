@@ -34,3 +34,7 @@ Kiểm tra bảng profile đạt. Replay LAD 6/6, đối chứng âm 6/6. Lặp 
 |Mới có truy vết|11|14/14|0/14|14/14|18,58|
 
 Quan sát khớp H ngoài thời gian. Với demo tạo mới, good trả 0. bad trả 1 như mong đợi và xuất HTML. Chạy bad qua server chỉ đọc với quyền Node hạn chế cho cùng kết quả bước 2, scan 2, cuối 100 ms, 1/5 vi phạm, Rotate cần false nhưng là true, nơi ghi FB_Return NW1. Đã thử CLI và stdio trên Linux. Chưa chạy PowerShell hoặc xác nhận nhãn và menu của client AI cụ thể.
+
+## K · V3 tái lập V2, 27-12-2026
+
+Node 24.22.3 Linux x64, xuất từ commit GitHub 2b4ab6c. Kiểm profile thành công, offline 43 đạt, 1 bỏ qua codec thiếu bridge, 0 lỗi. LAD reference 6/6 và 6/6 lỗi bị phát hiện. Benchmark scan chạy trên cùng runner V2 tái lập 2,14,14,14 lần bắt lỗi theo bốn chế độ. Chưa dùng Siemens hoặc PLC thật.
