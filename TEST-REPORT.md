@@ -1,5 +1,19 @@
 # Kết quả thực nghiệm
 
+## AD–AG · 28/12/2026 giờ Việt Nam
+
+[AF từ git archive](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/580281748f44996bbc3b89acece4671a9dfa4cb3) · Linux x64, Node 24.22.3, không npm install. Kiểm hai README bằng `node server/tia_profile.js --check-readme`. `npm run test:offline` đạt 61, bỏ qua 1, lỗi 0. Thiếu TiaBridge.exe cho nhóm codec PLCSIM. [CI Windows](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52249880757/job/161578428458) chạy kiểm ngoại tuyến thành công. Chưa biên dịch hoặc mô phỏng với Siemens.
+
+|Đối chứng|Trước|Sau|
+|---|---|---|
+|[Chân lệnh](tests/pin_coverage.js) · V16/V20, chỉ kiểm đầu ra A còn đúng|AC báo đạt cả 62 mẫu hỏng|Chặn 62/62, giữ 12/12 mẫu đúng|
+|[Q của CTU và CTD](tests/counter_q.js) · hai phiên bản, hai cách nối, sáu scan|AE bỏ sót 4 phép gán trực tiếp khi chỉ kiểm CV, chặn 4 mạng nối cuộn|Chạy đủ 8/8, giữ 8/8 đối chứng, bác 26/26 mẫu mơ hồ hoặc sai chân|
+|[25 XML công khai](RESEARCH.md) · số network đọc đủ|AE 163/224|AF 168/224. Phần tăng gồm 5 CTU.Q nối Coil.in. Chưa có CTD.Q ngoài mẫu tự tạo.|
+
+Chạy `node tests/pin_coverage.js` và `node tests/counter_q.js`. Thêm thư mục bản trích AC (844c766) cho lệnh đầu hoặc AE (b8cc422) cho lệnh sau để thấy lỗi trên bản cũ. Các mẫu bị sửa có chủ đích, không dùng tỷ lệ này ước lượng tần suất ngoài thực tế.
+
+Đã thử bài dây nối bằng Chromium 156 ngắt mạng ở 320, 390 và 1280 px. Đủ 11 dây, mở và gập lời giải. Trong bài bộ đếm, chu kỳ 3 giữ cao vẫn đếm 1 và chu kỳ 5 Done bật. Chạy riêng `node benchmarks/validation/review.js` đạt 45/45, `node benchmarks/validation/mutations.js` phát hiện 15/15, `node benchmarks/lad/run.js reference` đạt 6/6 và bắt 6/6 đối chứng âm. `node benchmarks/scan/run.js` kiểm theo cửa sổ phát hiện 14/14, báo nhầm 0/14. Không có phép đo thao tác người thật.
+
 ## AA–AC · 28/12/2026 giờ Việt Nam
 
 [Mã AB](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/67749a5d2854a0c8ae2d90f740d624730f6a9b9f) từ git archive trên Linux x64 Node 24.22.3. `node server/tia_profile.js --check-readme` và `npm run test:offline` chạy từ bản sạch. 58 đạt, 0 lỗi, 1 bỏ qua do thiếu TiaBridge.exe. [Windows CI offline](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52244903223/job/161562606571) thành công, không có phần mềm Siemens trong phép thử. Đã đối chiếu 45/45 ca riêng, 15/15 đột biến, 6/6 lời giải và 6/6 đối chứng âm. Kiểm theo cửa sổ thấy 14/14 sai lệch và 0/14 báo nhầm.

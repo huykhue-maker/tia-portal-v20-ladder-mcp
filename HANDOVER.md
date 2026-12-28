@@ -1,5 +1,17 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · AG · 14:43 ngày 28/12/2026 giờ Việt Nam
+
+[Kho](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp) · [research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Mốc mã AF đã xác minh](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/580281748f44996bbc3b89acece4671a9dfa4cb3) `580281748f44996bbc3b89acece4671a9dfa4cb3`. Lấy SHA cả bàn giao bằng `git rev-parse HEAD` và so với `git ls-remote origin refs/heads/research/mcp-autonomous-rd-v3`. Chưa hợp nhất.
+
+**Mục tiêu** · Kiểm thử thay đổi LAD và giúp sinh viên tự đọc lại chứng cứ trên XML. [Bắt đầu](START-HERE.md) với Node 24 trong thư mục gốc, không cần npm install. `node examples/inspection/wiring.js wires.html` để xem hai kiểu nối. `node server/test-project.js examples/counter/suite.json` để kiểm sáu chu kỳ đếm. CLI đi qua reader, project và simulator. Bộ rà lấy thêm dây trực tiếp từ XML qua wiring.js. Bridge không tham gia. [Giới hạn](TECHNICAL-SPEC.md).
+
+**Đã kiểm** · Mã AF từ git archive. `node server/tia_profile.js --check-readme` và `npm run test:offline` đạt 61, bỏ qua 1 vì thiếu TiaBridge.exe, 0 lỗi. [CI Windows ngoại tuyến](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52249880757/job/161578428458) đạt. [Số đo](TEST-REPORT.md) và [25 tệp công khai, phạm vi từng nguồn](RESEARCH.md). Chưa xác nhận bằng phần mềm Siemens. Không dùng kết quả đọc Q để chọn tên chân khi sinh XML, không tự xử lý network thiếu nguồn.
+
+**Việc tiếp** · (1) Khi có máy Windows và giấy phép, dùng dự án đào tạo kiểm đầu ra CTU, CTD và [tám chu kỳ tham chiếu](validation/windows/README.md). (2) Kiểm RBitfield, tìm ca tối thiểu có đối chứng độc lập trước khi mở rộng. (3) Đo sai sót và thời gian tìm dây ở bài mù. Không lặp khảo sát rộng. Chưa có bằng chứng phục vụ người mua.
+
+**Prompt** · Đọc HANDOVER.md ở research/mcp-autonomous-rd-v3, xác minh GitHub, chạy test:offline và bài counter. Ưu tiên một sai khác tái hiện được. Giữ PR nháp và không đụng thiết bị hoặc dự án sản xuất.
+
 ## MCP TIA Portal · AF · 14:40 ngày 28/12/2026 giờ Việt Nam
 
 [AE đã đối chiếu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/b8cc422d648fed2ab901b2f1c4425d9139ee2860) · Nhánh và PR #5 bên dưới. `node server/test-project.js examples/counter/suite.json` kiểm sáu scan. Với mô hình CTU/CTD, đọc Q như đầu ra duy nhất và không cho đánh dấu có thể sửa. 8 biến thể Q chạy đạt, 26 ca sai bị chặn. 61 nhóm đạt, 1 bỏ qua vì thiếu TiaBridge.exe. Chưa xác nhận Siemens. Đối chiếu CTD.Q bằng XML thật khi có, giữ chặn RBitfield và nguồn thiếu. Xem [hướng dẫn](START-HERE.md) và [phạm vi](TECHNICAL-SPEC.md).
