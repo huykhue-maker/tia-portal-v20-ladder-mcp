@@ -1,5 +1,7 @@
 # Ladder testing and MCP for Siemens TIA Portal
 
+[V3 offline validation](benchmarks/validation/README.md) · [Vietnamese quick start](START-HERE.md) · [Windows lab kit](validation/windows/README.md). This research branch includes synthetic checks. Siemens runtime and hardware validation remain open.
+
 [Tiếng Việt](README.vi.md) · [Tool reference](docs/reference.md) · [LAD benchmark](benchmarks/lad/README.md) · [Contributing](CONTRIBUTING.md)
 
 Read Ladder logic from SimaticML, check proposed changes and replay input sequences one PLC scan at a time. The offline runner uses Node.js. The optional Windows bridge lets an MCP client work with a TIA Portal project through Siemens Openness.

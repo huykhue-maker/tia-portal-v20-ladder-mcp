@@ -1,5 +1,15 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## Giao diện V3
+
+- Suite JSON đọc từ tệp chỉ cho phép entry, blockDir, baselineBlockDir, compareTolerance, strictSymbols, requirements, cases và $schema. Sửa tên sai thay vì bỏ qua. Khi strictSymbols bật, không nhận chuyển mảng hoặc UDT nguyên khối qua CALL. Kiểm tra cận tĩnh và chỉ số động tại từng truy cập, cả watch có chỉ số khi tắt trace. Từ chối chỉ số chưa gán.
+- Thời lượng run làm tròn lên, timeout làm tròn xuống đến số scan nguyên. run dạng số là số scan, timeout dạng số là ms. Chuỗi thời lượng có độ phân giải tối đa ns. Mô phỏng vẫn có bước nguyên ms. Sau init hoặc set, until strict không nhận kết quả cũ. Nếu đã run dương, timeout tính từ sau run. Sau khi đổi dữ liệu giữa ca phải chạy trước expect. Cho phép snapshot khởi tạo để xem dữ liệu và so sánh. Không chấp nhận expect đầu ra local trước scan đầu trong suite strict đơn.
+- PT được kiểm khi lấy mẫu trong chế độ strict. TIME dương theo ms nguyên đến 2147483647. LTIME giới hạn trong biểu diễn ns an toàn, mô hình vẫn tính thời gian bằng Number. PV phải thuộc miền nguyên có dấu hoặc không dấu 8/16/32 bit của counter. Từ chối định dạng literal không hợp lệ đã nêu trong TEST-REPORT.
+- JSON có result.executedBlocks theo thứ tự vào block lần đầu, checkedBlockCount cho biết bao nhiêu block đầu danh sách đã chạy trước kiểm tra cuối. execution thống kê phần thiếu trên các kết quả thu được. Ca gặp lỗi giữa chừng không cung cấp bằng chứng. Summary có executedBlockCount và tối đa 10 tên mẫu cho mỗi nhóm thiếu. Coverage yêu cầu kiểm tra sau scan. prepare_download kiểm đủ các ca, khối và phép quan sát, vẫn cần các chốt xác nhận cũ. verify_suite từ chối các miền địa chỉ thô chồng nhau của biến khác nhau và không cho quan sát ngay sau ghi. Thời gian chờ không đồng bộ với scan PLC.
+- --offline-review chỉ nhận format và failureCursor tùy chọn. Mặc định trả 10 ca failed/error đầu theo thứ tự manifest. omittedFailures đếm số ca còn phía sau. Nếu có nextFailureCursor, gửi lại nguyên chuỗi ở failureCursor cùng format summary. JSON và cursor loại trừ nhau. Mỗi lần chạy lại, kiểm tra dấu vân tay của báo cáo gọn trước khi trả trang mới. Mã --stdio đầy đủ giữ giao diện cũ. Các giới hạn khác ở [BACKLOG](BACKLOG.md).
+
+## Mốc V2
+
 Giữ MIT, Node 24, stdio, CLI và hai profile hiện có. Không phụ thuộc model, không thêm thư viện. [Quyết định](docs/validation/decision.md) và [hợp đồng expectEachScan](docs/validation/scan-checks.md) mô tả kiểm tra Bool mỗi scan, giới hạn và cách xử lý lỗi. [Benchmark](benchmarks/scan/README.md) ghi cổng thử và đối chứng.
 
 ## Vòng phản biện sau F

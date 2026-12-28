@@ -1,6 +1,21 @@
 # Kết quả thực nghiệm
 
-**Chốt bản mã a808020 · 43 đạt, 1 bỏ qua, 0 lỗi.** Xem kết quả chạy từ thư mục sạch ở cuối.
+**V3 đã kiểm tra tại 3acd69b · 51 nhóm đạt, 1 bỏ qua, 0 lỗi.** Linux x64, Node 24.22.3, 28-12-2026 UTC. [Số đo](benchmarks/validation/results.json) · [Lệnh tái lập](benchmarks/validation/README.md) · [Phạm vi chưa kiểm](BACKLOG.md).
+
+|Phép kiểm trên cùng dữ liệu tổng hợp|V2 2b4ab6c|V3 3acd69b|
+|---|---:|---:|
+|So sánh sai của bộ nhớ sườn /1.024|224|0|
+|XML hỏng được chấm đạt /84|84|0|
+|Số scan sai /3.003|1.468|0|
+|Ca Permit sai kết luận hoặc sai số scan /20|14|0|
+|Mẫu mảng và CALL không hợp lệ vẫn đạt /22|22|0|
+|Mẫu PT/PV không hợp lệ hoặc ngoài phạm vi vẫn đạt /36|36|0|
+|Trường hợp thiếu bằng chứng vẫn qua bước chuẩn bị giả /6|6|0|
+|Phép rà soát độc lập đạt /45|15|45|
+
+Các tập có thể trùng, không cộng thành tổng số lỗi. Kỳ vọng dựa trên bảng trạng thái, tham chiếu số nguyên, hợp đồng tập lệnh hỗ trợ và quy tắc bằng chứng. Không ước lượng tỷ lệ lỗi của PLC thực. Chưa có runtime Siemens hay thiết bị thật. Mục K–U bên dưới ghi các phép đo theo giai đoạn.
+
+## Lịch sử V2 · a808020 · 43 đạt, 1 bỏ qua, 0 lỗi
 
 Linux x64, Node 24.22.3, 27-12-2026 UTC. Mỗi hàng là một lần chạy npm run test:offline. Thứ tự là đạt / bỏ qua / lỗi.
 
@@ -88,3 +103,7 @@ Hai phản hồi V3 cộng 10.322 byte để đọc lỗi đầu của đủ 12 
 ## U · Giá trị đặt timer và counter
 
 node tests/v3_presets.js [thư-mục-V2], XML V16/V20. V2 cho qua 36/36 trường hợp sai hoặc ngoài quy ước mô hình, V3 từ chối đủ 36. Giữ 16/16 đối chứng đúng. Có PT chưa gán, âm, 0, quá giới hạn TIME, literal sai, TP/TOF/TONR, PV vượt Int, phân số và counter 64 bit chưa hỗ trợ. Lần thử bổ sung phát hiện parseInt đọc một phần 2#102, nay từ chối cả hai profile. Kiểm trong ngữ cảnh có thực thi và lấy mẫu, không chứng minh mọi lệnh trong đường chưa chạy.
+
+## V · Kiểm tra sạch
+
+Xuất Git archive 3acd69b, kiểm tra profile và chạy 51/1/0. Bỏ qua codec PLCSIM cần TiaBridge.exe đã biên dịch. Cả hai demo inspection đạt 3/3. Phiếu LAD 6/6 mẫu chuẩn và bắt 6/6 đối chứng âm. Chạy benchmark scan với V2 rồi chạy lại với V3 cho cùng ma trận, chỉ nhìn cuối bước phát hiện 2/14, kiểm dày, diff và cửa sổ đều bắt 14/14, báo sai 0/14. Cửa sổ định vị đúng scan đầu 14/14 như V2. Giá trị V3 là loại bỏ thêm kết luận sai ở các tập kiểm tra riêng nêu trên. Demo bad trả mã 1, scan 2, 100 ms, FB_Return NW1. Đã thử Node CLI và stdio trên Linux. Chưa chạy Windows, Siemens hoặc đo với kỹ sư.

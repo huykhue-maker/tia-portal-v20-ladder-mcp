@@ -1,4 +1,7 @@
 # Bàn giao theo giai đoạn
+
+Sau V3 ưu tiên [đối chứng Windows, XML thật và thử mù với người dùng](BACKLOG.md). Phần dưới ghi lại các bước trước đó của V2.
+
 - Sau A · Đối chiếu TONR và nhu cầu kiểm tra giữa hai mốc.
 - Sau B · Đối chiếu công cụ Siemens và các hướng đầu tư.
 - Sau C · Chốt giao diện và điều kiện dừng trước khi sửa mã.

@@ -1,6 +1,6 @@
 # Bắt đầu trên laptop
 
-Nếu đang xem GitHub, chọn nhánh `research/mcp-product-validation-v2` rồi **Code → Download ZIP**. Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
+Nếu đang xem GitHub, chọn nhánh `research/mcp-autonomous-rd-v3` rồi **Code → Download ZIP**. Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
 
 ```powershell
 node -v
@@ -13,9 +13,17 @@ node server/test-project.js "$d/bad.json" --format html --out "$d/diagnosis.html
 
 Trên Linux/macOS dùng `npm` và `d=$(node benchmarks/scan/run.js --demo)`, giữ nguyên các lệnh node tiếp theo. Thư mục mới nằm trong reports. Mở diagnosis.html cục bộ. Hai lệnh kiểm bản bad trả mã 1 có chủ đích, bản good trả 0. Lỗi đọc file hoặc tham số CLI trả 2.
 
-**Bài thực hành.** Khi cơ cấu quay về, cảm biến đi qua vị trí cũ. Yêu cầu là không kích lại van. Sau một scan chuẩn bị, giữ cảm biến cao 5 scan. Bản lỗi thiếu điều kiện chặn. Rotate lên trong scan 2 rồi tự tắt. Tín hiệu trên đồ thị bắt đầu ở 50 ms, kiểm tra cuối scan ở 100 ms. Đọc hai XML trong good và bad để so tiếp điểm. Thử trên bản sao bad.json, đổi expectEachScan thành expect. Lần này cuối bước đúng dù có xung. Đây là ví dụ tổng hợp, không phải chương trình điều khiển để triển khai.
+## Bài thực hành với van hồi
 
-**Tra cứu.** Khi chạy bài bad, tìm `last write FB_Return NW1`. Đó là lệnh ghi cuối được quan sát trong scan sai. Nếu không có lệnh ghi trực tiếp, hãy kiểm tra trạng thái giữ lại, cách khởi tạo và biến nội bộ. Đừng sửa ngay network này nếu chưa lần ngược tín hiệu vào.
+Khi cơ cấu quay về, cảm biến đi qua vị trí cũ. Yêu cầu là không kích lại van. Sau một scan chuẩn bị, giữ cảm biến cao 5 scan. Bản lỗi thiếu điều kiện chặn. Rotate lên trong scan 2 rồi tự tắt. Tín hiệu trên đồ thị bắt đầu ở 50 ms, kiểm tra cuối scan ở 100 ms. Đọc hai XML trong good và bad để so tiếp điểm. Thử trên bản sao bad.json, đổi expectEachScan thành expect. Lần này cuối bước đúng dù có xung. Ví dụ này chỉ dùng với dữ liệu tổng hợp trong phòng thử.
+
+Khi chạy bài bad, tìm `last write FB_Return NW1`. Đó là lệnh ghi cuối được quan sát trong scan sai. Nếu không có lệnh ghi trực tiếp, hãy kiểm tra trạng thái giữ lại, cách khởi tạo và biến nội bộ. Đừng sửa ngay network này nếu chưa lần ngược tín hiệu vào.
+
+## Đọc kết quả V3
+
+Chạy `node tests/v3_presets.js` và `node benchmarks/validation/review.js` để kiểm tra cài đặt. Mốc U giữ đúng 16 mẫu hợp lệ và chặn cả 36 mẫu có giá trị đặt sai hoặc chưa hỗ trợ. Bộ rà soát có 45/45 phép thử đạt. Dùng `npm.cmd run test:offline` khi ở Windows. Tránh lệnh npm test vì có nhóm gọi Siemens.
+
+Trong suite riêng, bật strictSymbols, khai báo chỉ số mảng và PT/PV rõ ràng. Đặt run bằng số chu kỳ hoặc thời lượng tối thiểu. Với scanMs bằng 50, run bằng "51ms" dùng 2 scan. Sau set, until cần ít nhất một lần thực thi trong hạn. Dùng JSON để xem execution.unexecutedBlocks, blocksWithoutSubsequentCheck và casesWithoutPostScanCheck. Khi danh sách còn phần tử, xem lại nhánh gọi, kích thích và phép kiểm. Xem [những thay đổi tương thích](TECHNICAL-SPEC.md).
 
 ## Kết nối AI chỉ đọc
 
@@ -40,13 +48,15 @@ Dùng ứng dụng hỗ trợ MCP stdio đã có sẵn. Không cần model để
 
 Khởi động lại ứng dụng. Tên server trả về phải là tia-ladder-offline-review với duy nhất công cụ tia_test_ladder_project. Nếu chọn nhầm profile 31/29 công cụ, ngắt cấu hình đó trước khi thực hành. Lệnh chạy trực tiếp sẽ đợi JSON-RPC trên stdin. Dùng Ctrl+C để thoát. Sau khi sửa suite, khởi động lại server để đọc manifest mới. XML được đọc lại khi chạy.
 
-Yêu cầu đề xuất cho AI:
+Có thể dùng lời nhắc sau cho AI.
 
 > Chỉ dùng tia-review. Gọi tia_test_ladder_project với {}. Nếu ok là false, đọc failures, nêu bước, scan, thời điểm cuối scan, điều kiện cần giữ, giá trị thực tế và nơi ghi cuối. Gọi lại với {"format":"json"} khi cần timeline. Phân biệt điều đã quan sát với giả thuyết cần kiểm tra. Không sửa file, không kết nối PLC.
 
-Trả lời đúng với demo phải có bước 2, scan 2, 100 ms, Rotate mong đợi false nhưng nhận true, FB_Return NW1. Phân biệt lỗi gọi MCP (isError) với ca không đạt (structuredContent.ok=false). Chế độ này không nhận manifestPath từ AI, chỉ cho đổi format. Hai cờ Node 24 chặn ghi và tạo tiến trình con trong thử nghiệm này, vẫn cho đọc file. Chỉ chọn suite tin cậy đã kiểm tra blockDir, baselineBlockDir và dữ liệu XML. Chế độ này không hạn chế công cụ khác của client hoặc thay thế cách ly hệ thống.
+Trả lời đúng với demo phải có bước 2, scan 2, 100 ms, Rotate mong đợi false nhưng nhận true, FB_Return NW1. Phân biệt lỗi gọi MCP (isError) với ca không đạt (structuredContent.ok=false). Chế độ này chỉ nhận format và failureCursor. Nếu có nextFailureCursor, gọi tiếp với {"failureCursor":"giá trị vừa nhận"}. Mỗi trang có tối đa 10 ca lỗi và chạy lại suite từ XML. Khi có báo thay đổi, bắt đầu lại với {}. Nếu thay manifest, khởi động lại server. Hai cờ Node 24 chặn ghi và tạo tiến trình con trong thử nghiệm này, vẫn cho đọc file. Chỉ chọn suite tin cậy đã kiểm tra blockDir, baselineBlockDir và dữ liệu XML. Chế độ này không hạn chế công cụ khác của client hoặc thay thế cách ly hệ thống.
 
 ## Khi có TIA Portal hợp lệ
+
+Mở [bộ đối chứng Windows](validation/windows/README.md). Sau khi giải nén gói riêng, mở PowerShell cạnh Lab.cmd. Tạo bảng trống bằng `.\Lab.cmd init "$env:TEMP\lad-observed.csv"`. Khi chưa đo, lệnh check phải trả 2. Đoạn steps chỉ để rà soát trong Test Suite. Gói không truy cập thiết bị.
 
 1. Trên Windows x64, chỉ dùng bản sao dự án đào tạo tách khỏi mạng sản xuất. Ghi phiên bản TIA, update, loại CPU, firmware dự kiến, cấu hình OB và bản sửa. Mở đúng profile V16 hoặc V20. Không nâng cấp bản gốc. Nếu chưa có license hoặc quyền, dừng ở demo.
 2. Dùng [Openness tương ứng](docs/reference.vi.md) để xuất block LAD nhất quán khi PLC offline. Chuẩn bị thư mục chỉ có XML đã làm sạch, gồm entry, các đích CALL, DB, UDT và bảng tag cần dùng. Không đưa vào Git. Tạo suite riêng giống good.json, chọn đúng entry, tên biến và kiểu. Dùng strictSymbols, đổi tên thư mục trong blockDir, chạy CLI. Thiếu network, kiểu, giá trị ban đầu hoặc phụ thuộc thì xử lý trước khi đọc kết quả.

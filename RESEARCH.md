@@ -1,5 +1,7 @@
 # Nghiên cứu sản phẩm · 27-12-2026 UTC
 
+[Vòng V3](DECISIONS.md) bổ sung nguồn về RUN, Test Suite, Openness, IEC 61131-3, kiểm thử theo scan, công cụ AI và giao thức MCP. [Đo thực nghiệm](benchmarks/validation/README.md) tập trung vào nguy cơ kết luận sai khi đánh giá thay đổi LAD. Nhu cầu trả tiền vẫn là giả thuyết.
+
 - [Kiểm toán, lịch sử và 31 công cụ](docs/validation/audit.md)
 - [Nhu cầu, cộng đồng, khảo sát doanh nghiệp, tin tuyển dụng và độ tin cậy](docs/validation/needs.md)
 - [Tài liệu hãng, các giải pháp thay thế và chín ý tưởng](docs/validation/competition.md)

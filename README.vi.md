@@ -1,5 +1,7 @@
 # Kiểm thử Ladder và kết nối MCP với Siemens TIA Portal
 
+[Bắt đầu V3](START-HERE.md) · [Kết quả kiểm thử](TEST-REPORT.md) · [Đối chứng trên Windows](validation/windows/README.md). Nhánh nghiên cứu phục vụ kiểm tra ngoại tuyến. Chưa kiểm chứng vận hành Siemens hoặc PLC vật lý.
+
 [English](README.md) · [Tài liệu kỹ thuật](docs/reference.vi.md) · [Bộ bài kiểm thử](benchmarks/lad/README.md) · [Đóng góp](CONTRIBUTING.md)
 
 Đọc chương trình Ladder từ XML SimaticML, kiểm tra thay đổi và theo dõi tín hiệu theo từng chu kỳ quét PLC. Phần mô phỏng chạy bằng Node.js. Nếu cần làm việc với dự án TIA Portal trên Windows, máy chủ MCP có thể gọi cầu nối C# qua Siemens Openness.

@@ -1,5 +1,13 @@
 # Thay đổi trên nhánh nghiên cứu từ 1.4.0
 
+## V3 · nhánh nghiên cứu chưa phát hành
+
+- L, M, R sửa bộ nhớ cạnh và chặn FlgNet mơ hồ hoặc trống. N, O, U siết thời gian, mảng, giá trị đặt và lỗi truyền chân.
+- P báo khoảng trống thực thi và chặn kế hoạch thiếu bằng chứng. Q thêm [bài đối chứng Windows](validation/windows/README.md). S bổ sung [benchmark](benchmarks/validation/README.md). T thêm phân trang ca lỗi cho MCP chỉ đọc.
+- Lưu ý chuyển đổi ở [đặc tả](TECHNICAL-SPEC.md). Suite dùng khóa riêng, duration được làm tròn gần nhất, giả định đọc đầu ra cũ, network giữ chỗ hay giá trị mặc định ngầm có thể đổi kết quả. Giữ MIT và phiên bản package.
+
+## V2
+
 Chưa phát hành. Giữ nguyên giấy phép, phiên bản package và giao diện mặc định.
 
 - 6262d78 đến 7466e25 · Kiểm toán, dữ liệu nhu cầu, chấm điểm, quyết định thu hẹp.

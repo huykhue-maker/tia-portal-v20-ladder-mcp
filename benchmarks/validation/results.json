@@ -1,0 +1,219 @@
+{
+  "node": "24.22.3",
+  "platform": "Linux x64",
+  "datesUTC": [
+    "2026-12-27",
+    "2026-12-28"
+  ],
+  "syntheticOnly": true,
+  "V2": {
+    "commit": "2b4ab6c4223de867b768bfe733e88964fb40dfaf",
+    "offline": {
+      "passed": 43,
+      "skipped": 1,
+      "failed": 0
+    },
+    "lad": {
+      "passed": 6,
+      "total": 6,
+      "negativeDetected": 6
+    },
+    "scan": [
+      {
+        "mode": "endpoint",
+        "steps": 11,
+        "tp": 2,
+        "fn": 12,
+        "fp": 0,
+        "tn": 14,
+        "localized": 0,
+        "bytes": 1415,
+        "medianMs": 6.83
+      },
+      {
+        "mode": "dense",
+        "steps": 37,
+        "tp": 14,
+        "fn": 0,
+        "fp": 0,
+        "tn": 14,
+        "localized": 14,
+        "bytes": 2373,
+        "medianMs": 9.18
+      },
+      {
+        "mode": "baseline",
+        "steps": 11,
+        "tp": 14,
+        "fn": 0,
+        "fp": 0,
+        "tn": 14,
+        "localized": 12,
+        "bytes": 1415,
+        "medianMs": 20.09
+      },
+      {
+        "mode": "window",
+        "steps": 11,
+        "tp": 14,
+        "fn": 0,
+        "fp": 0,
+        "tn": 14,
+        "localized": 14,
+        "bytes": 1471,
+        "medianMs": 8.95
+      }
+    ],
+    "reviewPassedOf45": 15,
+    "edgeMismatchesOf1024": 224,
+    "xml": {
+      "seed": 314159,
+      "valid": 18,
+      "damaged": 84,
+      "falsePasses": 84
+    },
+    "arrays": {
+      "valid": 8,
+      "invalid": 22,
+      "falsePasses": 22
+    },
+    "presets": {
+      "controls": 16,
+      "invalid": 36,
+      "falsePasses": 36
+    },
+    "durationMismatchesOf3003": 1468,
+    "permitMismatchesOf20": 14,
+    "insufficientPreparationsAcceptedOf6": 6
+  },
+  "V3": {
+    "commit": "3acd69b2b2b4b2c127f58c13121b8ac5cb84211a",
+    "offline": {
+      "passed": 51,
+      "skipped": 1,
+      "failed": 0
+    },
+    "lad": {
+      "passed": 6,
+      "total": 6,
+      "negativeDetected": 6
+    },
+    "scan": [
+      {
+        "mode": "endpoint",
+        "steps": 11,
+        "tp": 2,
+        "fn": 12,
+        "fp": 0,
+        "tn": 14,
+        "localized": 0,
+        "bytes": 1415,
+        "medianMs": 8.66
+      },
+      {
+        "mode": "dense",
+        "steps": 37,
+        "tp": 14,
+        "fn": 0,
+        "fp": 0,
+        "tn": 14,
+        "localized": 14,
+        "bytes": 2373,
+        "medianMs": 8.13
+      },
+      {
+        "mode": "baseline",
+        "steps": 11,
+        "tp": 14,
+        "fn": 0,
+        "fp": 0,
+        "tn": 14,
+        "localized": 12,
+        "bytes": 1415,
+        "medianMs": 21.5
+      },
+      {
+        "mode": "window",
+        "steps": 11,
+        "tp": 14,
+        "fn": 0,
+        "fp": 0,
+        "tn": 14,
+        "localized": 14,
+        "bytes": 1471,
+        "medianMs": 10.06
+      }
+    ],
+    "reviewPassedOf45": 45,
+    "edgeMismatchesOf1024": 0,
+    "xml": {
+      "seed": 314159,
+      "valid": 18,
+      "damaged": 84,
+      "falsePasses": 0
+    },
+    "arrays": {
+      "valid": 8,
+      "invalid": 22,
+      "falsePasses": 0
+    },
+    "presets": {
+      "controls": 16,
+      "invalid": 36,
+      "falsePasses": 0
+    },
+    "durationMismatchesOf3003": 0,
+    "permitMismatchesOf20": 0,
+    "insufficientPreparationsAcceptedOf6": 0
+  },
+  "mutations": {
+    "controls": 5,
+    "applied": 15,
+    "detected": 15,
+    "survivors": []
+  },
+  "mcp": {
+    "allFailurePagesBytes": 10322,
+    "node": "v24.22.3",
+    "cases": 12,
+    "scans": 6000,
+    "repeats": 9,
+    "rows": [
+      {
+        "version": "current",
+        "format": "summary",
+        "responseBytes": 8353,
+        "textBytes": 3855,
+        "medianHandlerMs": 2.88
+      },
+      {
+        "version": "current",
+        "format": "json",
+        "responseBytes": 526937,
+        "textBytes": 232950,
+        "medianHandlerMs": 3.44
+      },
+      {
+        "version": "current",
+        "format": "next",
+        "responseBytes": 1969,
+        "textBytes": 874,
+        "medianHandlerMs": 2.16
+      },
+      {
+        "version": "before",
+        "format": "summary",
+        "responseBytes": 8079,
+        "textBytes": 3722,
+        "medianHandlerMs": 2.41
+      },
+      {
+        "version": "before",
+        "format": "json",
+        "responseBytes": 525359,
+        "textBytes": 232201,
+        "medianHandlerMs": 3.89
+      }
+    ]
+  }
+}

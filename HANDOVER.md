@@ -1,8 +1,12 @@
 # Tiếp quản nhánh nghiên cứu
 
+**Tiếp tục sau U.** Đọc [checkpoint V3](CHECKPOINT.md), [quyết định kỹ thuật](DECISIONS.md), [ba việc ưu tiên](BACKLOG.md) và [số liệu](benchmarks/validation/results.json). Nhánh kế thừa research/mcp-product-validation-v2 ở 2b4ab6c. Dùng [các lệnh kiểm tra chéo](benchmarks/validation/README.md) để so đúng hai phiên bản. V3 chạy độc lập trên Node 24. Không có phiên bridge hay runtime nào cần giữ.
+
+Chỉ lập phép thử Siemens với giấy phép và môi trường phù hợp. Các thư mục tạm của người thử và file CSV đo phải nằm ngoài Git. Cần bằng chứng từ runtime trước khi thay đổi mô hình vì khác biệt giữa phần mềm Siemens và mô phỏng. Khi sửa thuật toán nhớ chạy lại mutations.js. Nếu mã nguồn đổi vị trí, cập nhật đột biến và kiểm tra bản gốc trước. Các mốc bên dưới A–I thuộc V2.
+
 Điểm vào là [trạng thái](PROJECT-STATE.md), [việc tiếp](NEXT-STEPS.md) và [nhật ký](DECISION-LOG.md). Xem [nghiên cứu](RESEARCH.md), [đặc tả](TECHNICAL-SPEC.md), [thay đổi](CHANGELOG.md), [thử nghiệm](TEST-REPORT.md) và [thực hành](START-HERE.md). Không cần hồ sơ ngoài Git để chạy mẫu.
 
-Trong checkout hiện có, chạy git status -sb, git log -8 --oneline và git ls-remote origin refs/heads/research/mcp-product-validation-v2. Đối chiếu HEAD với [đầu nhánh GitHub](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-product-validation-v2). Nếu khác, kiểm tra lịch sử và thay đổi cục bộ trước khi tiếp tục. Không reset, force push, merge hay release. Mốc gốc là 25247c59782df098099d710059ec26d202a322b2. Các SHA trong nhật ký trỏ tới mốc đã xác minh trước lần cập nhật tài liệu. Dùng liên kết đầu nhánh để lấy chính commit chứa bản bàn giao.
+Trong checkout hiện có, chạy git status -sb, git log -8 --oneline và git ls-remote origin refs/heads/research/mcp-autonomous-rd-v3. Đối chiếu HEAD với [đầu nhánh GitHub](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-autonomous-rd-v3). Nếu khác, kiểm tra lịch sử và thay đổi cục bộ trước khi tiếp tục. Không reset, force push, merge hay release. Mốc gốc là 25247c59782df098099d710059ec26d202a322b2. Các SHA trong nhật ký trỏ tới mốc đã xác minh trước lần cập nhật tài liệu. Dùng liên kết đầu nhánh để lấy chính commit chứa bản bàn giao.
 
 Node 24, không cài package. Chạy node server/tia_profile.js --check-readme, npm run test:offline, node benchmarks/lad/run.js reference và [cách so bản cũ](benchmarks/scan/README.md). Không dùng npm test cho kiểm thử ngoại tuyến vì nó gọi cả nhóm TIA. Không đưa XML thực, log riêng, khóa, bản sao lưu, địa chỉ thiết bị hoặc tài liệu có bản quyền vào Git. Không truy cập mạng sản xuất, thao tác thiết bị hoặc sử dụng dịch vụ trả phí.
 

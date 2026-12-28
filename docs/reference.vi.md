@@ -1,5 +1,7 @@
 # Tài liệu kỹ thuật TIA Portal MCP
 
+**Thay đổi V3** — Xem [đặc tả](../TECHNICAL-SPEC.md) trước khi dùng suite cũ. prepare_download yêu cầu mọi block LAD trong snapshot đã chạy trước một phép kiểm và mọi ca có quan sát sau scan. verify_suite yêu cầu chờ dương sau ghi và ánh xạ địa chỉ không chồng lấn giữa các biến. Kết quả ngoại tuyến không đủ để vận hành thiết bị.
+
 [Chạy thử ngoại tuyến](../README.vi.md) · [English](reference.md)
 
 Chạy các lệnh dưới đây tại thư mục gốc của kho.

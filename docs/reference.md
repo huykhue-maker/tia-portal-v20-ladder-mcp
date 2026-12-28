@@ -1,5 +1,7 @@
 # TIA Portal MCP reference
 
+**V3 compatibility** — See [the technical specification](../TECHNICAL-SPEC.md). Strict suites check dynamic indices and sampled presets. Durations round up to whole scans. Preparation requires a check after execution in every case and after each selected LAD block has been entered. PLCSIM suite verification rejects overlapping raw bindings of distinct variables and requires a positive wait after writes. Offline results alone cannot authorize deployment.
+
 [Offline quickstart](../README.md) · [Tiếng Việt](reference.vi.md)
 
 Run the commands below from the repository root.

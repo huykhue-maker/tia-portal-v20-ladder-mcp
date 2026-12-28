@@ -1,4 +1,7 @@
 # Nhật ký quyết định
+
+Các mốc K–U và tiêu chí kiểm chứng nằm trong [DECISIONS.md](DECISIONS.md). Giữ quyết định 2 của V2.
+
 - A · Dùng 25247c5 làm chuẩn ngoại tuyến
 - B · Ưu tiên kiểm tra xung ngoài ý muốn, chưa kết luận về sức mua
 - C · Thử kiểm tra theo khoảng với đối chứng mạnh
