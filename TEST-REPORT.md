@@ -66,3 +66,7 @@ node tests/v3_windows.js trên Linux chạy CLI init, steps và check. Đã xác
 ## R · Phản biện lần hai cho XML
 
 Mở rộng lệnh ở M thêm 8 kiểu × 2 profile. Trên toàn bộ 84 mẫu lỗi, V2 chấp nhận 84, bản Q chấp nhận 16 và R chấp nhận 0. 18/18 đối chứng tốt vẫn đạt. Đã chạy offline và LAD reference khi đối chiếu đọc FlgNet với mã V2. Có 153 chuỗi DSL khác nhau khớp hoàn toàn. Cùng chuỗi DSL có thể xuất phát từ tệp tốt lẫn tệp thiếu dây, do vậy số chuỗi này không phải số tệp hợp lệ. Không dùng tỷ lệ trên mẫu cố ý gây lỗi để dự đoán XML nhà máy.
+
+## S · Độ nhạy của test và lượng dữ liệu
+
+[Chạy lại](benchmarks/validation/README.md). 5 nhóm gốc đạt, phát hiện 15/15 đột biến nguồn. Bộ 45 phép thử độc lập đã đưa vào Git, khớp kết quả ở P. Trên 12 ca lỗi, 6.000 scan, phản hồi MCP V2 là 8.079 byte summary và 525.359 byte JSON. Tại R tương ứng 8.169 và 526.937 byte, trung vị handler 2,84 và 5,92 ms. Lần chạy cùng máy của V2 là 3,88 và 6,58 ms. Thời gian dao động theo máy và JIT. Dữ liệu tóm tắt đã lớn hơn do thêm thông tin thực thi và vẫn thiếu chi tiết hai ca cuối.

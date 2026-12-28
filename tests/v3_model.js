@@ -2,9 +2,11 @@
 // In-memory XML from the same schema for both profiles. The oracle is the
 // two-bit truth table (previous RLO, current RLO), independent of the engine.
 const assert = require('node:assert/strict');
-const { createBlockXml, createDbXml } = require('../server/ladder/block');
-const { callEntryFromInterface } = require('../server/ladder/learn');
-const { runProject } = require('../server/ladder/project');
+const path = require('node:path');
+const root = require.main === module && process.argv[2] ? path.resolve(process.argv[2]) : path.resolve(__dirname, '..');
+const { createBlockXml, createDbXml } = require(path.join(root, 'server/ladder/block'));
+const { callEntryFromInterface } = require(path.join(root, 'server/ladder/learn'));
+const { runProject } = require(path.join(root, 'server/ladder/project'));
 
 const bool = name => ({ name, type: 'Bool' });
 const word = name => ({ name, type: 'Word' });

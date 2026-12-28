@@ -10,3 +10,4 @@
 - P · O 8b4d79e đã xác nhận, 47/1/0. Đã kiểm tra 6 trường hợp thiếu bằng chứng bằng bridge giả cùng đối chứng đủ điều kiện. Bước sau đóng gói đối chứng Windows và thử đột biến.
 - Q · P a9d57e1 xác nhận trên GitHub, 48/1/0. Đã thêm validation/windows và kiểm tra Node trên Linux. Chờ Windows có license để đo thật. Tiếp theo thử phá hồi quy, đo chi phí MCP và đóng gói.
 - R · Q c67ae5b xác nhận, 49/1/0. Phát hiện 16 mẫu XML hỏng bổ sung và sửa. Kiểm lại cả 84. Tiếp theo chạy kiểm thử đột biến tái lập và đo byte phản hồi.
+- S · R ad9cebe trên GitHub, 49/1/0. Thêm ba phép đo tái lập, 15/15 đột biến bị phát hiện. Tiếp theo giải quyết hai lỗi bị khuất trong mẫu MCP 12 ca, rồi kiểm bản sạch.
