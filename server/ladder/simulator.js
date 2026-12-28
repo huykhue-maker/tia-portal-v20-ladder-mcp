@@ -74,10 +74,12 @@ function litValue(op) {
   }
   const n = Number(v); return Number.isNaN(n) ? v : n;
 }
+const isText = type => /^(W?String|W?Char)(?:\[|$)/i.test(type);
+
 function startValue(member) {
   const type = C.dataType(member.type) || member.type;
   const value = String(member.startValue);
-  if (/^(W?String|W?Char)(?:\[|$)/i.test(type)) {
+  if (isText(type)) {
     const text = /^(?:[A-Z]+#)?(['"])(.*)\1$/is.exec(value);
     return text ? text[2].replaceAll(text[1] + text[1], text[1]) : value;
   }
@@ -241,10 +243,17 @@ class Simulator {
     if (op.k === 'local' && frame !== this.root) return;
     this.scanWrites.set(key, this.currentNetwork);
   }
+  textOperand(op) {
+    return this.strictProject && isText(this.program.blocks[this.entry].resolveType?.(op));
+  }
   setInput(key, value) {
     const op = D.parseOperandString(key);
     let v = value;
-    if (typeof v === 'string') { const t = parseTime(v); v = /^(?:L?(?:TIME|T)|S5TIME|S5T)#/i.test(v) ? t : (/^(true|false)$/i.test(v) ? /^true$/i.test(v) : (Number.isNaN(Number(v)) ? v : Number(v))); }
+    if (typeof v === 'string' && !this.textOperand(op)) {
+      if (/^(?:L?(?:TIME|T)|S5TIME|S5T)#/i.test(v)) v = parseTime(v);
+      else if (/^(true|false)$/i.test(v)) v = /^true$/i.test(v);
+      else if (!Number.isNaN(Number(v))) v = Number(v);
+    }
     this.write(op, v, this.root);
   }
   get(key) {
@@ -279,7 +288,14 @@ class Simulator {
         return rlo && (n.fn === 'IN_RANGE' ? min <= value && value <= max : value < min || value > max);
       }
       case 'cmp': {
-        const a = num(this.read(n.a, f)), b = num(this.read(n.b, f));
+        const left = this.read(n.a, f), right = this.read(n.b, f);
+        if (this.strictProject && (isText(n.type) || typeof left === 'string' || typeof right === 'string')) {
+          if (typeof left !== 'string' || typeof right !== 'string' || !['EQ', 'NE'].includes(n.rel)) {
+            throw new Error('Text comparison requires EQ or NE with two initialized text operands');
+          }
+          return rlo && (n.rel === 'EQ' ? left === right : left !== right);
+        }
+        const a = num(left), b = num(right);
         const r = ({ EQ: a === b, NE: a !== b, GT: a > b, LT: a < b, GE: a >= b, LE: a <= b })[n.rel];
         return rlo && r;
       }
@@ -786,6 +802,14 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     results.initial = Object.fromEntries(sim.watch.map(key => [key, traceValue(sim.get(key))]));
     sim.prev = new Map(Object.entries(results.initial));
   }
+  // A product code such as "001" is data. Only normalize numeric/time assertions.
+  function matcher(key, expected, tolerance) {
+    if (typeof expected === 'string' && sim.textOperand(D.parseOperandString(key))) {
+      return actual => actual === expected;
+    }
+    const target = expectedValue(expected);
+    return actual => approxEq(norm(actual), target, tolerance);
+  }
   let stepNo = 0;
   let pendingScan = true;
   let checkedBlockCount = 0;
@@ -872,8 +896,8 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
       if (!Number.isFinite(limit) || limit < 0) throw new Error('step ' + stepNo + ': invalid timeout ' + st.timeout);
       const t0 = sim.time;
       const maxScans = timeoutScans(timeout, sim.scanMs);
-      const target = expectedValue(v);
-      const matches = () => approxEq(norm(sim.get(k)), target, st.tolerance);
+      const match = matcher(k, v, st.tolerance);
+      const matches = () => match(sim.get(k));
       // Do not treat the previous output image as a response to newly set inputs.
       let hit = !(strictProject && pendingScan) && matches();
       for (let i = 0; !hit && i < maxScans; i++) {
@@ -889,7 +913,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
       }
       for (const [k, v] of Object.entries(st.expect)) {
         const actual = sim.get(k);
-        const ok = approxEq(norm(actual), expectedValue(v), st.tolerance);
+        const ok = matcher(k, v, st.tolerance)(actual);
         results.expects.push({ step: stepNo, key: k, expected: v, actual: actual === undefined ? 0 : actual, ok, t: sim.time });
         if (!ok) results.ok = false;
       }

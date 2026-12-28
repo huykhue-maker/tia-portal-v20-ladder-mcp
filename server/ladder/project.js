@@ -290,6 +290,7 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
   for (const [name, resolve] of resolvers) {
     const block = program.blocks[name];
     // A callee's locals can have different bounds from the same name in its caller.
+    block.resolveType = op => resolve(op).type;
     block.validateIndex = (resolved, where) => validateOperand(resolved, resolve, where);
     for (const call of S.calls(block.flows)) {
       const target = program.blocks[call.name];

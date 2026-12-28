@@ -18,3 +18,7 @@ Giữ MIT, Node 24, stdio, CLI và hai profile hiện có. Không phụ thuộc 
 2. Chế độ MCP tùy chọn `node server/index.js --offline-review <suite.json>` chỉ công bố và thực thi tia_test_ladder_project, chỉ nhận format summary hoặc json, luôn chạy toàn bộ suite đã chỉ định khi khởi động. Không tải bridge, không đọc đường dẫn do model chọn hay ghi file. Bác tham số thừa, live, outHtmlPath, chọn file khác và tool khác. Thiếu file phải báo lỗi, không tự chuyển sang chế độ đầy đủ. Thử thật qua JSON-RPC stdio, giữ profile mặc định 31/29 công cụ. Suite và XML do người vận hành chọn phải đáng tin, đây không phải sandbox của hệ điều hành.
 
 Mọi lần thử dùng file tổng hợp, thuật toán thủ công hoặc bridge giả. Không kết nối thiết bị. Điều kiện dừng là sai oracle, làm hỏng kiểm thử cũ hoặc biểu diễn kết quả không đúng mức bằng chứng.
+
+### W · Product identifiers
+
+In strict offline projects keep initialized String/Char family inputs as text for set, init, MOVE, exact expect and until. Compare initialized text with EQ or NE. Treat whitespace and leading zeroes as significant. Unsupported ordering and mixed comparisons raise errors. Text belongs in assertions and JSON, outside numeric waveforms. This models exact JS strings only. No PLC encoding, padding, maximum length, truncation, locale ordering, literal parsing or Siemens runtime equivalence is implied. Test with `node tests/v3_text.js`. Legacy untyped runs can still coerce values.

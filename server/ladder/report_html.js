@@ -14,6 +14,7 @@ function esc(value) {
 }
 
 function fmtVal(value) {
+  if (typeof value === 'string') return JSON.stringify(value);
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (value === null || value === undefined) return '—';
   if (typeof value === 'number' && !Number.isInteger(value)) {
@@ -65,10 +66,9 @@ function buildSignalSeries(result, maxSignals = 16) {
   });
 }
 
-function renderWaveformSvg(testCase, comparisonCase) {
-  const result = testCase.result;
-  if (!result) return '';
-  const series = buildSignalSeries(result);
+function renderWaveformSvg(result, comparisonCase, signals) {
+  // Text labels have no numeric amplitude. Show them in the assertion table.
+  const series = signals.filter(s => s.points.every(p => typeof p.v !== 'string'));
   if (!series.length) return '';
 
   const totalTime = Math.max(result.time || 0, result.scanMs || 10, 1);
@@ -255,7 +255,8 @@ function formatHtmlReport(report, options = {}) {
     const comp = compByName.get(c.name);
     const r = c.result;
     const reqChips = (c.requirementIds || []).map(id => `<span class="chip mono">${esc(id)}</span>`).join(' ');
-    const waveform = r?.timelineTruncated ? '' : renderWaveformSvg(c, comp);
+    const signals = r && !r.timelineTruncated ? buildSignalSeries(r) : [];
+    const waveform = renderWaveformSvg(r, comp, signals);
     const expectsRows = (r?.expects || []).map(e => `
       <tr class="${e.ok ? '' : 'row-fail'}">
         <td class="mono">${e.step}</td>
@@ -279,6 +280,8 @@ function formatHtmlReport(report, options = {}) {
       </div>
       ${c.message ? `<div class="err-box mono">${esc(c.message)}</div>` : ''}
       ${warningsHtml}
+      ${signals.some(s => s.points.some(p => typeof p.v === 'string'))
+        ? '<p class="meta">Text signals omitted from waveform. See assertions or JSON.</p>' : ''}
       ${r?.timelineTruncated ? '<div class="warn-box">Timeline truncated. Waveform omitted.</div>' : ''}
       ${waveform ? `<div class="wave-wrap"><div class="wave-caption">Scan-Cycle Timing Waveform (green = digital HIGH / assertion pass, blue = numeric/analog, red = failure / divergence)</div>${waveform}</div>` : ''}
       ${expectsRows ? `
