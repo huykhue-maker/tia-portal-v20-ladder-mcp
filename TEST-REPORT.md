@@ -84,3 +84,7 @@ Stdio hạn chế quyền, 23 ca lỗi xen 2 ca đạt. Ba trang 10 + 10 + 3 the
 |V3 JSON đủ trace|526.937|232.950|4,18|
 
 Hai phản hồi V3 cộng 10.322 byte để đọc lỗi đầu của đủ 12 ca. Chi phí là chạy lại và thêm một request. Chỉ cần tối đa 10 ca thì V2 trả ít byte hơn. JSON cung cấp nhiều thông tin hơn các trang. Không đo token hay năng suất lao động.
+
+## U · Giá trị đặt timer và counter
+
+node tests/v3_presets.js [thư-mục-V2], XML V16/V20. V2 cho qua 36/36 trường hợp sai hoặc ngoài quy ước mô hình, V3 từ chối đủ 36. Giữ 16/16 đối chứng đúng. Có PT chưa gán, âm, 0, quá giới hạn TIME, literal sai, TP/TOF/TONR, PV vượt Int, phân số và counter 64 bit chưa hỗ trợ. Lần thử bổ sung phát hiện parseInt đọc một phần 2#102, nay từ chối cả hai profile. Kiểm trong ngữ cảnh có thực thi và lấy mẫu, không chứng minh mọi lệnh trong đường chưa chạy.

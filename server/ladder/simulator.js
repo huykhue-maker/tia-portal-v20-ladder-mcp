@@ -25,6 +25,7 @@ function roundToEven(value) {
 // Use integer nanoseconds for scan scheduling. A floating-point conversion of
 // 2.007s to 2007.0000000000002ms would add an entire scan at a 3ms period.
 function durationNs(s) {
+  if (typeof s !== 'string') return null;
   const m = /^(?:(?:L?(?:TIME|T)|S5TIME|S5T)#)?(-?[\d._]+(?:ms|us|ns|d|h|m|s)(?:[\d._]+(?:ms|us|ns|d|h|m|s))*)$/i.exec(String(s).trim());
   if (!m) return null;
   let total = 0n; const re = /([\d._]+)(ms|us|ns|d|h|m|s)/gi; let t;
@@ -56,9 +57,21 @@ function timeoutScans(value, scanMs) {
 function litValue(op) {
   const v = op.value;
   if (op.type === 'Bool' || /^(TRUE|FALSE)$/i.test(v)) return /^(TRUE|1)$/i.test(v);
-  if (op.type === 'Time' || op.type === 'LTime' || op.type === 'S5Time' || /^(?:L?(?:TIME|T)|S5TIME|S5T)#/i.test(v)) return parseTime(v) || 0;
+  if (/^(?:L?Time|S5Time)$/i.test(op.type) || /^(?:L?(?:TIME|T)|S5TIME|S5T)#/i.test(v)) {
+    const duration = parseTime(v);
+    if (duration === null) throw new Error('Invalid time literal ' + v);
+    return duration;
+  }
   const h = /^(\d+)#([0-9A-Fa-f_]+)$/.exec(v);
-  if (h) return parseInt(h[2].replace(/_/g, ''), parseInt(h[1], 10));
+  if (h) {
+    const digits = h[2].replace(/_/g, '');
+    const radix = Number(h[1]);
+    // parseInt on its own accepts valid prefixes, e.g. 2#102 becomes 2.
+    if (![2, 8, 10, 16].includes(radix) || !digits || [...digits].some(d => parseInt(d, 16) >= radix)) {
+      throw new Error('Invalid integer literal ' + v);
+    }
+    return parseInt(digits, radix);
+  }
   const n = Number(v); return Number.isNaN(n) ? v : n;
 }
 function startValue(member) {
@@ -92,6 +105,7 @@ class Simulator {
     this.bindings = new WeakMap();
     this.prev = new Map(); this.timeline = [];
     this.trace = opts.trace !== false;
+    this.strictProject = opts.strictProject === true;
     this.timelineTruncated = false;
   }
   createFrame(block) {
@@ -519,6 +533,20 @@ class Simulator {
     return this.next(a, true, f);
   }
 
+  timerPreset(a, f) {
+    const pt = a.params.PT && this.paramVal(a.params.PT, f);
+    if (this.strictProject) {
+      const type = C.dataType(a.type);
+      const supported = type === 'Time' ? Number.isInteger(pt) && pt <= 2147483647
+        : type === 'LTime' && Number.isFinite(pt) && pt * 1e6 <= Number.MAX_SAFE_INTEGER &&
+          Math.round(pt * 1e6) / 1e6 === pt;
+      if (!supported || pt <= 0) {
+        throw new Error(this.currentNetwork.block + ' NW' + this.currentNetwork.network + ': ' + a.name +
+          ' requires initialized positive PT in supported ' + a.type + ' range, got ' + pt);
+      }
+    }
+    return num(pt);
+  }
   box(a, rlo, f) {
     const B = C.BOXES[a.name];
     if (B.kind === 'motion') {
@@ -532,7 +560,7 @@ class Simulator {
       const now = this.time, IN = rlo;
       // Sample the preset on an input edge, not on every scan during timing.
       if (a.name !== 'TONR' && IN !== t.inp && !(a.name === 'TP' && t.running)) {
-        t.pt = a.params.PT ? num(this.paramVal(a.params.PT, f)) : 0;
+        t.pt = this.timerPreset(a, f);
       }
       if (a.name === 'TON') {
         if (IN) { if (!t.inp) t.start = now; t.et = Math.min(now - t.start, t.pt); t.q = t.et >= t.pt; } else { t.et = 0; t.q = false; }
@@ -556,7 +584,7 @@ class Simulator {
           // the old start time even if IN remains high throughout reset.
           if (!t.running) {
             t.start = now;
-            if (a.params.PT) t.pt = num(this.paramVal(a.params.PT, f));
+            t.pt = this.timerPreset(a, f);
           }
           t.et = Math.min(t.acc + (now - t.start), t.pt);
           t.q = t.et >= t.pt;
@@ -571,8 +599,14 @@ class Simulator {
     }
     let c = st.counters.get(key);
     if (!c) { c = { kind: a.name, cv: 0, qu: false, qd: false, pv: 0, cuPrev: false, cdPrev: false }; st.counters.set(key, c); }
-    c.pv = a.params.PV ? num(this.paramVal(a.params.PV, f)) : 0;
-    const rg = RANGES[a.type || 'Int'] || RANGES.Int;
+    const pv = a.params.PV && this.paramVal(a.params.PV, f);
+    const type = C.dataType(a.type);
+    const rg = RANGES[type] || RANGES.Int;
+    if (this.strictProject && (!/^U?(?:S|D)?Int$/.test(type) || !Number.isInteger(pv) || pv < rg[0] || pv > rg[1])) {
+      throw new Error(this.currentNetwork.block + ' NW' + this.currentNetwork.network + ': ' + a.name +
+        ' requires initialized PV and supported integer width (8/16/32 bit), got ' + pv + ' for ' + a.type);
+    }
+    c.pv = num(pv);
     const R = a.params.R ? this.paramBool(a.params.R, f) : false, LD = a.params.LD ? this.paramBool(a.params.LD, f) : false;
     let CU = false, CD = false;
     if (a.name === 'CTU' || a.name === 'CTUD') CU = rlo;
@@ -743,7 +777,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     throw new Error('watch must be an array of variable names');
   }
   if (scenario.steps !== undefined && !Array.isArray(scenario.steps)) throw new Error('steps must be an array');
-  const sim = new Simulator(program, { entry: program.entry, scanMs: scenario.scanMs, types, trace });
+  const sim = new Simulator(program, { entry: program.entry, scanMs: scenario.scanMs, types, trace, strictProject });
   sim.watch = (scenario.watch || []).map(k => O.text(D.parseOperandString(k)));
   if (strictProject) sim.indexedWatches = sim.watch.filter(key => D.parseOperandString(key).idx);
   const results = { expects: [], ok: true, scans: 0, scanMs: sim.scanMs };

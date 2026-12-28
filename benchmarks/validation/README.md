@@ -21,6 +21,7 @@ node tests/v3_xml.js "$old"
 node tests/v3_timing.js "$old"
 node tests/v3_arrays.js "$old"
 node tests/v3_execution.js "$old"
+node tests/v3_presets.js "$old"
 ```
 
 mutations.js tạo bản sao tạm, kiểm tra từng nhóm gốc trước khi thay đúng một vị trí mỗi lần. Chỉ đếm lỗi assertion, không tính lỗi cú pháp hay timeout là phát hiện. Khi đổi cấu trúc nguồn có thể phải cập nhật vị trí. Kết quả phản ánh 15 thay đổi chọn trước, không phải độ bao phủ tổng thể.
