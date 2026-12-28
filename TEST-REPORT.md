@@ -46,3 +46,7 @@ Chạy tests/v3_model.js với cùng bộ dữ liệu trên archive 2b4ab6c và 
 ## M · XML và network thiếu kết nối
 
 Chạy node tests/v3_xml.js [đường-dẫn-bản-đối-chứng] với seed 314159. Hai profile giữ đúng 18/18 mẫu tốt. Từ 68/68 mẫu hỏng vẫn PASS ở V2 xuống 0/68, gồm mất nhánh OR, Card sai, trùng chân, UId lỗi, thiếu PT/PV. Chọn input cố ý che lỗi. Tiến trình con có giới hạn thời gian kiểm XML cụt, trùng thuộc tính, thiếu nháy, nhiều root. Rà soát độc lập trước khi siết cú pháp thuộc tính xác nhận 324 network tự sinh cho cùng cây đọc như V2. Đây là tập lỗi đích, chưa xác nhận XSD hay mọi dialect SimaticML.
+
+## N · Thời gian và PLCSIM giả
+
+node tests/v3_timing.js [thư-mục-V2], seed 3701, 3.003 đối chiếu số scan. Sai 1.468 trên V2 và 0 trên V3. Tập cố ý dày sát biên, kể cả vượt đúng 1 ns. 20 ca Permit (10 × V16/V20) so cả kết luận và số scan, sai 14 → 0. Ví dụ 51 ms tại chu kỳ 50 ms cần 2 scan. Với Req chuyển 0 → 1, On nối thẳng Req, không cho until On=0 đạt ngay bằng giá trị trước khi đổi. Bridge giả kiểm 9 cặp chồng lấn, 5 đối chứng hợp lệ, trạng thái chờ sau ghi và đầu vào lỗi. Chưa có bằng chứng về độ trễ thực của PLCSIM.

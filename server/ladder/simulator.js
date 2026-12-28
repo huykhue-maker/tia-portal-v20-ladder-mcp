@@ -22,19 +22,36 @@ function roundToEven(value) {
   return Math.round(value);
 }
 
-function parseTime(s) {
-  if (typeof s === 'number') return s;
+// Use integer nanoseconds for scan scheduling. A floating-point conversion of
+// 2.007s to 2007.0000000000002ms would add an entire scan at a 3ms period.
+function durationNs(s) {
   const m = /^(?:(?:L?(?:TIME|T)|S5TIME|S5T)#)?(-?[\d._]+(?:ms|us|ns|d|h|m|s)(?:[\d._]+(?:ms|us|ns|d|h|m|s))*)$/i.exec(String(s).trim());
   if (!m) return null;
-  let total = 0; const re = /([\d._]+)(ms|us|ns|d|h|m|s)/gi; let t;
-  const mult = { d: 86400000, h: 3600000, m: 60000, s: 1000, ms: 1, us: 0.001, ns: 0.000001 };
+  let total = 0n; const re = /([\d._]+)(ms|us|ns|d|h|m|s)/gi; let t;
+  const mult = { d: 86400000000000n, h: 3600000000000n, m: 60000000000n,
+    s: 1000000000n, ms: 1000000n, us: 1000n, ns: 1n };
   while ((t = re.exec(m[1]))) {
     const digits = t[1].replace(/_/g, '');
-    if (!digits) return null;
-    total += Number(digits) * mult[t[2].toLowerCase()];
+    if (!/^(?:\d+\.?\d*|\.\d+)$/.test(digits)) return null;
+    const [whole, fraction = ''] = digits.split('.');
+    const decimals = fraction.replace(/0+$/, '');
+    if (whole.length > 24 || decimals.length > 16) return null;
+    const numerator = BigInt(whole + decimals || '0') * mult[t[2].toLowerCase()];
+    const scale = 10n ** BigInt(decimals.length);
+    if (numerator % scale) return null; // no sub-nanosecond samples
+    total += numerator / scale;
   }
-  if (!Number.isFinite(total)) return null;
-  return m[1].startsWith('-') ? -Math.abs(total) : total;
+  return m[1].startsWith('-') ? -total : total;
+}
+function parseTime(s) {
+  if (typeof s === 'number') return s;
+  const ns = durationNs(s);
+  return ns === null ? null : Number(ns) / 1e6;
+}
+function timeoutScans(value, scanMs) {
+  // Numeric timeouts are milliseconds, unlike numeric run counts.
+  return typeof value === 'number' ? Math.floor(value / scanMs)
+    : Number(durationNs(value) / (BigInt(scanMs) * 1000000n));
 }
 function litValue(op) {
   const v = op.value;
@@ -685,11 +702,12 @@ function expectedValue(value) {
 
 function runScans(value, scanMs, where) {
   if (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) return value;
-  const duration = typeof value === 'string' ? parseTime(value) : null;
+  const duration = typeof value === 'string' ? durationNs(value) : null;
   if (duration === null || duration < 0) {
     throw new Error(where + ': invalid run. Use a non-negative integer or duration string.');
   }
-  return duration === 0 ? 0 : Math.max(1, Math.round(duration / scanMs));
+  const period = BigInt(scanMs) * 1000000n;
+  return Number((duration + period - 1n) / period);
 }
 
 function runScenario(program, scenario, types, { traceFromInit = false, trace = true, scanBudget, strictProject = false } = {}) {
@@ -710,6 +728,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     sim.prev = new Map(Object.entries(results.initial));
   }
   let stepNo = 0;
+  let pendingScan = true;
   function advance(count, checks) {
     const where = 'step ' + stepNo;
     if (count > MAX_SCANS - sim.scans) throw new Error(where + ': simulation exceeds ' + MAX_SCANS + ' scans per scenario');
@@ -718,6 +737,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     for (let i = 0; i < count; i++) {
       if (scanBudget) scanBudget.remaining--;
       sim.scan();
+      pendingScan = false;
       if (checks) {
         // Independent of watch, tracing, and the timeline storage limit.
         for (const check of checks) {
@@ -756,6 +776,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     if (st.expectEachScan !== undefined && !strictProject) {
       throw new Error(where + ': expectEachScan requires a strict tia_test_ladder_project suite');
     }
+    if (st.set && Object.keys(st.set).length) pendingScan = true;
     if (st.set) for (const [k, v] of Object.entries(st.set)) sim.setInput(k, v);
     if (st.run !== undefined) {
       const count = runScans(st.run, sim.scanMs, where);
@@ -785,13 +806,15 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
         throw new Error('step ' + stepNo + ': until requires exactly one variable and target value.');
       }
       const [k, v] = Object.entries(st.until)[0];
-      const limit = parseTime(st.timeout === undefined ? '10s' : st.timeout);
+      const timeout = st.timeout === undefined ? '10s' : st.timeout;
+      const limit = parseTime(timeout);
       if (!Number.isFinite(limit) || limit < 0) throw new Error('step ' + stepNo + ': invalid timeout ' + st.timeout);
       const t0 = sim.time;
-      const maxScans = Math.floor(limit / sim.scanMs);
+      const maxScans = timeoutScans(timeout, sim.scanMs);
       const target = expectedValue(v);
       const matches = () => approxEq(norm(sim.get(k)), target, st.tolerance);
-      let hit = matches();
+      // Do not treat the previous output image as a response to newly set inputs.
+      let hit = !(strictProject && pendingScan) && matches();
       for (let i = 0; !hit && i < maxScans; i++) {
         advance(1);
         hit = matches();
@@ -800,6 +823,9 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
       if (!hit) results.ok = false;
     }
     if (st.expect) {
+      if (strictProject && pendingScan && sim.scans > 0 && Object.keys(st.expect).length) {
+        throw new Error(where + ': expect requires a scan after changing inputs');
+      }
       for (const [k, v] of Object.entries(st.expect)) {
         const actual = sim.get(k);
         const ok = approxEq(norm(actual), expectedValue(v), st.tolerance);
@@ -840,4 +866,4 @@ function formatResults(r) {
   return out.join('\n');
 }
 
-module.exports = { Simulator, calls, buildProgram, runScenario, formatResults, parseTime, runScans };
+module.exports = { Simulator, calls, buildProgram, runScenario, formatResults, parseTime, runScans, timeoutScans };

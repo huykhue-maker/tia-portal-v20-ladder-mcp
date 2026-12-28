@@ -5,3 +5,4 @@
 - K · Kiểm tra lại V2 từ git archive 2b4ab6c trên Linux Node 24.22.3. 43/1/0 theo thứ tự đạt/bỏ qua/lỗi. Tiếp theo thử độc lập các lỗi P0. Không có TIA, PLCSIM hay Windows trong máy này.
 - L · Đã xác nhận K 284b5cd trên GitHub. Sửa sườn, kiểm tra 1024 giá trị. Tiếp theo parser, timing và mảng. Chưa có trace Siemens.
 - M · L f98a374 xác nhận từ xa, offline 44/1/0. Chặn XML có lỗi cấu trúc trước khi nạp vào suite. Tiếp theo kiểm timing, mảng và độ phủ.
+- N · M 725a987 xác nhận trên GitHub, 45/1/0. Đã tái lập và sửa thời gian, kiểm tra địa chỉ PLCSIM bằng bridge giả. Tiếp theo mảng, bằng chứng thực thi, gói Windows. Ngày tiếp tục 28-12-2026 UTC.
