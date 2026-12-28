@@ -112,6 +112,7 @@ async function main() {
   await test('V3 MCP failure pages, protocol restrictions and stale cursors', require('./v3_pages'));
   await test('Offline XML inventory and Ladder language boundaries', require('./check_xml'));
   await test('Suite files reject conflicting JSON keys, including Unicode escapes', require('./suite_keys'));
+  await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));
   await test('Post-write output evidence, retained states, report formats and offline MCP', require('./output_evidence'));
 

@@ -154,6 +154,7 @@ function readFlgNet(flg, opts) {
       const key = m.uid + ':' + pin;
       if (pinNet.has(key)) notes.push('duplicate pin ' + key);
       pinNet.set(key, idx);
+      if (part.kind === 'part') (part.pins ??= []).push(pin);
       if (part.kind === 'part' && part.name === 'O' && pin !== 'out') {
         part.inputCount = (part.inputCount || 0) + 1;
       }
@@ -288,6 +289,21 @@ function readFlgNet(flg, opts) {
     if (part.name === 'Move' || /^sel$/i.test(part.name) || C.MATH_FROM_PART[part.name] || C.SHIFT_FROM_PART[part.name] || C.UNARY_FROM_PART[part.name] || C.CONV_FROM_PART[part.name]) return 'eno';
     return null;
   }
+  // Count physical pins first. Neither a Card nor a suffix from XML may
+  // determine the loop bound. Missing Card is allowed for older exports.
+  function checkNumbered(part, prefix, fixed, count) {
+    const label = part.name + '#' + part.uid;
+    const pins = (part.pins || []).filter(pin => !fixed.includes(pin));
+    const accepted = new Set(Array.from({ length: count }, (_, i) => prefix + (i + 1)));
+    for (const pin of pins) {
+      if (!accepted.delete(pin)) notes.push(label + ' unexpected pin ' + pin);
+    }
+    for (const pin of accepted) notes.push(label + ' missing pin ' + pin);
+    const cards = part.templates.filter(t => t.name === 'Card');
+    if (cards.length > 1 || (cards.length && (!/^\d+$/.test(cards[0].value) || Number(cards[0].value) !== count))) {
+      notes.push(label + ' expected one Card matching ' + count + ' connected ' + prefix + ' pins');
+    }
+  }
   function buildAction(part) {
     const u = part.uid;
     if (part.kind === 'call') {
@@ -310,10 +326,16 @@ function readFlgNet(flg, opts) {
         inputs: ['in0', 'in1'].map(pin => operand(u, pin)), dst: operand(u, 'out'), type: tpl(part, 'value_type') || tpl(part, 'SrcType') };
       case 'Move': {
         const dst = [];
-        for (let i = 1; netOf(u, 'out' + i) !== undefined; i++) {
-          const d = dataOperand(u, 'out' + i);
-          if (d) dst.push(d);
+        let connected = 0;
+        while (netOf(u, 'out' + (connected + 1)) !== undefined) {
+          const pin = 'out' + (++connected);
+          const target = nets[netOf(u, pin)].members;
+          const id = target.find(m => m.k === 'ident');
+          if (target.length !== 2 || !id || parts.get(id.uid)?.kind !== 'access') {
+            notes.push('MOVE#' + u + ' unresolved destination ' + pin);
+          } else dst.push(parts.get(id.uid).op);
         }
+        checkNumbered(part, 'out', ['en', 'eno', 'in'], connected);
         if (!dst.length) notes.push('MOVE without destination');
         return { t: 'move', src: dataOperand(u, 'in') || { k: 'raw', value: '?' }, dst };
       }
@@ -324,8 +346,8 @@ function readFlgNet(flg, opts) {
       const inputs = [operand(u, 'in1'), operand(u, 'in2')];
       if (C.VARIADIC_MATH.has(fn)) {
         for (let i = 3; netOf(u, 'in' + i) !== undefined; i++) inputs.push(operand(u, 'in' + i));
-        if (Number(tpl(part, 'Card')) > inputs.length) notes.push(part.name + ' has unconnected inputs');
-      } else if (netOf(u, 'in3') !== undefined) notes.push(part.name + ' with more than 2 inputs');
+      }
+      checkNumbered(part, 'in', ['en', 'eno', 'out'], inputs.length);
       const operands = inputs.length === 2 ? { a: inputs[0], b: inputs[1] } : { inputs };
       return { t: 'math', fn, ...operands, dst: operand(u, 'out'), type: tpl(part, 'value_type') || tpl(part, 'SrcType') };
     }
@@ -404,8 +426,20 @@ function readFlgNet(flg, opts) {
     }
     rungs.push(f);
   }
-  const strip = f => { delete f.min; for (const a of f.then) for (const n of (a.next || [])) strip(n); };
+  // An ENO -> EN cycle can be detached from all roots while a valid
+  // neighbouring rung still executes. Account for every parsed action.
+  const remaining = new Set([...act.values()].map(a => a.node));
+  const strip = f => {
+    delete f.min;
+    for (const a of f.then) {
+      remaining.delete(a);
+      for (const n of (a.next || [])) strip(n);
+    }
+  };
   rungs.forEach(strip);
+  for (const a of act.values()) {
+    if (remaining.has(a.node)) notes.push('unreachable action ' + parts.get(a.uid).name + '#' + a.uid);
+  }
   if (!rungs.length) notes.push('no executable LAD action');
   for (const part of parts.values()) {
     if (part.kind === 'part' && C.PART_KIND[part.name] === 'cond' && !outMemo.has(part.uid + ':out')) {

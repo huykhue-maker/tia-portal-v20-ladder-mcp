@@ -46,3 +46,7 @@ Y `4a2fba8f477aab3b62467c149ef4e777edc14b58` khớp remote. [CI Windows offline]
 ## AC · Bàn giao, 28/12/2026 14:07 giờ Việt Nam
 
 AB `67749a5d2854a0c8ae2d90f740d624730f6a9b9f` đã khớp remote và [CI ngoại tuyến Windows](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52244903223/job/161562606571). Trên git archive tạo lại báo cáo ví dụ trùng từng byte, kiểm công cụ đọc đủ 4/4 network mẫu nội bộ, báo cần rà soát cả 16 tệp công khai ngoài hai phiên bản mục tiêu. [Hồ sơ](HANDOVER.md) · [Kiểm thử](TEST-REPORT.md). Chưa có bằng chứng Siemens.
+
+## AD · 28/12/2026 · Toàn vẹn chân lệnh
+
+Từ [AC](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/844c766cf94b744168eb06a401a2bd7f3dba1fb9), chạy `node tests/pin_coverage.js` với đối số là thư mục mã AC đã giải nén để thấy 62 mẫu bị bỏ lọt. Chạy lại không đối số trên AD để kiểm 62 ca bị chặn, 12 đối chứng hợp lệ. Bộ đọc nay kiểm chân đánh số, số Card khai báo và đường đến từng lệnh từ gốc. Không tự suy ra đích bị xóa nếu Card cũng mất. Tiếp theo, giúp người học tìm dây nối ngay trên bản xuất mà bộ mô phỏng chưa hỗ trợ.

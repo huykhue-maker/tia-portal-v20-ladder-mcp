@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · AD · 14:32 ngày 28/12/2026 giờ Việt Nam
+
+[AC đã đối chiếu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/844c766cf94b744168eb06a401a2bd7f3dba1fb9) · Nhánh và PR #5 giữ nguyên. Đã sửa bỏ lọt đích MOVE, chân số học, vòng ENO tách khỏi gốc. [Cách đo trên mẫu tự tạo](CHECKPOINT.md). `node tests/pin_coverage.js` và `npm run test:offline` kiểm lại bộ đọc. Chưa chạy Siemens. Tiếp tục bằng ví dụ thu nhỏ về cuộn nối tiếp, giữ chặn mô phỏng.
+
 ## MCP TIA Portal · mốc AC · 14:07 ngày 28/12/2026 giờ Việt Nam
 
 [Kho](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp) · [research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Mốc mã AB đã đối chiếu GitHub và CI](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/67749a5d2854a0c8ae2d90f740d624730f6a9b9f) `67749a5d2854a0c8ae2d90f740d624730f6a9b9f`. So `git rev-parse HEAD` và `git ls-remote origin refs/heads/research/mcp-autonomous-rd-v3` để lấy lần ghi tài liệu mới nhất. Chưa hợp nhất.
