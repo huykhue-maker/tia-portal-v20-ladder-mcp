@@ -1,5 +1,7 @@
 # Kiểm thử Ladder và kết nối MCP với Siemens TIA Portal
 
+Tạo bài [lần theo dây nối](START-HERE.md) bằng `node examples/inspection/wiring.js wires.html`. Thêm `--wiring` khi rà bản xuất đào tạo để xem từng dây, kể cả khi chưa thể mô phỏng. Báo cáo có thể chứa tên biến.
+
 Chạy `node server/check-xml.js examples/inspection/blocks --format html --out intake.html` để rà toàn bộ network trước khi mô phỏng. [Cách đọc báo cáo](START-HERE.md).
 
 [Thực hành sáu chu kỳ](START-HERE.md) bằng `node examples/inspection/lesson.js lesson.html`. Mở tệp HTML vừa tạo và xem lúc nào thiếu phép kiểm, lúc nào đầu ra sai.

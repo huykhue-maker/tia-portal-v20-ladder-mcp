@@ -2,6 +2,17 @@
 
 Nếu đang xem GitHub, chọn nhánh `research/mcp-autonomous-rd-v3` rồi **Code → Download ZIP**. Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
 
+## Lần theo dây nối
+
+```powershell
+node examples/inspection/wiring.js wires.html
+node server/check-xml.js examples/inspection/blocks --wiring --format html --out connections.html
+```
+
+Mở wires.html, tìm #Ready và #Lamp rồi kiểm xem hai chân in có chung một dây hay không. Nhấn **Xem lời giải** để đối chiếu. Trong connections.html, mở từng network để xem số dây và các đầu nối. Cùng một UId có thể chỉ hai đối tượng khác nhau ở hai network. Muốn xem dây trên bản xuất đào tạo, thay thư mục mẫu trong lệnh thứ hai. Giữ riêng báo cáo vì có thể có tên biến.
+
+Bộ rà hiển thị Wire theo thứ tự XML trong nguồn FlgNet đơn của LAD, kể cả khi mô phỏng bị chặn. Nó chỉ thêm nhãn cho đường dẫn ký hiệu đơn giản, giữ IdentCon khi có chỉ số, địa chỉ tuyệt đối hoặc hằng số. Đầu nối chưa rõ có dấu hỏi. Không suy ra chiều dòng điện, trạng thái tiếp điểm, thứ tự thực thi hay an toàn của mạch từ thứ tự hiển thị.
+
 ## Trước khi dùng XML của bạn
 
 Từ thư mục gốc, dùng bản sao XML đào tạo đã được phép đọc. Không cần kết nối Windows bridge. Chạy thử trên thư mục mẫu trước.

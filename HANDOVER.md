@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · AE · 14:38 ngày 28/12/2026 giờ Việt Nam
+
+[AD đã đối chiếu GitHub](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/1e8a1b030053e6ebe3f45efaa72441d42479eaf5) · Vẫn nhánh nghiên cứu và PR nháp #5. Chạy `node examples/inspection/wiring.js wires.html` rồi mở tệp. Đọc [cách dùng --wiring](START-HERE.md). Bộ rà dùng server/ladder/wiring.js để xem Wire ngay trên nguồn. Kết quả 60 đạt, bỏ qua codec Bridge, 0 lỗi. [Đối chiếu](RESEARCH.md) có thêm mẫu V16 và V20. Tiếp theo kiểm riêng CTU.Q, giữ nguyên chặn khi nguồn trống, đối chiếu Windows khi có giấy phép.
+
 ## MCP TIA Portal · AD · 14:32 ngày 28/12/2026 giờ Việt Nam
 
 [AC đã đối chiếu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/844c766cf94b744168eb06a401a2bd7f3dba1fb9) · Nhánh và PR #5 giữ nguyên. Đã sửa bỏ lọt đích MOVE, chân số học, vòng ENO tách khỏi gốc. [Cách đo trên mẫu tự tạo](CHECKPOINT.md). `node tests/pin_coverage.js` và `npm run test:offline` kiểm lại bộ đọc. Chưa chạy Siemens. Tiếp tục bằng ví dụ thu nhỏ về cuộn nối tiếp, giữ chặn mô phỏng.

@@ -50,3 +50,7 @@ AB `67749a5d2854a0c8ae2d90f740d624730f6a9b9f` đã khớp remote và [CI ngoại
 ## AD · 28/12/2026 · Toàn vẹn chân lệnh
 
 Từ [AC](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/844c766cf94b744168eb06a401a2bd7f3dba1fb9), chạy `node tests/pin_coverage.js` với đối số là thư mục mã AC đã giải nén để thấy 62 mẫu bị bỏ lọt. Chạy lại không đối số trên AD để kiểm 62 ca bị chặn, 12 đối chứng hợp lệ. Bộ đọc nay kiểm chân đánh số, số Card khai báo và đường đến từng lệnh từ gốc. Không tự suy ra đích bị xóa nếu Card cũng mất. Tiếp theo, giúp người học tìm dây nối ngay trên bản xuất mà bộ mô phỏng chưa hỗ trợ.
+
+## AE · 28/12/2026 · Đọc dây nối
+
+Từ AD, `node tests/wiring.js` kiểm V16/V20, hai cấu trúc song song và nối tiếp, tên không rõ, đầu vào khác ngôn ngữ và CLI. Không có thay đổi quyền hoặc khả năng chạy PLC. 60 nhóm ngoại tuyến đạt, 1 bỏ qua do thiếu TiaBridge.exe. Thử Chromium 156 ngắt mạng ở 320/390/1280 px, mở lời giải, đủ 11 dây trong hai mẫu. Có thêm [đối chứng XML](RESEARCH.md). Tiếp theo kiểm CTU.Q trong mẫu V16.
