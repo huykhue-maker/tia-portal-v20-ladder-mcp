@@ -92,6 +92,9 @@ function readFlgNet(flg, opts) {
   opts = opts || {};
   const notes = [];
   const parts = new Map();
+  for (const group of ['Parts', 'Wires']) {
+    if (X.kids(flg, group).length !== 1) notes.push('expected one ' + group + ' in FlgNet');
+  }
   const partsEl = X.kid(flg, 'Parts');
   for (const el of (partsEl ? partsEl.children : [])) {
     const uid = el.attrs.UId;
@@ -118,19 +121,26 @@ function readFlgNet(flg, opts) {
         uid, kind: 'call', name: ci ? ci.attrs.Name : '?', blockType: ci ? ci.attrs.BlockType : 'FC', inst: inst ? instOperand(inst, notes) : null,
         params: ci ? X.kids(ci, 'Parameter').map(p => ({ name: p.attrs.Name, section: p.attrs.Section, type: p.attrs.Type })) : [],
       });
-    }
+    } else notes.push('unsupported Parts element ' + el.name);
   }
   const nets = []; const pinNet = new Map();
   const wiresEl = X.kid(flg, 'Wires');
-  for (const w of (wiresEl ? X.kids(wiresEl, 'Wire') : [])) {
+  const wireIds = new Set();
+  for (const w of wiresEl?.children || []) {
+    if (w.name !== 'Wire') { notes.push('unsupported Wires element ' + w.name); continue; }
+    if (!w.attrs.UId) notes.push('missing Wire UId');
+    if (wireIds.has(w.attrs.UId)) notes.push('duplicate Wire UId ' + w.attrs.UId);
+    wireIds.add(w.attrs.UId);
     const net = { members: [] };
     for (const m of w.children) {
       if (m.name === 'Powerrail') net.members.push({ k: 'pwr' });
+      else if (m.name === 'NameCon' && !m.attrs.Name) notes.push('missing NameCon pin on Wire ' + w.attrs.UId);
       else if (m.name === 'NameCon') net.members.push({ k: 'name', uid: m.attrs.UId, pin: m.attrs.Name });
       else if (m.name === 'IdentCon') net.members.push({ k: 'ident', uid: m.attrs.UId });
       else if (m.name === 'OpenCon') net.members.push({ k: 'open' });
       else { net.members.push({ k: 'open' }); notes.push('unknown wire connection ' + m.name); }
     }
+    if (net.members.filter(m => m.k === 'ident').length > 1) notes.push('ambiguous IdentCon on Wire ' + w.attrs.UId);
     const idx = nets.push(net) - 1;
     for (const m of net.members) {
       const part = parts.get(m.uid);
@@ -388,6 +398,12 @@ function readFlgNet(flg, opts) {
   }
   const strip = f => { delete f.min; for (const a of f.then) for (const n of (a.next || [])) strip(n); };
   rungs.forEach(strip);
+  if (!rungs.length) notes.push('no executable LAD action');
+  for (const part of parts.values()) {
+    if (part.kind === 'part' && C.PART_KIND[part.name] === 'cond' && !outMemo.has(part.uid + ':out')) {
+      notes.push('disconnected ' + part.name + '#' + part.uid);
+    }
+  }
   const uniqNotes = [...new Set(notes)];
   const hasRaw = JSON.stringify(rungs).includes('"k":"raw"') || JSON.stringify(rungs).includes('"t":"raw"') || JSON.stringify(rungs).includes('"t":"open"') || JSON.stringify(rungs).includes('"t":"ref"');
   return { flows: rungs, notes: uniqNotes, complete: uniqNotes.length === 0 && !hasRaw, dsl: D.printNetwork(rungs) };

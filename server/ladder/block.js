@@ -217,7 +217,11 @@ function readBlock(src, opts) {
     const row = { index: n.index, title: n.title, comment: n.comment, language: n.lang };
     if (n.flg) {
       const r = R.readFlgNet(n.flg, { fcReturn: gctx.fcReturn });
-      if (opts.ctx && opts.ctx.learned) L.learnFlgNet(n.flg, opts.ctx.learned);
+      if (n.nsEl.children.length !== 1 || X.kids(X.kid(n.el, 'AttributeList'), 'NetworkSource').length !== 1) {
+        r.notes.push('expected a single NetworkSource containing one FlgNet');
+        r.complete = false;
+      }
+      if (r.complete && opts.ctx && opts.ctx.learned) L.learnFlgNet(n.flg, opts.ctx.learned);
       row.dsl = r.dsl; row.flows = r.flows; row.notes = r.notes;
       if (opts.simulationOnly) {
         row.complete = r.complete;

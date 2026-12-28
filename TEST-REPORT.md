@@ -62,3 +62,7 @@ node tests/v3_execution.js [thư-mục-V2] dùng stub chỉ trả snapshot và k
 ## Q · Bộ đối chứng Windows
 
 node tests/v3_windows.js trên Linux chạy CLI init, steps và check. Đã xác nhận bảng trống, thiếu, trùng, sai thứ tự, sai metadata và kích thích không khớp đều bị từ chối. Dữ liệu mô phỏng đúng trả 0, thay CV và Q ở scan 5 trả 1 và chỉ đúng hai sai khác. Bảng 8 dòng tính tay đối chiếu công thức chuyển trạng thái riêng và 32 giá trị mỗi profile XML. Bản nháp 8 STEP có đủ 32 Assert, chưa dịch hay chạy trong Siemens. Chưa chạy Lab.cmd trên Windows.
+
+## R · Phản biện lần hai cho XML
+
+Mở rộng lệnh ở M thêm 8 kiểu × 2 profile. Trên toàn bộ 84 mẫu lỗi, V2 chấp nhận 84, bản Q chấp nhận 16 và R chấp nhận 0. 18/18 đối chứng tốt vẫn đạt. Đã chạy offline và LAD reference khi đối chiếu đọc FlgNet với mã V2. Có 153 chuỗi DSL khác nhau khớp hoàn toàn. Cùng chuỗi DSL có thể xuất phát từ tệp tốt lẫn tệp thiếu dây, do vậy số chuỗi này không phải số tệp hợp lệ. Không dùng tỷ lệ trên mẫu cố ý gây lỗi để dự đoán XML nhà máy.

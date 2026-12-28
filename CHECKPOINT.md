@@ -9,3 +9,4 @@
 - O · N 299e581 đã xác nhận, 46/1/0. Hoàn tất kiểm chỉ số khi chạy strict và từ chối truyền cả mảng. Kế tiếp chặn nghiệm thu thiếu thực thi và nhầm khóa manifest.
 - P · O 8b4d79e đã xác nhận, 47/1/0. Đã kiểm tra 6 trường hợp thiếu bằng chứng bằng bridge giả cùng đối chứng đủ điều kiện. Bước sau đóng gói đối chứng Windows và thử đột biến.
 - Q · P a9d57e1 xác nhận trên GitHub, 48/1/0. Đã thêm validation/windows và kiểm tra Node trên Linux. Chờ Windows có license để đo thật. Tiếp theo thử phá hồi quy, đo chi phí MCP và đóng gói.
+- R · Q c67ae5b xác nhận, 49/1/0. Phát hiện 16 mẫu XML hỏng bổ sung và sửa. Kiểm lại cả 84. Tiếp theo chạy kiểm thử đột biến tái lập và đo byte phản hồi.

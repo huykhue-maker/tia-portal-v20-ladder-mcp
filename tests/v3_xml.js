@@ -70,6 +70,16 @@ function verifyXml(root = path.resolve(__dirname, '..')) {
     const contact = xml.match(/<Part Name="Contact"[^>]*\/>/)[0];
     reject(xml.replace(contact, contact + contact), 'duplicate part', low, /duplicate UId/);
     reject(xml.replace(contact, contact.replace('/>', '><Negated Name="in" /></Part>')), 'unsupported negation', low, /negation/);
+    const empty = xml.replace(/<Parts>[\s\S]*?<\/Parts>/, '<Parts/>').replace(/<Wires>[\s\S]*?<\/Wires>/, '<Wires/>');
+    reject(empty, 'empty diagram', low, /no executable/);
+    reject(xml.replace('</Parts>', '</Parts><Parts/>'), 'extra parts', low, /Parts/);
+    reject(xml.replace('</Wires>', '</Wires><Wires/>'), 'extra wires', low, /Wires/);
+    reject(xml.replace('</FlgNet>', '</FlgNet><FlgNet/>'), 'extra diagram', low, /NetworkSource/);
+    reject(xml.replace(/<IdentCon [^>]+\/>/, m => m + m), 'ambiguous operand', low, /IdentCon/);
+    reject(xml.replace('</Parts>', '<Other UId="777" /></Parts>'), 'unknown part', low, /unsupported/);
+    reject(xml.replace('</Parts>', '<Part Name="Contact" UId="777" /></Parts>'), 'unused contact', low, /disconnected/);
+    const firstWire = xml.match(/<Wire UId="(\d+)"/)[1];
+    reject(xml.replace(/<Wire UId="\d+"(?![\s\S]*<Wire UId=)/, '<Wire UId="' + firstWire + '"'), 'duplicate wire', low, /duplicate Wire/);
     for (const [box, pin, preset] of [['TON', 'PT', 'T#1s'], ['CTU', 'PV', '3']]) {
       const original = validXml('NO(#Start) => ' + box + '(#Inst, ' + pin + '=' + preset + ') => COIL(#Q)', ['Start'], low);
       const wire = original.match(/<Wire\b[^>]*>[\s\S]*?<\/Wire>/g).find(w => w.includes('Name="' + pin + '"'));
