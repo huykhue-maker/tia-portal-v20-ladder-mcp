@@ -58,3 +58,7 @@ node tests/v3_arrays.js [thư-mục-V2] giữ đúng 8/8 mẫu hợp lệ. 22/22
 ## P · Bằng chứng thực thi
 
 node tests/v3_execution.js [thư-mục-V2] dùng stub chỉ trả snapshot và kế hoạch giả. V2 cho đi tiếp cả 6 trường hợp thiếu bằng chứng. V3 dừng cả 6 trước lời gọi chuẩn bị, giữ 1/1 ca có hai nhánh hợp lệ. Kiểm cả CALL bị tắt, được gọi sau assertion cuối, snapshot ban đầu tự gán, chạy sau assertion duy nhất, yêu cầu chưa được kiểm và hai khóa sai chính tả. Summary báo 2 lỗi bị lược khi 12 ca lỗi. Bộ rà soát chéo phát triển riêng với 45 phép thử về stale output và mảng đạt 15/45 trên V2 và 45/45 sau P. Kịch bản chính được duy trì trong tests/v3_*.js. Chưa kết nối bridge thật.
+
+## Q · Bộ đối chứng Windows
+
+node tests/v3_windows.js trên Linux chạy CLI init, steps và check. Đã xác nhận bảng trống, thiếu, trùng, sai thứ tự, sai metadata và kích thích không khớp đều bị từ chối. Dữ liệu mô phỏng đúng trả 0, thay CV và Q ở scan 5 trả 1 và chỉ đúng hai sai khác. Bảng 8 dòng tính tay đối chiếu công thức chuyển trạng thái riêng và 32 giá trị mỗi profile XML. Bản nháp 8 STEP có đủ 32 Assert, chưa dịch hay chạy trong Siemens. Chưa chạy Lab.cmd trên Windows.

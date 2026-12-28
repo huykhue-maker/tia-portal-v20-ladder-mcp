@@ -8,3 +8,4 @@
 - N · M 725a987 xác nhận trên GitHub, 45/1/0. Đã tái lập và sửa thời gian, kiểm tra địa chỉ PLCSIM bằng bridge giả. Tiếp theo mảng, bằng chứng thực thi, gói Windows. Ngày tiếp tục 28-12-2026 UTC.
 - O · N 299e581 đã xác nhận, 46/1/0. Hoàn tất kiểm chỉ số khi chạy strict và từ chối truyền cả mảng. Kế tiếp chặn nghiệm thu thiếu thực thi và nhầm khóa manifest.
 - P · O 8b4d79e đã xác nhận, 47/1/0. Đã kiểm tra 6 trường hợp thiếu bằng chứng bằng bridge giả cùng đối chứng đủ điều kiện. Bước sau đóng gói đối chứng Windows và thử đột biến.
+- Q · P a9d57e1 xác nhận trên GitHub, 48/1/0. Đã thêm validation/windows và kiểm tra Node trên Linux. Chờ Windows có license để đo thật. Tiếp theo thử phá hồi quy, đo chi phí MCP và đóng gói.
