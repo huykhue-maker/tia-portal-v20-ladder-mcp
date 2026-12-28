@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Đếm cạnh lên · CTU</title>
+<style>
+*{box-sizing:border-box}body{max-width:760px;margin:auto;background:#f5f4ec;color:#153638;font:1rem/1.5 system-ui;padding:1rem}
+header{font:bold .86rem monospace;letter-spacing:.08em}h1{font:normal clamp(2rem,6vw,3rem) Georgia;margin:.6em 0}
+table{background:white;width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #d5e0dc;padding:.32rem .1rem}thead{background:#153638;color:white}
+.high{background:#bbe8d7;color:#153638;font-weight:bold}select,button{font:inherit;min-height:44px;border:1px solid #637c7b;border-radius:7px;background:white;color:inherit;padding:.3rem .65rem}
+button{margin:.7rem .25rem .3rem 0}button:first-of-type{background:#135952;color:white}
+:focus-visible{outline:3px solid #ce6119;outline-offset:2px}output{display:block;font-weight:bold;margin:.7rem 0}
+small{display:block;margin-top:1rem}li{margin-bottom:.55rem}
+@media(max-width:460px){select{padding:.1rem}th{font-size:.9rem}}
+@media(max-width:30em){.wrap{overflow-x:auto}}
+</style>
+<header>LAD / CTU · BÀI TỰ LUYỆN</header>
+<h1>Khi nào đủ hai sản phẩm?</h1>
+<p>Mỗi hàng là một chu kỳ 50 ms. Cảm biến Tick báo có vật. Dự đoán số đếm Value và đèn Done <b>cuối từng chu kỳ</b>. Mức 1 là bật.</p>
+<details><summary>Gợi ý về cạnh lên</summary><p>Clear bằng 1 đặt số đếm về 0. Khi Clear bằng 0, chỉ đếm thêm khi Tick đổi từ 0 lên 1. Giữ mức 1 không đếm thêm. Done bật khi Value từ 2 trở lên.</p></details>
+<noscript>Cần JavaScript để chấm bài.</noscript>
+<h2 id="title" tabindex="-1"></h2>
+<div class="wrap"><table aria-labelledby="title"><thead><tr><th>Lượt</th><th>Tick</th><th>Clear</th><th>Value</th><th>Done</th></tr></thead><tbody></tbody></table></div>
+<button id="score">Kiểm bài</button><button id="again">Làm lại</button><button id="next">Đề tiếp</button>
+<output id="result" role="status"></output><ul id="why"></ul>
+<small>XML V16 tự tạo · FB_Batch · Đã so đáp án với mô hình ngoại tuyến của dự án. Chưa xác nhận bằng Siemens. Không kết nối PLC. Không dùng để quyết định vận hành.</small>
+<script>
+const cases=/*VERIFIED_ROWS*/[];
+const el=id=>document.getElementById(id), body=document.querySelector('tbody');
+let index=0;
+function clearFeedback(){
+ el('result').textContent='';el('why').replaceChildren();
+ document.querySelectorAll('[aria-invalid]').forEach(s=>s.removeAttribute('aria-invalid'));
+}
+function draw(){
+ clearFeedback();body.replaceChildren();
+ el('title').textContent='Đề '+(index+1)+' / '+cases.length;
+ cases[index].forEach(([tick,reset],i)=>{
+  const tr=body.insertRow();
+  for(const n of [i+1,tick,reset]){
+   const cell=tr.insertCell();cell.textContent=n;
+   if(tr.cells.length>1&&n)cell.className='high';
+  }
+  for(const name of ['Value','Done']){
+   const s=document.createElement('select');
+   s.setAttribute('aria-label',name+' lượt '+(i+1));
+   s.add(new Option('—',''));
+   for(let n=0;n<=(name==='Value'?3:1);n++)s.add(new Option(n,n));
+   tr.insertCell().append(s);
+  }
+ });
+}
+body.onchange=clearFeedback;
+el('score').onclick=()=>{
+ clearFeedback();
+ const empty=[...body.querySelectorAll('select')].find(s=>!s.value);
+ if(empty){el('result').textContent='Còn trống '+empty.getAttribute('aria-label');empty.focus();return}
+ const rows=cases[index];let correct=0;
+ rows.forEach(([tick,reset,value,done],i)=>{
+  const [v,d]=body.rows[i].querySelectorAll('select');
+  if(+v.value===value&&+d.value===done){correct++;return}
+  if(+v.value!==value)v.setAttribute('aria-invalid','true');
+  if(+d.value!==done)d.setAttribute('aria-invalid','true');
+  const cause=reset?'Clear đặt lại':!tick?'Tick ở 0':rows[i-1][0]?'Tick giữ mức 1':'Tick có cạnh lên';
+  const line=document.createElement('li');
+  line.textContent='Lượt '+(i+1)+' · '+cause+'. Value = '+value+', Done = '+done+'.';
+  el('why').append(line);
+ });
+ el('result').textContent='Đúng '+correct+'/8 lượt.'+(correct===8?' Hãy thử đề tiếp.':' Done bật từ 2 trở lên.');
+};
+el('again').onclick=()=>{draw();el('title').focus()};
+el('next').onclick=()=>{index=(index+1)%cases.length;el('again').click()};
+if(cases.length)draw();else document.body.textContent='Tạo bài bằng node examples/counter/practice.js NEW.html';
+</script></html>

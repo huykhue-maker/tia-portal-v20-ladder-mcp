@@ -1,5 +1,9 @@
 # Bắt đầu trên laptop
 
+## Tự dự đoán tám chu kỳ CTU
+
+Từ gốc kho với Node 24, chạy `node examples/counter/practice.js counter.html` với tên mới. Mở tệp bằng trình duyệt hỗ trợ JavaScript. Nhập Value và Done cuối mỗi chu kỳ, chọn Kiểm bài rồi thử Đề tiếp. Nếu đếm thừa lúc Tick giữ mức 1, so hai hàng kề nhau trước khi mở gợi ý. Dùng `node tests/counter_practice.js` để kiểm đáp án. Không cần bridge hoặc kết nối PLC.
+
 ## Bài R5 · Đèn có tắt cùng Start không?
 
 Tại gốc kho dùng Node 24 chạy `node examples/inspection/rail.js rail.html` với tên tệp mới. Mở HTML, so Wire #27 và #29 ở ba bảng rồi mở lời giải. Chạy `node tests/rail_sources.js` để kiểm lại 18 đối chứng và 60 thay đổi. Mẫu hoàn toàn tự tạo, chỉ dùng ngoại tuyến.

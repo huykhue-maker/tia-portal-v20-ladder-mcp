@@ -114,6 +114,7 @@ async function main() {
   await test('Suite files reject conflicting JSON keys, including Unicode escapes', require('./suite_keys'));
   await test('Read-only XML wiring preserves exact pin groups, including blocked series coils', require('./wiring'));
   await test('Read single counter Q in simulation and keep alternate pins read-only', require('./counter_q'));
+  await test('Check 42 counter exercises against the XML and edge counts', require('./counter_practice'));
   await test('Reject lost timer pins and ambiguous timer or counter wires', require('./timer_pins'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));

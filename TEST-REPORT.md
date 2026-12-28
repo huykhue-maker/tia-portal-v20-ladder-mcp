@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R5 · AN · Bài đếm CTU
+
+[Trình tạo](examples/counter/practice.js) liệt kê 64 chuỗi Tick sáu bit. Giữ 42 chuỗi có ít nhất hai cụm mức 1, thêm một chu kỳ Clear ở mỗi đầu với Tick bằng 0. Dùng cùng XML FB_Batch của bài sáu chu kỳ, chu kỳ 50 ms, ngưỡng 2. Đối chiếu Value, Batch.Q và Done cuối mỗi chu kỳ trước khi ghi HTML. 336 chu kỳ, 1.008 phép so trong mô hình nội bộ. [Kiểm thử](tests/counter_practice.js) đếm số cặp 01 trên từng tiền tố để kiểm lại bảng. Không thử cạnh lên trùng reset, tràn bộ đếm hoặc xác nhận trên Siemens.
+
+Chromium ngoại tuyến 320 px, nạp nội dung HTML bằng Playwright. Với cả 42 đề, nhập đủ được 8/8 rồi đổi riêng Done ở lượt cuối thành 1 được 7/8 và một dòng giải thích. Kiểm khi chưa chọn thì tiêu điểm về Value đầu tiên. Đây là kiểm hành vi giao diện, chưa đo kết quả học.
+
 ## R5 · AK–AL · 28/12/2026 giờ Việt Nam
 
 `node tests/rail_sources.js` nhận tùy chọn đường dẫn tới bản trích Git. Trên AJ cf564ad lệnh in số liệu rồi trả mã lỗi như dự kiến. Thử XML tổng hợp V16 và V20 ở cùng phiên bản Node. Một tiếp điểm điều khiển hai cuộn. Mỗi lần chỉ thêm một đầu nối.
