@@ -2,6 +2,22 @@
 
 Nếu đang xem GitHub, chọn nhánh `research/mcp-autonomous-rd-v3` rồi **Code → Download ZIP**. Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
 
+## Trước khi dùng XML của bạn
+
+Từ thư mục gốc, dùng bản sao XML đào tạo đã được phép đọc. Không cần kết nối Windows bridge. Chạy thử trên thư mục mẫu trước.
+
+```powershell
+node server/check-xml.js examples/inspection/blocks
+node server/check-xml.js examples/inspection/blocks --format html --out intake.html
+node examples/inspection/xml-review.js exercise.html
+```
+
+Mở intake.html để xem 4 network đọc đủ. Mở exercise.html để phân biệt ba lỗi được tạo có chủ đích. Có thể thay đường dẫn mẫu ở hai lệnh đầu bằng một tệp .xml hoặc thư mục XML. Tùy chọn `--format json` xuất phân loại từng network. Chọn tên báo cáo mới, để ngoài kho và giữ riêng vì có tên tệp, tên khối và chẩn đoán.
+
+- Mã 0 khi đọc đủ các network LAD, có ít nhất một network và không có tệp cần xem lại. Mã 1 nếu cần kiểm tra thêm, kể cả khi chỉ có tệp dữ liệu. Mã 2 khi sai lệnh, thiếu thư mục hoặc không thể tạo báo cáo.
+- Kiểm tra khối thiếu FlgNet trong TIA. Có thể là một network trống. Đối chiếu các kết nối không hỗ trợ với bản gốc. Không xóa network để buộc kết quả đạt.
+- Bước này chỉ kiểm khả năng đọc. Các tệp DB, UDT và bảng tag được nhận diện nhưng chưa kiểm nội dung. Xem [số liệu và giới hạn](TEST-REPORT.md). Dùng suite bên dưới để kiểm tiếp CALL, kiểu dữ liệu và hành vi.
+
 ## Khi nào Ready bật?
 
 ```powershell

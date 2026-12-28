@@ -373,7 +373,15 @@ function readFlgNet(flg, opts) {
       const pp = parts.get(items[0].id);
       if (pp && flowOutPin(pp)?.toLowerCase() === items[0].pin && actionPartKind(pp)) { parent = items[0].id; rest = mkAnd(items.slice(1)); }
     }
-    if (!parent && containsRef(Ex)) notes.push('power flow joins several box outputs at ' + (part.name || '?') + '#' + part.uid);
+    if (!parent && containsRef(Ex)) {
+      const sink = (part.name || '?') + '#' + part.uid;
+      const src = items[0].t === 'ref' && parts.get(items[0].id);
+      if (src && /^(?:S|R)?Coil$/.test(src.name) && items[0].pin === 'out') {
+        notes.push('unsupported series connection from ' + src.name + '#' + src.uid + ' to ' + sink);
+      } else {
+        notes.push('unsupported box output or joined power flow at ' + sink);
+      }
+    }
     if (rest.t === 'open') notes.push('unconnected input on ' + (part.name || '?') + '#' + part.uid);
     act.set(part.uid, { uid: part.uid, node, parent, rest, ni });
   }

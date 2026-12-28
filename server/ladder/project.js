@@ -532,4 +532,4 @@ function formatReport(report, format = 'text', options) {
   return lines.join('\n');
 }
 
-module.exports = { rejectScanChecks, readManifest, parseManifest, runProject, formatReport, summarizeReport };
+module.exports = { xmlFiles, rejectScanChecks, readManifest, parseManifest, runProject, formatReport, summarizeReport };

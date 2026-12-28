@@ -26,3 +26,20 @@ Câu hỏi là kỹ sư có nhận ra một phép kiểm bị bỏ quên khi tha
 Lượt này các URL V20 về [Application Test](https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-test-suite/application-test/basic-instructions), [Openness](https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/export/import/importing/exporting-data-of-a-plc-device/blocks/exporting-blocks) và [Eigen](https://docs.tia.siemens.cloud/r/en-us/v2.3.0/eigen-engineering-agent/eigen-engineering-agent/key-capabilities-of-the-eigen-engineering-agent) chỉ trả khung trang. [PLCTalk](https://www.plctalk.net/forums/threads/curious-about-your-opinion-of-agentic-ai-programming-in-plcs.149979/) và [Siemens Forum](https://support.industry.siemens.com/forum/ww/en/) trả 403. [Reddit](https://www.reddit.com/r/PLC/search/?q=unit+test&restrict_sr=1) thiếu nội dung để kiểm. Giữ riêng [ghi nhận đợt trước](docs/validation/competition.md) và [quyết định](DECISIONS.md). Chưa xác nhận lại nguồn Siemens hoặc thêm tín hiệu thị trường từ các trang trên.
 
 **Điều kiện giữ hướng.** Đối chứng rẻ nhất là người viết tự kiểm đủ trạng thái và duyệt suite trong Git. [Thử nghiệm](benchmarks/validation/README.md) cho cùng kết quả ở các ca đầy đủ. Lợi ích hiện thấy là chặn kết luận đạt khi xóa phép kiểm nhưng vẫn giữ yêu cầu. Nếu người thử phải tốn thêm công khai báo mà không giảm bỏ sót trong bài mù thì giữ tính năng tùy chọn và ưu tiên hướng dẫn. Chưa có cơ sở xây dịch vụ trả phí.
+
+## Đọc chéo XML · 28/12/2026 giờ Việt Nam
+
+Câu hỏi thực hành là người có một thư mục xuất thử có thể biết **tất cả** vị trí cần rà soát trước khi lập suite hay không. Bộ chạy trước dừng khi gặp network không đọc được đầu tiên. [Bộ rà XML](server/check-xml.js) giữ danh sách theo tệp, số network, nguyên nhân và việc cần kiểm. Không nới điều kiện mô phỏng.
+
+Đọc XML tĩnh công bố công khai dưới đây, không thực thi mã ngoài, không nhập vào TIA, không lưu bản sao trong kho. Dùng ElementTree để đếm CompileUnit và đọc ngôn ngữ riêng, rồi so với Node. Tập nhỏ chọn có chủ đích. Nguồn trực tiếp cho cấu trúc tệp, chưa có căn cứ về chính xác runtime hoặc tỷ lệ phổ biến ngoài tập.
+
+|Mẫu và commit cố định|Nhãn|Tệp|Network|Đọc đủ|Thiếu FlgNet trong LAD|Mạch chưa đọc đủ|Ngôn ngữ khác|
+|---|---|---:|---:|---:|---:|---:|---:|
+|[Czarnak/simaticml-decoder](https://github.com/Czarnak/simaticml-decoder/tree/ba3766ae30813e6230470ca5b2caeaf5b1e47c92/tests/fixtures/SimaticML/PLC_1) · Inputs_FB, AlarmsContainer, StateMachine, MotorSoftstart, TIME_COUNTER_FB, Main, SimulationManagement, AnalogInput, deviceState|V21|9|47|27|9|8|3|
+|[WM6116/templates](https://github.com/WM6116/tia-simaticml-plc-templates/tree/310a4ae57118f60e9ed908a800f3f37ea1867abb/templates) · Main_OB1.xml, mẫu 00 đến 05|V15|6|102|98|0|4|0|
+|[tia-ladgen](https://github.com/pxp2006/tia-ladgen/blob/0a0fda2a2f248b004b84f9155f13de0b3f948636/examples/gen_main.xml) · gen_main|V21|1|53|27|0|26|0|
+|Tổng| |16|202|152|9|38|3|
+
+Trong 38 network chưa đọc đủ, nguyên nhân đầu tiên là 26 kết nối nối tiếp từ coil, 7 trường hợp chân vào do đầu ra hộp khác cấp, 4 đường tín hiệu hộp phức tạp và một Inc chưa hỗ trợ. Cả 26 cùng một tệp sinh tự động. Không suy ra thứ tự ghi hay tính hợp lệ chỉ từ sơ đồ đó. Số 152 chỉ nói bộ đọc tạo được biểu diễn đầy đủ theo tiêu chí nội bộ. Cả 16 tệp vẫn cần xem lại vì ngoài V16/V20. Trang [Openness V20](https://docs.tia.siemens.cloud/r/en-us/v20/tia-portal-openness-api-for-automation-of-engineering-workflows/export/import/importing/exporting-data-of-a-plc-device/blocks/exporting-blocks) chỉ hiện khung JavaScript. Chưa có đối chứng Siemens.
+
+[ABB mô tả BOOL](https://help.plc.abb.com/AB270_en/_cds_datatype_bool.html) với hai giá trị. Đây là cơ sở chọn đối chứng kiểu số rời rạc, không phải tài liệu Siemens. [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259#section-4) ghi rõ hành vi không đồng nhất với tên trùng. Đã đọc hai tài liệu ngày 28/12. Xem [quyết định cho suite](TECHNICAL-SPEC.md).

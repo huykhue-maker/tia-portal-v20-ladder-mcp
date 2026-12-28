@@ -79,7 +79,7 @@ function parseBlock(src, root = X.parse(src)) {
     const srcEl = ns && ns.children[0];
     networks.push({
       index: networks.length + 1, el: u, id: u.attrs.ID,
-      lang: X.textOf(X.kid(ual, 'ProgrammingLanguage')) || (srcEl && srcEl.name === 'FlgNet' ? 'LAD' : (srcEl ? srcEl.name : '')),
+      lang: X.textOf(X.kid(ual, 'ProgrammingLanguage')) || attr('ProgrammingLanguage') || (srcEl && srcEl.name === 'FlgNet' ? 'LAD' : (srcEl ? srcEl.name : '')),
       sourceKind: srcEl ? srcEl.name : null, flg: srcEl && srcEl.name === 'FlgNet' ? srcEl : null, nsEl: ns,
       title: mlText(u, 'Title'), comment: mlText(u, 'Comment'),
     });
@@ -215,7 +215,9 @@ function readBlock(src, opts) {
   for (const n of b.networks) {
     if (want && !want.has(n.index)) continue;
     const row = { index: n.index, title: n.title, comment: n.comment, language: n.lang };
-    if (n.flg) {
+    // FlgNet is also used for other languages. A readable graph alone does
+    // not establish that its execution semantics are Ladder.
+    if (n.flg && n.lang === 'LAD') {
       const r = R.readFlgNet(n.flg, { fcReturn: gctx.fcReturn });
       if (n.nsEl.children.length !== 1 || X.kids(X.kid(n.el, 'AttributeList'), 'NetworkSource').length !== 1) {
         r.notes.push('expected a single NetworkSource containing one FlgNet');
@@ -234,7 +236,9 @@ function readBlock(src, opts) {
       if (opts.format === 'ascii' || opts.format === 'both') row.ascii = render.renderNetwork(r.flows);
     } else {
       row.dsl = null; row.editable = false; row.flows = [];
-      row.notes = [(n.lang || n.sourceKind || 'unknown') + ' network: not Ladder (read with tia_export_raw)'];
+      row.notes = [n.lang === 'LAD'
+        ? 'LAD network has no FlgNet source. Check the export and any empty network in TIA.'
+        : (n.lang || n.sourceKind || 'unknown') + ' network: not Ladder (read with tia_export_raw)'];
     }
     nets.push(row);
   }

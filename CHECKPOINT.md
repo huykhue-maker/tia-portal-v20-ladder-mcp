@@ -38,3 +38,7 @@ Y `4a2fba8f477aab3b62467c149ef4e777edc14b58` khớp remote. [CI Windows offline]
 ## AA · 28/12/2026 09:09 giờ Việt Nam
 
 Đã đối chiếu Z `ff3b93931dfeee84769f7a8d914b09c613318e75` và PR #5. Tại Z, dung sai 1 hoặc 10 để so số có thể che xung BOOL kéo dài một chu kỳ. 6 vị trí xung × 2 dung sai × 2 profile XML sinh trong kho. 24/24 bị bỏ lọt, nay 0/24, giữ 8/8 đối chứng số. Tệp có tên khóa JSON trùng ghi đè dữ liệu trong 8/8 mẫu đối nghịch, nay cả 8 trả mã 2. Chạy `node tests/typed_comparison.js` và `node tests/suite_keys.js`, thêm đường dẫn tới bản Z đã giải nén để tái hiện thất bại. `npm run test:offline` Linux Node 24.22.3 đạt 57, bỏ qua 1 do thiếu TiaBridge.exe, 0 lỗi. 15/15 đột biến cũ bị bắt. Chưa thử Siemens. Tiếp theo kiểm toàn bộ network từ XML khác nguồn và chuẩn bị báo cáo cho người có dự án đào tạo hợp lệ.
+
+## AB · Rà XML, 28/12/2026 14:05 giờ Việt Nam
+
+Đã xác minh AA `28e2dc9fc2729f3446559a59b09ff4a164405170`. [Công cụ](server/check-xml.js) rà theo tệp, báo đủ các network đọc được và vị trí cần kiểm, không ghi đè. Tránh coi FlgNet ghi ngôn ngữ FBD là LAD. Sửa thông báo thiếu nguồn và kết nối sau coil. [Đối chiếu 202 network](RESEARCH.md). [Cách thử và ví dụ tự tạo](START-HERE.md). 58 đạt, 1 bỏ qua, 0 lỗi. Rà soát 45/45, đột biến 15/15, tham chiếu và đối chứng âm 6/6 mỗi nhóm. Máy Cloud Linux, Node 24.22.3, chưa có TIA hoặc PLCSIM. Tiếp theo kiểm archive và bàn giao.

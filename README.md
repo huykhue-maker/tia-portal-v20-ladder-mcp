@@ -1,5 +1,7 @@
 # Ladder testing and MCP for Siemens TIA Portal
 
+Inspect one XML file or a directory before replay. Run `node server/check-xml.js examples/inspection/blocks --format html --out intake.html` to see per-file diagnostics in a new report. This checks decoding only.
+
 [Build a six-scan offline lesson](START-HERE.md) with `node examples/inspection/lesson.js lesson.html`. Open the new HTML file and compare a missed check with a delayed output. The interactive lesson is in Vietnamese.
 
 [V3 offline validation](benchmarks/validation/README.md) · [Vietnamese quick start](START-HERE.md) · [Windows lab kit](validation/windows/README.md). This research branch includes synthetic checks. Siemens runtime and hardware validation remain open.

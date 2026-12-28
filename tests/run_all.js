@@ -110,6 +110,7 @@ async function main() {
   await test('V3 post-scan evidence and preparation guards using a fake bridge', require('./v3_execution'));
   await test('V3 single-cycle lab evidence kit and independent edge/counter table', require('./v3_windows'));
   await test('V3 MCP failure pages, protocol restrictions and stale cursors', require('./v3_pages'));
+  await test('Offline XML inventory and Ladder language boundaries', require('./check_xml'));
   await test('Suite files reject conflicting JSON keys, including Unicode escapes', require('./suite_keys'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));
   await test('Post-write output evidence, retained states, report formats and offline MCP', require('./output_evidence'));
