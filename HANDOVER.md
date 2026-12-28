@@ -1,5 +1,21 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · mốc AC · 14:07 ngày 28/12/2026 giờ Việt Nam
+
+[Kho](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp) · [research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Mốc mã AB đã đối chiếu GitHub và CI](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/67749a5d2854a0c8ae2d90f740d624730f6a9b9f) `67749a5d2854a0c8ae2d90f740d624730f6a9b9f`. So `git rev-parse HEAD` và `git ls-remote origin refs/heads/research/mcp-autonomous-rd-v3` để lấy lần ghi tài liệu mới nhất. Chưa hợp nhất.
+
+**Mục tiêu** · Phát hiện sai thay đổi Ladder trước khi chuyển sang thử với phần mềm Siemens. Từ Z đã chặn khóa JSON trùng và sai lệch BOOL bị che bởi dung sai số khi bật strictSymbols. [Bộ rà XML](server/check-xml.js) dùng bộ đọc FlgNet hiện có trước bước chạy suite. CLI độc lập, không kết nối bridge hoặc thêm công cụ MCP. [Kiến trúc](TECHNICAL-SPEC.md) và hướng dẫn cũ bên dưới vẫn áp dụng.
+
+**Chạy** · Giải nén đúng nhánh, dùng Node 24 ở thư mục có package.json, không cần npm install. Chạy `node server/check-xml.js examples/inspection/blocks`. Tạo bài tập bằng `node examples/inspection/xml-review.js exercise.html`, mở HTML mới và nhận diện ba bản bị sửa. [Các bước kiểm](START-HERE.md).
+
+**Bằng chứng** · `npm run test:offline` đạt 58, bỏ qua 1 vì thiếu TiaBridge.exe, 0 lỗi. [CI Windows offline](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52244903223/job/161562606571) đạt. [Kết quả](TEST-REPORT.md) · [Nguồn và hạn chế](RESEARCH.md). Chỉ đọc đủ 152/202 network ở 16 tệp ngoài V16/V20. Việc mô phỏng không được phép bỏ qua network chưa đọc đủ. Không ánh xạ các cuộn nối tiếp thành nhánh song song khi chưa có bằng chứng về thứ tự ghi. Chưa kiểm TIA, PLCSIM hoặc thiết bị.
+
+**Ba việc tiếp** · (1) Dùng bộ rà với XML dự án đào tạo V16/V20 được phép xuất. Thu nhỏ một ca CALL hoặc coil nối tiếp mà không đưa XML riêng vào Git. (2) Khi có Windows và giấy phép, thu [trace tám chu kỳ](validation/windows/README.md), kiểm cả sai khác. (3) So mù với rà thủ công về thời gian tìm đúng network và mức bỏ sót. Không chạy lại khảo sát rộng hay tăng số công cụ chỉ để mở rộng phạm vi.
+
+**Prompt** · Đọc HANDOVER.md ở research/mcp-autonomous-rd-v3, kiểm HEAD và test:offline. Ưu tiên một sai khác nhỏ nhất được xác nhận độc lập, giữ PR nháp, không kết nối PLC hay sửa dự án sản xuất.
+
+## Lịch sử đến Z
+
 ## MCP TIA Portal · kiểm thử Ladder · 08:58 ngày 28/12/2026 giờ Việt Nam
 
 [Repository](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp) · [research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). Mốc mã đã đối chiếu trước khi ghi bàn giao là [4a2fba8f477aab3b62467c149ef4e777edc14b58](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/4a2fba8f477aab3b62467c149ef4e777edc14b58). So `git rev-parse HEAD` với `git ls-remote origin refs/heads/research/mcp-autonomous-rd-v3` để lấy cả cập nhật tài liệu. Chưa hợp nhất.

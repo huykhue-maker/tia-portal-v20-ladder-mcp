@@ -1,5 +1,19 @@
 # Kết quả thực nghiệm
 
+## AA–AC · 28/12/2026 giờ Việt Nam
+
+[Mã AB](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/67749a5d2854a0c8ae2d90f740d624730f6a9b9f) từ git archive trên Linux x64 Node 24.22.3. `node server/tia_profile.js --check-readme` và `npm run test:offline` chạy từ bản sạch. 58 đạt, 0 lỗi, 1 bỏ qua do thiếu TiaBridge.exe. [Windows CI offline](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52244903223/job/161562606571) thành công, không có phần mềm Siemens trong phép thử. Đã đối chiếu 45/45 ca riêng, 15/15 đột biến, 6/6 lời giải và 6/6 đối chứng âm. Kiểm theo cửa sổ thấy 14/14 sai lệch và 0/14 báo nhầm.
+
+|Phép thử có chủ đích|Z ff3b939|AB|
+|---|---|---|
+|[Xung 1 scan](tests/typed_comparison.js), 6 vị trí × 2 dung sai × 2 profile|Bỏ lọt 24/24|Bỏ lọt 0/24, giữ 8/8 đối chứng số|
+|[Khóa suite trùng](tests/suite_keys.js), gồm tên thoát Unicode|Chấp nhận 8/8|Từ chối 8/8, mã CLI 2|
+|Đổi nhãn LAD thành FBD trong cả 3 XML của bài Ready|Suite vẫn đạt|Từ chối từ NW1|
+
+Để tái hiện, chạy `node tests/typed_comparison.js` và `node tests/suite_keys.js` từ gốc. Thêm đường dẫn tới bản giải nén Z làm đối số cuối để thấy kiểm thử thất bại trên bản cũ. `node tests/check_xml.js` kiểm các bản tự tạo V16/V20, tệp hỏng lẫn tệp hợp lệ, tên khối trùng, thoát ký tự HTML, không ghi đè và kiểm mã thoát. [Bài tự tạo](examples/inspection/xml-review.js) cho 1 network đọc đủ, 1 thiếu nguồn, 1 ngôn ngữ khác và 1 lệnh chưa hỗ trợ. Đã thử nội dung HTML ở Chromium 156 ngắt mạng trong khung 320/390/1280 px.
+
+[Đối chứng khác nguồn](RESEARCH.md) dùng 16 tệp nhãn V15 hoặc V21, đếm được 202 network ở cả trình đọc XML độc lập và công cụ. Số đếm khớp chưa xác nhận ngữ nghĩa. Chưa đo năng suất người dùng.
+
 ## W–Y · 28-12-2026, giờ Việt Nam
 
 [Bản Y đã đo](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/4a2fba8f477aab3b62467c149ef4e777edc14b58) từ git archive trên Linux x64 với Node 24.22.3. `node server/tia_profile.js --check-readme` đạt. `npm run test:offline` cho 55 nhóm đạt, 0 lỗi và 1 bỏ qua, tăng từ 51/0/1 tại V. Thiếu bridge/TiaBridge.exe nên chưa kiểm codec số không dấu và thời gian trong C# đã biên dịch. [CI Windows](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52205835880/job/161438011714) kiểm tài liệu và bộ offline, không build bridge.

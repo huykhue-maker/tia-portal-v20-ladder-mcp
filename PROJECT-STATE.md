@@ -1,10 +1,10 @@
 # V3 · research/mcp-autonomous-rd-v3
 
-**Mốc Y, 28-12-2026.** Giữ đúng mã dạng chuỗi, kiểm trạng thái đầu ra sau lệnh ghi và tạo bài thực hành 6 chu kỳ. [Mốc X đã xác minh](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/36d5eafe537fd9230dfa60a07e5b6c751ff34893) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). [Đầu nhánh gồm bàn giao](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-autonomous-rd-v3). Chưa merge hoặc phát hành. Package vẫn là 1.4.0, MIT. V3 là tên vòng nghiên cứu.
+**Mốc AC, 28-12-2026.** Rà XML, giữ so sánh BOOL chính xác ở strictSymbols và từ chối khóa JSON trùng. Giữ đúng mã dạng chuỗi, kiểm trạng thái đầu ra sau lệnh ghi và tạo bài thực hành 6 chu kỳ. [Mốc AB đã xác minh](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/67749a5d2854a0c8ae2d90f740d624730f6a9b9f) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). [Đầu nhánh gồm bàn giao](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-autonomous-rd-v3). Chưa merge hoặc phát hành. Package vẫn là 1.4.0, MIT. V3 là tên vòng nghiên cứu.
 
 Giữ quyết định 2, tập trung kiểm tra hồi quy LAD từ XML. Ưu tiên ngăn kết luận đạt dựa trên dữ liệu không hợp lệ, tín hiệu cũ hoặc khối chưa thực thi. Giữ chế độ MCP chỉ đọc, hỗ trợ lấy thêm ca lỗi mà không cần tải timeline.
 
-- 55 nhóm đạt, 1 bỏ qua, 0 lỗi. 45/45 phép rà soát riêng và 15/15 đột biến bị phát hiện. Chỉ là dữ liệu tổng hợp. [Kết quả chi tiết](TEST-REPORT.md).
+- 58 nhóm đạt, 1 bỏ qua, 0 lỗi. 45/45 phép rà soát riêng và 15/15 đột biến bị phát hiện. Kiểm hồi quy bằng mẫu tự tạo, rà cấu trúc thêm 16 tệp XML công khai. [Kết quả chi tiết](TEST-REPORT.md).
 - Bước sử dụng đầu tiên là [tạo bài Ready và demo van hồi](START-HERE.md). Bước kiểm chứng tiếp theo cần [Windows và Siemens hợp lệ](validation/windows/README.md). Chưa có trace Siemens, dữ liệu nhà máy hay thử nghiệm nhu cầu trực tiếp.
 - [Checkpoint](CHECKPOINT.md) · [Quyết định](DECISIONS.md) · [Tồn đọng](BACKLOG.md) · [Tiếp quản](HANDOVER.md). Các mục dưới đây là lịch sử V2.
 

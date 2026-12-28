@@ -42,3 +42,7 @@ Y `4a2fba8f477aab3b62467c149ef4e777edc14b58` khớp remote. [CI Windows offline]
 ## AB · Rà XML, 28/12/2026 14:05 giờ Việt Nam
 
 Đã xác minh AA `28e2dc9fc2729f3446559a59b09ff4a164405170`. [Công cụ](server/check-xml.js) rà theo tệp, báo đủ các network đọc được và vị trí cần kiểm, không ghi đè. Tránh coi FlgNet ghi ngôn ngữ FBD là LAD. Sửa thông báo thiếu nguồn và kết nối sau coil. [Đối chiếu 202 network](RESEARCH.md). [Cách thử và ví dụ tự tạo](START-HERE.md). 58 đạt, 1 bỏ qua, 0 lỗi. Rà soát 45/45, đột biến 15/15, tham chiếu và đối chứng âm 6/6 mỗi nhóm. Máy Cloud Linux, Node 24.22.3, chưa có TIA hoặc PLCSIM. Tiếp theo kiểm archive và bàn giao.
+
+## AC · Bàn giao, 28/12/2026 14:07 giờ Việt Nam
+
+AB `67749a5d2854a0c8ae2d90f740d624730f6a9b9f` đã khớp remote và [CI ngoại tuyến Windows](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52244903223/job/161562606571). Trên git archive tạo lại báo cáo ví dụ trùng từng byte, kiểm công cụ đọc đủ 4/4 network mẫu nội bộ, báo cần rà soát cả 16 tệp công khai ngoài hai phiên bản mục tiêu. [Hồ sơ](HANDOVER.md) · [Kiểm thử](TEST-REPORT.md). Chưa có bằng chứng Siemens.
