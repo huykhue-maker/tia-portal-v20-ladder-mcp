@@ -1,5 +1,21 @@
 # Kết quả thực nghiệm
 
+## W–Y · 28-12-2026, giờ Việt Nam
+
+[Bản Y đã đo](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/4a2fba8f477aab3b62467c149ef4e777edc14b58) từ git archive trên Linux x64 với Node 24.22.3. `node server/tia_profile.js --check-readme` đạt. `npm run test:offline` cho 55 nhóm đạt, 0 lỗi và 1 bỏ qua, tăng từ 51/0/1 tại V. Thiếu bridge/TiaBridge.exe nên chưa kiểm codec số không dấu và thời gian trong C# đã biên dịch. [CI Windows](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52205835880/job/161438011714) kiểm tài liệu và bộ offline, không build bridge.
+
+|Đối chứng|Kết quả|
+|---|---|
+|Mã dạng chuỗi, 9 cặp × 2 profile XML tự tạo|Ở V chấp nhận sai 16/24, bác sai 14/18. Tại Y cả hai về 0.|
+|5 bảng trạng thái độc lập × 2 profile × 4 kiểu ca|Xóa phép kiểm có chủ ý, V vẫn đạt 20/20, Y bật requireOutputs ghi cả 20 chưa xác minh. V và Y đều nhận 10/10 đúng và bắt 10/10 sai. Trung vị 7,53 và 9,22 ms cho 40 ca trong lần đo lại, không có lợi thế tốc độ.|
+|Rà soát và hồi quy|45/45 rà soát đạt. Bắt 15/15 đột biến trên 5 đối chứng. Phát lại 6/6 lời giải tham chiếu. Kiểm cuối bước thấy 2/14 sai lệch, kiểm dày và kiểm cửa sổ cùng thấy 14/14 với 0/14 báo sai.|
+|MCP chỉ đọc, 12 ca lỗi, 6.000 scan, đo ở X và V|Hai trang tóm tắt 10.322 byte, JSON 526.937 byte trên cả hai. Chỉ là kích thước phản hồi. Chưa đo token hay thời gian người dùng.|
+|[Tạo bài Ready](START-HERE.md)|HTML sinh từ bản giải nén trùng từng byte với bản đã thử. Ghi lần hai vào cùng đích bị chặn, mã 2, giữ nguyên tệp. Chromium 156 nạp nội dung offline ở 320/390/1280 px, đúng cả ba kết luận. Báo cáo HTML riêng được kiểm cả ở 768 px và xuất PDF thử.|
+
+[Lệnh tái lập và cách chọn bản V](benchmarks/validation/README.md) · [Bài 8 scan](validation/windows/README.md). Chỉ xác nhận Node và XML tổng hợp. Chưa xác minh XML xuất thực, biên dịch TIA, PLCSIM hoặc PLC. Bảng kết quả bên dưới thuộc lượt trước.
+
+## Lịch sử trước W
+
 **V3 đã kiểm tra tại 3acd69b · 51 nhóm đạt, 1 bỏ qua, 0 lỗi.** Linux x64, Node 24.22.3, 28-12-2026 UTC. [Số đo](benchmarks/validation/results.json) · [Lệnh tái lập](benchmarks/validation/README.md) · [Phạm vi chưa kiểm](BACKLOG.md).
 
 |Phép kiểm trên cùng dữ liệu tổng hợp|V2 2b4ab6c|V3 3acd69b|

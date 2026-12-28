@@ -30,3 +30,7 @@ W ce58eede3e910c7454a263cdcd6376d054ff9673 đã khớp remote. Thêm requireOutp
 ## Y · Bài tập ngoại tuyến, 28-12-2026 08:56 ICT
 
 X `36d5eafe537fd9230dfa60a07e5b6c751ff34893` đã khớp GitHub và [CI Windows ngoại tuyến](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52204780649/job/161434645695) thành công. [Ba tình huống](START-HERE.md) sinh trực tiếp từ kết quả mô phỏng mẫu. Tín hiệu đổi và kỳ vọng cùng lấy từ runner. Đối chiếu với sáu cột đặt trước. 55 nhóm đạt, 0 lỗi, 1 bỏ qua codec thiếu TiaBridge.exe trên Linux. Kiểm bằng Chromium 156, tắt mạng, nạp nội dung HTML tại 320, 390 và 1280 px. Đã bấm chọn từng tình huống, chọn chu kỳ, thử hai đầu dãy, kiểm tràn trang và xác nhận không có yêu cầu mạng. Chưa thử trên điện thoại thật. Không cần thêm công cụ MCP. Tiếp theo chạy từ bản lưu Git và cập nhật bàn giao.
+
+## Z · Bàn giao 28-12-2026 08:58 ICT
+
+Y `4a2fba8f477aab3b62467c149ef4e777edc14b58` khớp remote. [CI Windows offline](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52205835880/job/161438011714) thành công. Bản sạch trên Linux có 55 đạt, 0 lỗi, 1 bỏ qua. [Kết quả](TEST-REPORT.md) · [nguồn và phản chứng](RESEARCH.md) · [bàn giao](HANDOVER.md). PR #5 giữ nháp. Chưa có trace trên Siemens.
