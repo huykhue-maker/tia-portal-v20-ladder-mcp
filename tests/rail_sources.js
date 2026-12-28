@@ -64,6 +64,11 @@ function test(root = path.resolve(__dirname, '..')) {
   if (require.main === module) console.log(stats);
   assert.equal(stats.blocked, 20);
   assert.equal(stats.pinBlocked, 40);
+  const html = require('../examples/inspection/rail')();
+  assert(html.includes('<b>1/3 đã đọc đủ</b>'));
+  assert(html.includes('<span>Coil#23.inx</span>'));
+  assert.equal(html.match(/<span>Powerrail<\/span>/g).length, 4);
+  assert.equal(html.match(/<article class="warn">/g).length, 2);
 }
 if (require.main === module) test(process.argv[2] && path.resolve(process.argv[2]));
 module.exports = test;

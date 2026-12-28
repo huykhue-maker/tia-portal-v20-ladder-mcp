@@ -1,5 +1,9 @@
 # Bắt đầu trên laptop
 
+## Bài R5 · Đèn có tắt cùng Start không?
+
+Tại gốc kho dùng Node 24 chạy `node examples/inspection/rail.js rail.html` với tên tệp mới. Mở HTML, so Wire #27 và #29 ở ba bảng rồi mở lời giải. Chạy `node tests/rail_sources.js` để kiểm lại 18 đối chứng và 60 thay đổi. Mẫu hoàn toàn tự tạo, chỉ dùng ngoại tuyến.
+
 ## Tìm đầu dây bị mất
 
 Chạy `node server/check-xml.js examples/counter/blocks/FB_Batch.xml --wiring`. Wire #37 nối CTU#24.CV với #Value. Sao chép tệp thành `exercise.xml` ngoài thư mục blocks. Chỉ trong bản sao, xóa dòng `<IdentCon UId="28" />` rồi chạy `node server/check-xml.js exercise.xml --wiring`. Lệnh trả mã 1. Tìm `incomplete Wire 37` ở NW1 và đối chiếu phần còn lại của dây. Chạy `node tests/timer_pins.js` để xem số ca bị chặn kể cả khi suite chỉ quan sát một network khác.

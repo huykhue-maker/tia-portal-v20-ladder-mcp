@@ -1,5 +1,15 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R5 · AM · 23:07 ngày 28/12/2026 giờ Việt Nam
+
+[Kho và nhánh research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Bản đọc AL đã xác minh](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c857fb32244ebd0c5f945be041219dcc3e8a8207).
+
+Mục tiêu là tránh báo đạt khi bộ đọc làm mất thông tin trên dây LAD. [reader.js](server/ladder/reader.js) chặn Powerrail mơ hồ và chân lạ trên tiếp điểm, cuộn thường, set và reset. Giữ nguyên XML phục vụ rà soát bằng wiring.js. [Bài đèn](START-HERE.md) dùng Node 24, không cần cài gói. Chạy `node examples/inspection/rail.js rail.html`, mở tệp mới, rồi chạy `node tests/rail_sources.js` và `npm run test:offline`.
+
+[Đã kiểm](TEST-REPORT.md) 60 thay đổi bị chặn, 18 đối chứng đạt. 63 nhóm đạt, bỏ qua một codec thiếu TiaBridge.exe, không lỗi. [Đọc lại 13 dây nguồn và 7 dây hở](RESEARCH.md) trên mẫu V16. Chưa có xác nhận Siemens. Không tự loại bỏ dây thừa, không dùng kết quả mô hình để quyết định vận hành.
+
+Việc tiếp · (1) Đối chiếu thêm nhánh dùng chung nguồn trên XML đào tạo được phép. (2) Kiểm chân của khối gọi có tham số cùng tên chân điều khiển. (3) So tám chu kỳ tham chiếu khi có Windows và giấy phép. Không lặp khảo sát V16 cũ. Prompt tiếp tục · Đọc HANDOVER.md và kiểm SHA nhánh, PR #5. Chọn một sai khác nhỏ có đối chứng, chỉ dùng mẫu ngoại tuyến.
+
 ## MCP TIA Portal · AJ · 14:52 ngày 28/12/2026 giờ Việt Nam
 
 [Kho](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp) · [research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Mã AI đã xác minh trên GitHub](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/08358ad7e461cfc44ecf8a3acb38472ee98b7a33). Đối chiếu cả bản bàn giao bằng lệnh ở AG.

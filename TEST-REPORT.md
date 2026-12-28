@@ -1,5 +1,19 @@
 # Kết quả thực nghiệm
 
+## R5 · AK–AL · 28/12/2026 giờ Việt Nam
+
+`node tests/rail_sources.js` nhận tùy chọn đường dẫn tới bản trích Git. Trên AJ cf564ad lệnh in số liệu rồi trả mã lỗi như dự kiến. Thử XML tổng hợp V16 và V20 ở cùng phiên bản Node. Một tiếp điểm điều khiển hai cuộn. Mỗi lần chỉ thêm một đầu nối.
+
+|Mốc|Đối chứng đạt|Chặn nguồn mơ hồ|Chặn chân lạ|
+|---|---:|---:|---:|
+|AJ|18/18|0/20|0/40|
+|AK 17865c6|18/18|20/20|0/40|
+|AL c857fb3|18/18|20/20|40/40|
+
+Thêm Powerrail vào đầu hoặc cuối năm dây. AJ cho qua 20/20 khi chỉ thử Start bật. Bổ sung bước tắt bắt 4/20, đúng ở dây có Contact.out. Với 16 ca còn lại bộ đọc bỏ qua nguồn thừa hoặc gộp nguồn trùng. Vòng sau, thêm inx trên từng dây cho Contact, Coil, SCoil và RCoil. AK trả cùng DSL như đối chứng ở 40/40. AL chặn trước khi chạy và không cho sửa. Đối chứng gồm đảo thứ tự đầu dây và thay loại cuộn, không phải 18 chương trình độc lập. Chưa đo tỷ lệ lỗi thực tế.
+
+Kiểm HTML bằng Chromium ngoại tuyến, JavaScript tắt và nạp nội dung qua Playwright ở 320 px. Mở các mục, thấy Coil#23.inx và chiều rộng trang 320 px. Chưa mở trực tiếp trên Windows.
+
 ## AH–AI · 28/12/2026 giờ Việt Nam
 
 Linux x64, Node 24.22.3. Chạy `node tests/timer_pins.js` với thư mục trích từ git archive làm đối số để so từng mốc. Khi tái hiện lỗi trên bản cũ, lệnh in số liệu rồi thoát khác 0. Mỗi suite chỉ kiểm #Healthy ở NW2. NW1 có một timer hoặc counter, thay đúng một kết nối trong XML tự tạo V16/V20.
