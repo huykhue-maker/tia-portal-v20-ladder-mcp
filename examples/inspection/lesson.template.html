@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ready bật khi nào? · Phòng thực hành LAD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ef;color:#132e36;font:16px/1.55 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:32px 18px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c9d4ce;padding-bottom:12px}
+header,small,code,.pin,#time{font:600 13px/1.45 ui-monospace,Consolas,monospace}header{color:#416267;letter-spacing:.06em}
+h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.04em;line-height:1.12;margin:24px 0 10px}p{margin:6px 0 18px}
+button{font:inherit;font-weight:600;font-size:14px;color:inherit;cursor:pointer;border:1px solid #bacbc8;border-radius:9px;padding:10px 12px;background:white}
+button:hover{border-color:#039678}button:focus-visible{outline:3px solid #e69419;outline-offset:2px}
+nav{display:flex;gap:7px;margin:20px 0 12px}nav button{flex:1}nav [aria-pressed=true]{background:#11484b;color:white;border-color:#11484b}
+section{background:#102e36;color:#eef9f6;padding:20px 26px;border-radius:15px}
+.line,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#time{color:#a9c6c8}#matrix{display:grid;grid-template-columns:100px repeat(6,minmax(0,1fr));gap:5px;align-items:stretch;margin:15px 0}
+#matrix>*{display:grid;align-items:center;text-align:center;border-radius:5px;padding:8px 1px}
+#matrix button{background:transparent;color:#c7e0e1;border:1px solid #557176;min-height:40px}
+#matrix button[aria-pressed=true]{background:#ffe3a6;color:#102e36;border-color:#ffe3a6}
+#matrix .pin{text-align:left;color:#c7e0e1}#matrix .bit{font:600 16px ui-monospace,monospace;color:#a3bbc0;background:#23444d}
+#matrix .on{background:#8be4be;color:#0a3731}#matrix .selected{box-shadow:inset 0 0 0 2px #ffe3a6}
+#matrix .miss{color:#ffdbb3;background:#753723}#matrix .gap{background:#554f37;color:#fff4cf}
+section footer{font-size:13px;color:#c7e0e1}#reading{font-size:15px;color:#fff3cb;margin:8px 0}
+section footer button{padding:9px 16px;background:#23444d;border-color:#547076;color:white}button:disabled{opacity:.44;cursor:default}
+aside{background:white;border:1px solid #d8ddda;border-radius:14px;margin:14px 0;padding:19px 24px}
+aside p{margin-bottom:0}#result{font-size:19px}#result[data-state=passed]{color:#006043}#result[data-state=failed]{color:#ad351a}#result[data-state=unverified]{color:#865209}
+details{padding:8px 2px}summary{cursor:pointer;font-weight:650}small{color:#4e656a;display:block;margin-top:16px}
+@media(max-width:540px){main{padding:16px 10px}section,aside{padding:14px 10px}#matrix{grid-template-columns:70px repeat(6,minmax(0,1fr));gap:3px}#matrix .pin{font-size:12px}nav button{padding:8px 4px;font-size:13px}header{font-size:11px}section footer span{width:100%}}
+</style>
+<main>
+<header><b>LAD / 01</b><span>6 CHU KỲ × 50 MS</span></header>
+<h1>Ready bật khi nào?</h1>
+<noscript>Bật JavaScript để chọn chu kỳ, hoặc chạy node server/test-project.js examples/inspection/outputs.json để xem kết quả trong terminal.</noscript>
+<p>Trạm chỉ báo sẵn sàng sau khi phát hiện sản phẩm liên tục 200 ms. Chọn một tình huống, rồi xem chu kỳ 4, 5 và 6. Nếu chỉ nhìn trạng thái cuối, bạn sẽ bỏ sót điều gì?</p>
+<nav aria-label="Tình huống"><button>Đủ phép kiểm</button><button>Thiếu phép kiểm</button><button>Timer trễ</button></nav>
+<section aria-label="Giá trị sau mỗi chu kỳ">
+<div class="line"><strong id="label"></strong><span id="time"></span></div>
+<div id="matrix"></div>
+<p id="reading" aria-live="polite"></p>
+<footer><span>1 bật · 0 tắt · ? chưa kiểm</span><button id="prev">← Trước</button><button id="next">Sau →</button></footer>
+</section>
+<aside aria-live="polite"><strong id="result"></strong><p id="why"></p></aside>
+<details><summary>Vì sao là chu kỳ 5?</summary>
+<p>Chu kỳ 1 bắt đầu ở 0 ms. Bộ định thời TON trong mô hình lấy mốc lúc bắt đầu chu kỳ. Tại đầu chu kỳ 4 mới qua 150 ms. Đầu chu kỳ 5 đã qua 200 ms. Phép kiểm đọc sau khi chạy, ở cuối chu kỳ 5 tức 250 ms. Đầu chu kỳ 6 cảm biến tắt.</p>
+<p><code>Present</code> là có sản phẩm. <code>Enabled</code> là cho phép. <code>Eligible</code> là đủ cả hai. Xem lệnh gọi FB_Delay ở FB_Inspection, network 2, rồi kiểm giá trị PT trong FB_Delay. Nơi chép kết quả về chưa đủ để kết luận nguồn lỗi.</p></details>
+<small>FB_Inspection · XML mẫu V20 · Kết quả mô phỏng Node.js tĩnh. Chưa chạy TIA Portal, PLCSIM hay PLC thật. Không điều khiển thiết bị.</small>
+</main>
+<script>
+const samples = /*SAMPLES*/null;
+const get = id => document.getElementById(id);
+const modes = Array.from(document.querySelectorAll('nav button'));
+const verdicts = {
+  passed: ['Đạt · Đã kiểm cả hai mức', 'Ready bật ở chu kỳ 5. Phép kiểm bắt được cả mức 0 lẫn 1 sau khi Ladder ghi đầu ra.'],
+  unverified: ['Chưa xác minh · Thiếu kiểm mức 1', 'Dạng sóng vẫn như bản đạt. Bỏ expect ở bước 2 khiến watch vẫn thấy Ready bật nhưng không còn phép kiểm xác nhận giá trị đó.'],
+  failed: ['Sai · Đầu ra không bật đúng lúc', 'PT trong bản sao đã tăng lên 250 ms. Chu kỳ 5 cần Ready = 1 nhưng nhận 0. Chu kỳ 6 cảm biến đã tắt. Chỉ kiểm cuối bài sẽ bỏ sót lỗi này.']
+};
+let mode = 0, scan = 4;
+function cell(text, cls, tag = 'div') {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  get('matrix').append(node);
+  return node;
+}
+function draw() {
+  const {status,series,expected} = samples[mode];
+  modes.forEach((button, i) => button.setAttribute('aria-pressed', i === mode));
+  get('label').textContent = 'Chu kỳ ' + (scan+1) + ' · PT ' + (mode === 2 ? 250 : 200) + ' ms';
+  get('time').textContent = scan*50 + ' → ' + (scan+1)*50 + ' ms';
+  get('matrix').replaceChildren();
+  cell('Chu kỳ', 'pin');
+  for(let i=0;i<6;i++){
+    const button = cell(i+1, '', 'button');
+    button.setAttribute('aria-label','Chu kỳ ' + (i+1));
+    button.setAttribute('aria-pressed',i === scan);
+    button.onclick = () => {scan=i;draw();get('matrix').querySelectorAll('button')[i].focus()};
+  }
+  const pins = ['Present','Enabled','Eligible','Ready','Cần đạt'];
+  [...series,expected].forEach((row,k)=>{
+    cell(pins[k],'pin');
+    row.forEach((bit,i)=>{
+      const kind = bit === '?' ? 'gap' : k === 3 && expected[i] !== '?' && bit !== expected[i] ? 'miss' : bit ? 'on' : '';
+      cell(bit,'bit ' + kind + (i === scan ? ' selected' : '')).setAttribute('aria-label', pins[k] + ', chu kỳ ' + (i+1) + ', ' + bit);
+    });
+  });
+  get('reading').textContent = 'Ready = ' + series[3][scan] + (expected[scan] === '?' ? ' · thiếu phép kiểm' : ' · cần ' + expected[scan]);
+  get('prev').disabled = scan === 0;
+  get('next').disabled = scan === 5;
+  get('result').dataset.state = status;
+  [get('result').textContent,get('why').textContent] = verdicts[status];
+}
+if(samples) {
+  modes.forEach((button,i)=>button.onclick=()=>{mode=i;scan=4;draw()});
+  get('prev').onclick=()=>{scan--;draw()};
+  get('next').onclick=()=>{scan++;draw()};
+  draw();
+} else {
+  document.querySelectorAll('button').forEach(button => button.disabled = true);
+  get('result').textContent = 'Tạo bài bằng node examples/inspection/lesson.js lesson.html';
+}
+</script>
+</html>

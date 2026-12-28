@@ -2,6 +2,24 @@
 
 Nếu đang xem GitHub, chọn nhánh `research/mcp-autonomous-rd-v3` rồi **Code → Download ZIP**. Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
 
+## Khi nào Ready bật?
+
+```powershell
+node -v
+node examples/inspection/lesson.js lesson.html
+node server/test-project.js examples/inspection/outputs.json
+```
+
+Mở **lesson.html** vừa tạo trên trình duyệt có JavaScript. Có thể chép riêng tệp này sang máy khác. Nếu tệp đã tồn tại, đặt tên mới với đuôi .html. Chương trình giữ nguyên tệp cũ. Không mở tệp template.
+
+1. Xem chu kỳ 4, 5 và 6. Chu kỳ thứ nhất bắt đầu ở 0 ms. Bộ định thời nhận đủ 200 ms vào đầu chu kỳ 5.
+2. Chọn **Thiếu phép kiểm**. Tín hiệu vẫn bật ở chu kỳ 5. Dấu ? chỉ phép kiểm bị bỏ. [Ca thử gốc](examples/inspection/outputs.json) yêu cầu kiểm cả hai trạng thái sau khi Ladder đã ghi.
+3. Chọn **Timer trễ**. Bản sao trong bộ nhớ dùng 250 ms. Đầu ra sai ở chu kỳ 5, rồi đúng ở chu kỳ 6 khi sản phẩm rời trạm. Chỉ xem cuối bài sẽ bỏ sót sai lệch.
+
+HTML lưu sẵn ba lần chạy mô phỏng từ cùng mẫu XML. Lệnh cuối chỉ kiểm bản gốc. Để xuất báo cáo riêng cho bản gốc, chạy `node server/test-project.js examples/inspection/outputs.json --format html --out inspection-report.html` trong thư mục mới giải nén.
+
+## Tự kiểm tra cài đặt
+
 ```powershell
 node -v
 npm.cmd run test:offline

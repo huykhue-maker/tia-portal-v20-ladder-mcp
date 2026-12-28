@@ -1,11 +1,11 @@
 # V3 · research/mcp-autonomous-rd-v3
 
-**Bản thử ngoại tuyến đã chạy được, ngày 28-12-2026 UTC.** Mốc kế thừa 2b4ab6c. Mã đã kiểm tra [3acd69b](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/3acd69b2b2b4b2c127f58c13121b8ac5cb84211a). [Đầu nhánh gồm bàn giao](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-autonomous-rd-v3). Chưa merge hoặc phát hành. Package vẫn là 1.4.0, MIT. V3 là tên vòng nghiên cứu.
+**Mốc Y, 28-12-2026.** Giữ đúng mã dạng chuỗi, kiểm trạng thái đầu ra sau lệnh ghi và tạo bài thực hành 6 chu kỳ. [Mốc X đã xác minh](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/36d5eafe537fd9230dfa60a07e5b6c751ff34893) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). [Đầu nhánh gồm bàn giao](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-autonomous-rd-v3). Chưa merge hoặc phát hành. Package vẫn là 1.4.0, MIT. V3 là tên vòng nghiên cứu.
 
 Giữ quyết định 2, tập trung kiểm tra hồi quy LAD từ XML. Ưu tiên ngăn kết luận đạt dựa trên dữ liệu không hợp lệ, tín hiệu cũ hoặc khối chưa thực thi. Giữ chế độ MCP chỉ đọc, hỗ trợ lấy thêm ca lỗi mà không cần tải timeline.
 
-- 51 nhóm đạt, 1 bỏ qua, 0 lỗi. 45/45 phép rà soát riêng và 15/15 đột biến bị phát hiện. Chỉ là dữ liệu tổng hợp. [Kết quả chi tiết](TEST-REPORT.md).
-- Bước sử dụng đầu tiên là [tạo demo van hồi](START-HERE.md). Bước kiểm chứng tiếp theo cần [Windows và Siemens hợp lệ](validation/windows/README.md). Chưa có trace Siemens, dữ liệu nhà máy hay thử nghiệm nhu cầu trực tiếp.
+- 55 nhóm đạt, 1 bỏ qua, 0 lỗi. 45/45 phép rà soát riêng và 15/15 đột biến bị phát hiện. Chỉ là dữ liệu tổng hợp. [Kết quả chi tiết](TEST-REPORT.md).
+- Bước sử dụng đầu tiên là [tạo bài Ready và demo van hồi](START-HERE.md). Bước kiểm chứng tiếp theo cần [Windows và Siemens hợp lệ](validation/windows/README.md). Chưa có trace Siemens, dữ liệu nhà máy hay thử nghiệm nhu cầu trực tiếp.
 - [Checkpoint](CHECKPOINT.md) · [Quyết định](DECISIONS.md) · [Tồn đọng](BACKLOG.md) · [Tiếp quản](HANDOVER.md). Các mục dưới đây là lịch sử V2.
 
 # Tiến độ kiểm chứng · 27-12-2026 UTC

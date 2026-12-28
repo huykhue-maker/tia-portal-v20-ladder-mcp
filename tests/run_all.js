@@ -111,6 +111,14 @@ async function main() {
   await test('V3 single-cycle lab evidence kit and independent edge/counter table', require('./v3_windows'));
   await test('V3 MCP failure pages, protocol restrictions and stale cursors', require('./v3_pages'));
   await test('Post-write output evidence, retained states, report formats and offline MCP', require('./output_evidence'));
+
+  await test('Offline inspection lesson distinguishes a missing check from a late timer', () => {
+    const html = require('../examples/inspection/lesson').buildLesson();
+    assert(!html.includes('/*SAMPLES*/null'));
+    const samples = JSON.parse(html.match(/const samples = (\[.*\]);/)[1]);
+    assert.deepStrictEqual(samples.map(s => [s.status, s.series[3][4], s.expected[4]]),
+      [['passed', 1, 1], ['unverified', 1, '?'], ['failed', 0, 1]]);
+  });
   await test('Output assertions against five independent truth tables and two XML profiles', require('../benchmarks/validation/outputs'));
   await test('Strict XML product codes preserve exact text in MOVE, EQ/NE, expect and until', require('./v3_text'));
   await test('V3 initialized timer and counter presets with explicit supported ranges', require('./v3_presets'));

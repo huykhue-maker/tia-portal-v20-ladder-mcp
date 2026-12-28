@@ -1,5 +1,7 @@
 # Kiểm thử Ladder và kết nối MCP với Siemens TIA Portal
 
+[Thực hành sáu chu kỳ](START-HERE.md) bằng `node examples/inspection/lesson.js lesson.html`. Mở tệp HTML vừa tạo và xem lúc nào thiếu phép kiểm, lúc nào đầu ra sai.
+
 [Bắt đầu V3](START-HERE.md) · [Kết quả kiểm thử](TEST-REPORT.md) · [Đối chứng trên Windows](validation/windows/README.md). Nhánh nghiên cứu phục vụ kiểm tra ngoại tuyến. Chưa kiểm chứng vận hành Siemens hoặc PLC vật lý.
 
 [English](README.md) · [Tài liệu kỹ thuật](docs/reference.vi.md) · [Bộ bài kiểm thử](benchmarks/lad/README.md) · [Đóng góp](CONTRIBUTING.md)
