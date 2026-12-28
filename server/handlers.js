@@ -869,8 +869,12 @@ async function handleTool(name, args) {
         const candidate = { label: snapshot.plc, documents: snapshot.documents,
           tags: snapshot.tagData.tables.flatMap(table => table.tags) };
         const report = project.runProject(args.manifestPath, { manifest, candidate, trace: false });
-        const verification = { ...project.summarizeReport(report), verifiedLadBlocks: report.blocks };
-        if (!report.ok) {
+        // Loading a block is not execution. A post-scan check is necessary,
+        // but still cannot establish path coverage or real CPU behavior.
+        const complete = report.ok && Object.values(report.execution).every(names => names.length === 0);
+        const verification = { ...project.summarizeReport(report), ok: complete,
+          verifiedLadBlocks: complete ? report.blocks : [] };
+        if (!complete) {
           const summary = { ready: false, verification };
           return { text: JSON.stringify(summary), json: summary };
         }

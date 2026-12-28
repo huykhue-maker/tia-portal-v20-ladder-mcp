@@ -361,6 +361,10 @@ function formatHtmlReport(report, options = {}) {
     <div class="kpi"><div class="k-label">Baseline Diff</div><div class="k-val">${report.comparison ? (report.comparison.ok ? 'MATCHED' : 'DIVERGED') : 'None'}</div></div>
   </div>
 
+  <div class="warn-box">Offline simulation only. Execution does not establish path coverage or acceptance on a PLC.
+    ${report.execution?.unexecutedBlocks.length ? '<br>Blocks not exercised in completed cases — ' + esc(report.execution.unexecutedBlocks.join(', ')) : ''}
+    ${report.execution?.blocksWithoutSubsequentCheck.length ? '<br>Blocks without a later check — ' + esc(report.execution.blocksWithoutSubsequentCheck.join(', ')) : ''}
+  </div>
   ${reqSection}
   ${staticSection}
   ${comparisonSection}

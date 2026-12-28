@@ -54,3 +54,7 @@ node tests/v3_timing.js [thư-mục-V2], seed 3701, 3.003 đối chiếu số sc
 ## O · Mảng và CALL
 
 node tests/v3_arrays.js [thư-mục-V2] giữ đúng 8/8 mẫu hợp lệ. 22/22 mẫu không hợp lệ từng PASS, V3 chặn đủ 22 với chẩn đoán đúng nhóm. Gồm miền âm, nhiều chiều, DB, frame FB/FC, ghi trả, chỉ số đổi trong scan, init, set, watch, expect, until, kiểu tổng hợp và cận chưa hỗ trợ. Kiểm tra chéo độc lập bao gồm CALL bị vô hiệu hóa, không đọc chỉ số của khối chưa chạy. Còn hai trường hợp kiểm tra khởi tạo cần tách khỏi nghiệm thu thực thi.
+
+## P · Bằng chứng thực thi
+
+node tests/v3_execution.js [thư-mục-V2] dùng stub chỉ trả snapshot và kế hoạch giả. V2 cho đi tiếp cả 6 trường hợp thiếu bằng chứng. V3 dừng cả 6 trước lời gọi chuẩn bị, giữ 1/1 ca có hai nhánh hợp lệ. Kiểm cả CALL bị tắt, được gọi sau assertion cuối, snapshot ban đầu tự gán, chạy sau assertion duy nhất, yêu cầu chưa được kiểm và hai khóa sai chính tả. Summary báo 2 lỗi bị lược khi 12 ca lỗi. Bộ rà soát chéo phát triển riêng với 45 phép thử về stale output và mảng đạt 15/45 trên V2 và 45/45 sau P. Kịch bản chính được duy trì trong tests/v3_*.js. Chưa kết nối bridge thật.

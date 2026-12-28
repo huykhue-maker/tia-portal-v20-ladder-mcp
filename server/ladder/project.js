@@ -163,6 +163,10 @@ function parseManifest(text) {
   if (!manifest || !Array.isArray(manifest.cases) || !manifest.cases.length) throw new Error('Expected non-empty cases in project manifest');
   if (manifest.strictSymbols !== undefined && typeof manifest.strictSymbols !== 'boolean') throw new Error('strictSymbols must be a boolean');
   if ('expectEachScan' in manifest) throw new Error('expectEachScan belongs inside a case step');
+  const fields = ['$schema', 'entry', 'blockDir', 'baselineBlockDir', 'compareTolerance', 'strictSymbols', 'requirements', 'cases'];
+  for (const key of Object.keys(manifest)) {
+    if (!fields.includes(key)) throw new Error('Unknown project manifest field ' + key);
+  }
   validateRequirements(manifest);
   return manifest;
 }
@@ -195,7 +199,8 @@ function validateRequirements(manifest) {
 function evaluateRequirements(requirements, cases) {
   const casesById = new Map(requirements.map(({ id }) => [id, []]));
   for (const test of cases) {
-    for (const id of test.requirementIds || []) casesById.get(id).push({ name: test.name, status: test.status });
+    const status = test.status === 'passed' && !test.result.checkedBlockCount ? 'unverified' : test.status;
+    for (const id of test.requirementIds || []) casesById.get(id).push({ name: test.name, status });
   }
   const counts = { passed: 0, failed: 0, unverified: 0, untested: 0, total: requirements.length };
   const items = requirements.map(({ id, description }) => {
@@ -312,6 +317,16 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
       validateScenario(test, reads.get(entry), resolvers.get(entry));
       const result = S.runScenario({ ...program, entry }, test, undefined, { traceFromInit: compare, trace, scanBudget, strictProject: manifest.strictSymbols });
       if (!result.expects.length) throw new Error('Case needs at least one expect or until assertion');
+      if (manifest.strictSymbols && !compare) {
+        for (const check of result.expects) {
+          if (check.t !== 0 || check.note) continue; // a timeout already fails on its own
+          const op = D.parseOperandString(check.key);
+          if (op.k === 'local' && program.blocks[entry].outputs.includes(op.path[0])) {
+            throw new Error('step ' + check.step + ': output ' + check.key + ' needs at least one scan before expect');
+          }
+        }
+      }
+      if (!result.checkedBlockCount) result.warnings.push('No post-scan observation. Initial data alone cannot verify execution.');
       const unsupported = result.warnings.find(warning => warning.startsWith('cannot simulate '));
       if (unsupported) throw new Error(unsupported);
       if (compare && result.timelineTruncated) throw new Error('Timeline limit reached. Narrow the watch list or split the case before comparing.');
@@ -324,8 +339,23 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
   const executed = cases.filter(test => test.status !== 'skipped');
   const executedOk = !analysis.summary.error && executed.length > 0 && executed.every(test => test.status === 'passed');
   const ok = scope === 'full' && executedOk && (!coverage || coverage.counts.passed === coverage.counts.total);
+  const blocksRead = [...reads.keys()];
+  const entered = new Set();
+  const checked = new Set();
+  for (const { result } of executed) {
+    if (!result) continue;
+    result.executedBlocks.forEach((name, i) => {
+      entered.add(name);
+      if (i < result.checkedBlockCount) checked.add(name);
+    });
+  }
+  const execution = {
+    unexecutedBlocks: blocksRead.filter(name => !entered.has(name)),
+    blocksWithoutSubsequentCheck: blocksRead.filter(name => entered.has(name) && !checked.has(name)),
+    casesWithoutPostScanCheck: executed.filter(test => !test.result?.checkedBlockCount).map(test => test.name),
+  };
   return {
-    ok, blocks: [...reads.keys()], analysis, cases, ...(coverage && { coverage }),
+    ok, blocks: blocksRead, execution, analysis, cases, ...(coverage && { coverage }),
     ...(selected && { selection: { scope, selectedOk: executed.length ? executedOk : null, executed: executed.length, skipped: cases.length - executed.length } }),
   };
 }
@@ -357,6 +387,12 @@ function summarizeReport(report) {
     ...(report.selection && { selection: report.selection }),
     ...(report.snapshot && { snapshot: report.snapshot }),
   };
+  if (report.execution) {
+    summary.executedBlockCount = report.blocks.length - report.execution.unexecutedBlocks.length;
+    for (const [field, names] of Object.entries(report.execution)) {
+      if (names.length) summary[field] = { count: names.length, examples: names.slice(0, MAX_SUMMARY_DETAILS) };
+    }
+  }
   let scanSamples = 0;
   for (const test of report.cases) {
     for (const check of test.result?.expects || []) {
@@ -374,6 +410,7 @@ function summarizeReport(report) {
     name: test.name, entry: test.entry, warnings: test.result.warnings.slice(0, MAX_SUMMARY_DETAILS),
   }));
   if (cases.length) {
+    if (cases.length > MAX_SUMMARY_DETAILS) summary.omittedFailures = cases.length - MAX_SUMMARY_DETAILS;
     summary.failures = cases.slice(0, MAX_SUMMARY_DETAILS).map(test => {
       const failed = test.result?.expects.filter(assertion => !assertion.ok) || [];
       return { name: test.name, entry: test.entry, status: test.status, error: test.message,
@@ -442,6 +479,9 @@ function formatReport(report, format = 'text', options) {
   }
   if (format !== 'text') throw new Error('Expected report format text, json, junit or html');
   const lines = [(report.selection ? 'AFFECTED ONLY' : report.ok ? 'PASS' : 'FAIL') + ' | ' + report.blocks.length + ' blocks | ' + report.cases.filter(c => c.status === 'passed').length + '/' + report.cases.length + ' cases passed', A.formatAnalysis(report.analysis)];
+  for (const [field, names] of Object.entries(report.execution || {})) {
+    if (names.length) lines.push(field + ' = ' + names.join(', '));
+  }
   if (report.source) lines.splice(1, 0, 'SOURCE: ' + report.source);
   if (report.coverage) {
     const { counts, items } = report.coverage;

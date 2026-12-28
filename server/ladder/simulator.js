@@ -82,6 +82,7 @@ class Simulator {
     this.scanMs = opts.scanMs === undefined ? 10 : opts.scanMs;
     if (!Number.isSafeInteger(this.scanMs) || this.scanMs <= 0) throw new Error('scanMs must be a positive integer.');
     this.time = 0; this.scans = 0;
+    this.executedBlocks = new Set();
     this.globals = new Map(); this.gTimers = new Map(); this.gCounters = new Map(); this.gInst = new Map();
     this.axes = new Map(); // axisKey -> { pos, vel, enabled, homed, error, activeMove }
     this.mcInst = new Map(); // mcInstKey -> { execPrev, busy, done, aborted, error, target, speed }
@@ -602,6 +603,7 @@ class Simulator {
       if (!st.has(k)) st.set(k, this.createFrame(callee));
       child = st.get(k);
     } else child = this.createFrame(callee);
+    this.executedBlocks.add(callee.name);
     this.resetTemps(callee, child);
     for (const k of Object.keys(a.args)) {
       const key = k.toLowerCase();
@@ -632,6 +634,7 @@ class Simulator {
   scan() {
     const entry = this.program.blocks[this.entry];
     if (!entry) throw new Error('entry block "' + this.entry + '" not found');
+    this.executedBlocks.add(entry.name);
     this.scanWrites?.clear();
     this.resetTemps(entry, this.root);
     if (entry.type === 'OB' && entry.inputs.includes('Initial_Call')) this.root.locals.set('#Initial_Call', this.scans === 0);
@@ -751,6 +754,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
   }
   let stepNo = 0;
   let pendingScan = true;
+  let checkedBlockCount = 0;
   function advance(count, checks) {
     const where = 'step ' + stepNo;
     if (count > MAX_SCANS - sim.scans) throw new Error(where + ': simulation exceeds ' + MAX_SCANS + ' scans per scenario');
@@ -785,6 +789,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
   }
   for (const st of (scenario.steps || [])) {
     stepNo++;
+    const beforeStep = results.expects.length;
     const where = 'step ' + stepNo;
     if (!st || typeof st !== 'object' || Array.isArray(st)) throw new Error(where + ': expected an object');
     for (const key of ['set', 'expect']) {
@@ -855,7 +860,12 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
         if (!ok) results.ok = false;
       }
     }
+    // Set iteration preserves first execution order. A CALL made after the
+    // last observation is not covered by that earlier observation.
+    if (!pendingScan && results.expects.length > beforeStep) checkedBlockCount = sim.executedBlocks.size;
   }
+  results.executedBlocks = [...sim.executedBlocks];
+  results.checkedBlockCount = checkedBlockCount;
   results.scans = sim.scans; results.time = sim.time;
   results.warnings = [...sim.warnings];
   results.skipped = Object.values(program.blocks).filter(b => b.skipped.length).map(b => b.name + ': NW' + b.skipped.join(',NW') + ' skipped (non-LAD or incomplete LAD)');
