@@ -115,6 +115,7 @@ async function main() {
   await test('Read-only XML wiring preserves exact pin groups, including blocked series coils', require('./wiring'));
   await test('Read single counter Q in simulation and keep alternate pins read-only', require('./counter_q'));
   await test('Reject lost timer pins and ambiguous timer or counter wires', require('./timer_pins'));
+  await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));
   await test('Post-write output evidence, retained states, report formats and offline MCP', require('./output_evidence'));

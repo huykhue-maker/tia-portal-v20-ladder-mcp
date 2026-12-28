@@ -124,6 +124,16 @@ function readFlgNet(flg, opts) {
       });
     } else notes.push('unsupported Parts element ' + el.name);
   }
+  const isOut = (part, pin) => {
+    if (!part) return false;
+    if (part.kind === 'call') {
+      const key = pin.toLowerCase();
+      if (key === 'en') return false; if (key === 'eno') return true;
+      const p = part.params.find(x => x.name.toLowerCase() === key);
+      return p ? (p.section === 'Output' || p.section === 'Return') : C.isOutputPin(pin);
+    }
+    return C.isOutputPin(pin, part.name);
+  };
   const nets = []; const pinNet = new Map();
   const wiresEl = X.kid(flg, 'Wires');
   const wireIds = new Set();
@@ -144,6 +154,13 @@ function readFlgNet(flg, opts) {
     // A bare pin is not an explicit open. A branch with an OpenCon
     // plus another destination cannot be represented in the replay AST.
     if (net.members.length < 2) notes.push('incomplete Wire ' + w.attrs.UId);
+    // A rail can feed multiple inputs. Never silently OR an output
+    // with TRUE or ignore an extra supply next to an operand.
+    const rails = net.members.filter(m => m.k === 'pwr').length;
+    if (rails && (rails !== 1 || net.members.some(m =>
+      m.k === 'ident' || (m.k === 'name' && isOut(parts.get(m.uid), m.pin))))) {
+      notes.push('ambiguous Powerrail on Wire ' + w.attrs.UId);
+    }
     const opens = net.members.filter(m => m.k === 'open').length;
     if (opens && (opens !== 1 || net.members.length !== 2 || !net.members.some(m => m.k === 'name'))) {
       notes.push('ambiguous OpenCon on Wire ' + w.attrs.UId);
@@ -181,16 +198,6 @@ function readFlgNet(flg, opts) {
       }
     }
   }
-  const isOut = (part, pin) => {
-    if (!part) return false;
-    if (part.kind === 'call') {
-      const key = pin.toLowerCase();
-      if (key === 'en') return false; if (key === 'eno') return true;
-      const p = part.params.find(x => x.name.toLowerCase() === key);
-      return p ? (p.section === 'Output' || p.section === 'Return') : C.isOutputPin(pin);
-    }
-    return C.isOutputPin(pin, part.name);
-  };
   const netOf = (uid, pin) => pinNet.get(uid + ':' + pin.toLowerCase());
 
   const condCache = new Map();
