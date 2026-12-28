@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R5 · AN · 23:08 ngày 28/12/2026 giờ Việt Nam
+
+[Mã AN đã đối chiếu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e91348a72d6125971f441106b33d783e4046137d) trên cùng nhánh và PR nháp bên dưới. Mục tiêu bổ sung là tự dự đoán Value và Done khi cảm biến giữ mức cao. Chạy `node examples/counter/practice.js counter.html` rồi mở HTML mới. [Hướng dẫn](START-HERE.md) · [Kết quả](TEST-REPORT.md). Trình tạo dùng runProject trên XML ngoại tuyến và dừng khi đáp án lệch. 42 đề, 336 chu kỳ. `npm run test:offline` đạt 64 nhóm, bỏ qua một codec, không lỗi. Giữ ba việc kế tiếp ở AM. Chỉ mở rộng bài đếm sang reset đồng thời với cạnh lên khi có đối chứng độc lập.
+
 ## MCP TIA Portal · ASTRA 2 R5 · AM · 23:07 ngày 28/12/2026 giờ Việt Nam
 
 [Kho và nhánh research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Bản đọc AL đã xác minh](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c857fb32244ebd0c5f945be041219dcc3e8a8207).
