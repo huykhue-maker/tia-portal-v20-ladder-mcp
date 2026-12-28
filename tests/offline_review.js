@@ -37,7 +37,7 @@ module.exports = function review() {
     assert.equal(results.get(0).serverInfo.name, 'tia-ladder-offline-review');
     assert.deepEqual(results.get(1).tools.map(t => t.name), [name]);
     assert.equal(results.get(1).tools[0].annotations.readOnlyHint, true);
-    assert.deepEqual(Object.keys(results.get(1).tools[0].inputSchema.properties), ['format']);
+    assert.deepEqual(Object.keys(results.get(1).tools[0].inputSchema.properties), ['format', 'failureCursor']);
     const summary = results.get(2).structuredContent;
     assert.equal(summary.ok, false);
     const check = summary.failures[0].firstFailure;

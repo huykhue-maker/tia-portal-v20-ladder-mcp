@@ -70,3 +70,17 @@ Mở rộng lệnh ở M thêm 8 kiểu × 2 profile. Trên toàn bộ 84 mẫu 
 ## S · Độ nhạy của test và lượng dữ liệu
 
 [Chạy lại](benchmarks/validation/README.md). 5 nhóm gốc đạt, phát hiện 15/15 đột biến nguồn. Bộ 45 phép thử độc lập đã đưa vào Git, khớp kết quả ở P. Trên 12 ca lỗi, 6.000 scan, phản hồi MCP V2 là 8.079 byte summary và 525.359 byte JSON. Tại R tương ứng 8.169 và 526.937 byte, trung vị handler 2,84 và 5,92 ms. Lần chạy cùng máy của V2 là 3,88 và 6,58 ms. Thời gian dao động theo máy và JIT. Dữ liệu tóm tắt đã lớn hơn do thêm thông tin thực thi và vẫn thiếu chi tiết hai ca cuối.
+
+## T · Phân trang lỗi ở MCP chỉ đọc
+
+Stdio hạn chế quyền, 23 ca lỗi xen 2 ca đạt. Ba trang 10 + 10 + 3 theo thứ tự suite, gồm lỗi tên biến, không trùng, bác continuation sai và báo cáo đã đổi. tests/offline_review.js giữ kiểm tra không ghi và không khởi chạy bridge. Chưa thử client AI cụ thể.
+
+|Phản hồi cho mẫu S|Byte JSON-RPC|Byte text bên trong|Trung vị handler ms|
+|---|---:|---:|---:|
+|V2 summary, 10 lỗi|8.079|3.722|2,04|
+|V2 JSON đủ trace|525.359|232.201|3,88|
+|V3 summary, 10 lỗi|8.353|3.855|2,40|
+|V3 trang kế, 2 lỗi|1.969|874|2,65|
+|V3 JSON đủ trace|526.937|232.950|4,18|
+
+Hai phản hồi V3 cộng 10.322 byte để đọc lỗi đầu của đủ 12 ca. Chi phí là chạy lại và thêm một request. Chỉ cần tối đa 10 ca thì V2 trả ít byte hơn. JSON cung cấp nhiều thông tin hơn các trang. Không đo token hay năng suất lao động.

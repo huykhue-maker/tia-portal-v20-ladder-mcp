@@ -29,8 +29,14 @@ try {
   const rows = [];
   for (const [version, root] of versions) {
     const review = require(path.join(root, 'server/offline_review')).createReview(file);
+    const requests = modes.map(format => ({ format }));
+    const cursor = review.handleTool(name, {}).json.nextFailureCursor;
+    if (version === 'current') {
+      assert(cursor);
+      requests.push({ failureCursor: cursor });
+    }
     const input = [{ method: 'initialize', params: { protocolVersion: '2025-06-18' } },
-      ...modes.map(format => ({ method: 'tools/call', params: { name, arguments: { format } } }))];
+      ...requests.map(args => ({ method: 'tools/call', params: { name, arguments: args } }))];
     const response = spawnSync(process.execPath, ['--permission', '--allow-fs-read=*',
       path.join(root, 'server/index.js'), '--offline-review', file], {
       input: input.map((request, id) => JSON.stringify({ ...request, id, jsonrpc: '2.0' }) + '\n').join(''),
@@ -38,18 +44,20 @@ try {
     });
     assert.equal(response.status, 0, response.error?.message || response.stderr);
     const lines = response.stdout.trimEnd().split('\n');
-    for (const [i, format] of modes.entries()) {
+    for (const [i, args] of requests.entries()) {
+      const format = args.format || 'next';
       const line = lines.find(text => JSON.parse(text).id === i + 1);
       const result = JSON.parse(line).result;
       assert(!result.isError);
       const data = result.structuredContent;
       assert.equal(data.ok, false);
-      const samples = format === 'summary' ? data.failures.map(c => c.firstFailure) : data.cases.map(c => c.result.expects[0]);
-      assert.equal(samples.length, format === 'summary' ? 10 : 12);
+      const samples = format !== 'json' ? data.failures.map(c => c.firstFailure) : data.cases.map(c => c.result.expects[0]);
+      assert.equal(samples.length, { summary: 10, json: 12, next: 2 }[format]);
+      if (format === 'next') assert.deepEqual(data.failures.map(f => f.name), ['toggle-11', 'toggle-12']);
       assert(samples.every(c => c.scan === 1 && c.violations === 250 && c.lastWrite.network === 1));
       if (version === 'current' && format === 'summary') assert.equal(data.omittedFailures, 2);
       rows.push({ version, format, responseBytes: Buffer.byteLength(line + '\n'), textBytes: Buffer.byteLength(result.content[0].text),
-        run: () => review.handleTool(name, { format }), times: [] });
+        run: () => review.handleTool(name, args), times: [] });
     }
   }
   for (let i = -3; i < 9; i++) {
@@ -67,7 +75,10 @@ try {
     delete row.times;
     delete row.run;
   }
-  console.log(JSON.stringify({ node: process.version, cases: 12, scans: 6000, repeats: 9, rows }, null, 2));
+  const size = format => rows.find(r => r.version === 'current' && r.format === format).responseBytes;
+  const allFailurePagesBytes = size('summary') + size('next');
+  assert(allFailurePagesBytes < size('json'));
+  console.log(JSON.stringify({ allFailurePagesBytes, node: process.version, cases: 12, scans: 6000, repeats: 9, rows }, null, 2));
 } finally {
   fs.rmSync(work, { recursive: true, force: true });
 }

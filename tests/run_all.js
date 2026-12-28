@@ -109,6 +109,7 @@ async function main() {
   await test('V3 strict array indices, watches and scalar CALL boundaries', require('./v3_arrays'));
   await test('V3 post-scan evidence and preparation guards using a fake bridge', require('./v3_execution'));
   await test('V3 single-cycle lab evidence kit and independent edge/counter table', require('./v3_windows'));
+  await test('V3 MCP failure pages, protocol restrictions and stale cursors', require('./v3_pages'));
   await test('Read-only offline review over stdio: single suite, no writes or subprocesses', require('./offline_review'));
   await test('Seven scan windows: hand-derived traces, controls and first violations in XML V16/V20', () => {
     const score = require('../benchmarks/scan/run').benchmark(null, 1);

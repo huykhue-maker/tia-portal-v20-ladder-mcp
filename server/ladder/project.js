@@ -375,7 +375,7 @@ function comparisonDetails(test) {
   ].filter(Boolean).join('\n');
 }
 
-function summarizeReport(report) {
+function summarizeReport(report, failureOffset = 0) {
   const cases = report.cases.filter(test => test.status === 'failed' || test.status === 'error');
   const summary = {
     ok: report.ok,
@@ -410,8 +410,9 @@ function summarizeReport(report) {
     name: test.name, entry: test.entry, warnings: test.result.warnings.slice(0, MAX_SUMMARY_DETAILS),
   }));
   if (cases.length) {
-    if (cases.length > MAX_SUMMARY_DETAILS) summary.omittedFailures = cases.length - MAX_SUMMARY_DETAILS;
-    summary.failures = cases.slice(0, MAX_SUMMARY_DETAILS).map(test => {
+    const end = failureOffset + MAX_SUMMARY_DETAILS;
+    if (cases.length > end) summary.omittedFailures = cases.length - end;
+    summary.failures = cases.slice(failureOffset, end).map(test => {
       const failed = test.result?.expects.filter(assertion => !assertion.ok) || [];
       return { name: test.name, entry: test.entry, status: test.status, error: test.message,
         ...(test.requirementIds && { requirementIds: test.requirementIds }),

@@ -26,3 +26,5 @@ node tests/v3_execution.js "$old"
 mutations.js tạo bản sao tạm, kiểm tra từng nhóm gốc trước khi thay đúng một vị trí mỗi lần. Chỉ đếm lỗi assertion, không tính lỗi cú pháp hay timeout là phát hiện. Khi đổi cấu trúc nguồn có thể phải cập nhật vị trí. Kết quả phản ánh 15 thay đổi chọn trước, không phải độ bao phủ tổng thể.
 
 mcp.js chạy cùng XML V20 tổng hợp, đầu ra tự đảo mỗi scan, 12 ca × 500 scan, kỳ vọng giữ tắt. Cả 12 ca đều sai từ scan 1, mỗi ca 250 vi phạm. Đo byte UTF-8 của cả dòng phản hồi JSON-RPC thật, gồm dấu xuống dòng, structuredContent và text. Thời gian riêng cho handleTool trong cùng tiến trình, gồm đọc XML, chạy, tạo text. Xoay thứ tự, bỏ 3 vòng đầu rồi lấy trung vị 9 vòng. Không tính khởi động, truyền tin, công sức kỹ sư, token hoặc chi phí model.
+
+Ở V3, next là trang thứ hai. Trường allFailurePagesBytes cộng hai dòng phản hồi, chưa gồm request. Hai trang có đủ 12 lỗi đầu theo ca, không chứa waveform. JSON đầy đủ có timeline. Từng trang chạy lại suite, không cộng các trung vị thành một thời gian thực đo.
