@@ -54,3 +54,7 @@ Từ [AC](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/844c
 ## AE · 28/12/2026 · Đọc dây nối
 
 Từ AD, `node tests/wiring.js` kiểm V16/V20, hai cấu trúc song song và nối tiếp, tên không rõ, đầu vào khác ngôn ngữ và CLI. Không có thay đổi quyền hoặc khả năng chạy PLC. 60 nhóm ngoại tuyến đạt, 1 bỏ qua do thiếu TiaBridge.exe. Thử Chromium 156 ngắt mạng ở 320/390/1280 px, mở lời giải, đủ 11 dây trong hai mẫu. Có thêm [đối chứng XML](RESEARCH.md). Tiếp theo kiểm CTU.Q trong mẫu V16.
+
+## AF · 28/12/2026 · Bộ đếm một đầu ra
+
+Từ AE, `node tests/counter_q.js` so hai profile XML, bộ đếm lên và xuống, loại nối trực tiếp và qua cuộn. Đạt 8 đối chứng, 8 biến thể Q, chặn 26 biến thể sai hoặc mơ hồ. Không cấp quyền sửa cho kiểu nối Q. Tạo [bài học sáu chu kỳ](START-HERE.md) với dữ liệu tổng hợp. Đã kiểm 61 nhóm ngoại tuyến, 1 bỏ qua, 0 lỗi. [Bằng chứng và phạm vi](RESEARCH.md).

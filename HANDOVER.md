@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · AF · 14:40 ngày 28/12/2026 giờ Việt Nam
+
+[AE đã đối chiếu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/b8cc422d648fed2ab901b2f1c4425d9139ee2860) · Nhánh và PR #5 bên dưới. `node server/test-project.js examples/counter/suite.json` kiểm sáu scan. Với mô hình CTU/CTD, đọc Q như đầu ra duy nhất và không cho đánh dấu có thể sửa. 8 biến thể Q chạy đạt, 26 ca sai bị chặn. 61 nhóm đạt, 1 bỏ qua vì thiếu TiaBridge.exe. Chưa xác nhận Siemens. Đối chiếu CTD.Q bằng XML thật khi có, giữ chặn RBitfield và nguồn thiếu. Xem [hướng dẫn](START-HERE.md) và [phạm vi](TECHNICAL-SPEC.md).
+
 ## MCP TIA Portal · AE · 14:38 ngày 28/12/2026 giờ Việt Nam
 
 [AD đã đối chiếu GitHub](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/1e8a1b030053e6ebe3f45efaa72441d42479eaf5) · Vẫn nhánh nghiên cứu và PR nháp #5. Chạy `node examples/inspection/wiring.js wires.html` rồi mở tệp. Đọc [cách dùng --wiring](START-HERE.md). Bộ rà dùng server/ladder/wiring.js để xem Wire ngay trên nguồn. Kết quả 60 đạt, bỏ qua codec Bridge, 0 lỗi. [Đối chiếu](RESEARCH.md) có thêm mẫu V16 và V20. Tiếp theo kiểm riêng CTU.Q, giữ nguyên chặn khi nguồn trống, đối chiếu Windows khi có giấy phép.

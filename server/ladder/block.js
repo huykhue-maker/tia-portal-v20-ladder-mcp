@@ -223,7 +223,7 @@ function readBlock(src, opts) {
         r.notes.push('expected a single NetworkSource containing one FlgNet');
         r.complete = false;
       }
-      if (r.complete && opts.ctx && opts.ctx.learned) L.learnFlgNet(n.flg, opts.ctx.learned);
+      if (r.complete && !r.readOnly && opts.ctx && opts.ctx.learned) L.learnFlgNet(n.flg, opts.ctx.learned);
       row.dsl = r.dsl; row.flows = r.flows; row.notes = r.notes;
       if (opts.simulationOnly) {
         row.complete = r.complete;
@@ -231,8 +231,8 @@ function readBlock(src, opts) {
         continue;
       }
       const tmp = L.emptyLearned(); L.learnFlgNet(n.flg, tmp);
-      row.editable = r.complete && roundtrips(r.dsl, gctx, tmp.calls);
-      if (!row.editable && r.complete) row.notes = (row.notes || []).concat(['DSL does not round-trip exactly; treat as read-only or replace the whole network']);
+      row.editable = r.complete && !r.readOnly && roundtrips(r.dsl, gctx, tmp.calls);
+      if (!row.editable && r.complete && !r.readOnly) row.notes = (row.notes || []).concat(['DSL does not round-trip exactly; treat as read-only or replace the whole network']);
       if (opts.format === 'ascii' || opts.format === 'both') row.ascii = render.renderNetwork(r.flows);
     } else {
       row.dsl = null; row.editable = false; row.flows = [];

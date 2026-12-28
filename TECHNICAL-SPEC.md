@@ -36,3 +36,9 @@ A missing check produces case error, requirement unverified and nonzero CLI exit
 So sánh hai phiên bản trong strictSymbols dùng tên chuẩn của watch và tên gốc của phép kiểm. Nếu ít nhất một bên khai báo Bool thì so chính xác, kể cả sau khi ghi nhận dưới dạng 0/1. Các kênh số giữ compareTolerance theo đơn vị người dùng chọn. Không suy diễn kiểu khi tắt strictSymbols. [Đối chứng](tests/typed_comparison.js) gồm áp suất Int và đầu ra chạy động cơ Bool.
 
 Bộ đọc suite kiểm cú pháp JSON rồi so tên khóa đã giải mã trong phạm vi từng đối tượng. Không thể tìm lại khóa bị mất nếu bên gọi đã chuyển văn bản thành đối tượng JavaScript. Theo [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259#section-4), thứ tự xử lý khóa trùng khác nhau giữa các trình đọc. Ở đây tệp trùng khóa bị từ chối với số dòng để tránh mất phép kiểm. [Kiểm dòng lệnh](tests/suite_keys.js).
+
+## AD–AF · Chân lệnh và biến thể đầu ra bộ đếm
+
+Phân tích trên bản xuất thử. Mỗi đích MOVE phải nối đến một Access riêng qua một IdentCon trên dây hai đầu. Kiểm tập chân đánh số liên tiếp và Card nếu có trên MOVE và phép toán thuộc MATH_FROM_PART. Phát hiện lệnh không tới được từ bất kỳ gốc nào của mạng. Không thể phát hiện mọi đích bị mất khi cả chân cuối và khai báo số lượng đều biến mất.
+
+Đối với CTU và CTD, đầu ra Q trong XML được nối vào đường QU hoặc QD tương ứng của mô hình ngoại tuyến. Hỗ trợ nối trực tiếp vào biến hoặc cấp cho cuộn dây và quan sát thành viên Q trên instance đơn. Vẫn đọc QU và QD kiểu cũ. Không nhận cả hai cách viết cho một chân. CTUD giữ hai đầu ra riêng. Giữ nguyên XML thô trong --wiring. Gắn nhãn read-only, bỏ học chữ ký từ network có ánh xạ và không đánh dấu editable ngay cả khi DSL in lại ổn định. Không thay bộ sinh XML, bridge hay quy trình ghi. Không kết luận về việc Siemens chấp nhận tên chân nào, cách gán kiểu hay thời điểm cập nhật giữa chu kỳ. [Sáu chu kỳ giả lập](examples/counter/suite.json).

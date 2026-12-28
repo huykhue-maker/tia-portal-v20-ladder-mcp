@@ -62,6 +62,7 @@ function createSymbols() {
         const timer = /^(TON|TOF|TP|TONR)(?:_|$)/i.test(type || '');
         const counter = /^(CTU|CTD|CTUD)(?:_|$)/i.test(type || '');
         const pins = timer ? { Q: 'Bool', IN: 'Bool', PT: 'Time', ET: 'Time' } : counter ? { QU: 'Bool', QD: 'Bool', CV: 'DInt', PV: 'DInt' } : {};
+        if (/^(CTU|CTD)(?:_|$)/i.test(type || '')) pins.Q = 'Bool';
         if (i === op.path.length - 1 && !op.idx?.[i] && !op.slice && Object.hasOwn(pins, name)) return { type: pins[name], op };
         return { error: 'Unknown ' + (i ? 'member' : global ? 'global' : 'local') };
       }

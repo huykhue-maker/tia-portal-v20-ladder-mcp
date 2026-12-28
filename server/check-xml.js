@@ -83,7 +83,10 @@ function details(row) {
   const lines = [...row.issues];
   if (row.kind === 'data') lines.push('Tệp dữ liệu phụ. Chưa kiểm nội dung.');
   for (const n of row.networks) {
-    if (n.status === 'decoded') continue;
+    if (n.status === 'decoded') {
+      for (const note of n.notes) lines.push('NW' + n.index + ' · ' + note);
+      continue;
+    }
     const reason = n.status === 'incomplete' ? ' ' + n.notes.join(' / ') : '';
     lines.push('NW' + n.index + ' · ' + n.language + ' · ' + advice[n.status] + reason);
   }

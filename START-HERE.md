@@ -2,6 +2,17 @@
 
 Nếu đang xem GitHub, chọn nhánh `research/mcp-autonomous-rd-v3` rồi **Code → Download ZIP**. Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
 
+## Đếm hai sản phẩm
+
+Với bộ đếm CTU có ngưỡng 2, dự đoán chu kỳ đầu tiên bật Done. Tick lên ở chu kỳ 2, giữ nguyên ở chu kỳ 3, tắt ở 4 và lên lại ở 5. Clear bật ở chu kỳ 1 và 6. Dùng tên báo cáo mới và giữ XML mẫu ngoại tuyến.
+
+```powershell
+node server/check-xml.js examples/counter/blocks --wiring
+node server/test-project.js examples/counter/suite.json --format html --out counter.html
+```
+
+Mở counter.html. Value lần lượt là 0, 1, 1, 1, 2, 0. Done chỉ bật ở chu kỳ 5. Giữ Tick không tạo thêm sườn lên. So Wire #38 với tín hiệu #Batch.Q. Đây là ví dụ V16 tự tạo để kiểm đầu ra Q, chưa kiểm trên TIA. [Phạm vi mô hình](TECHNICAL-SPEC.md).
+
 ## Lần theo dây nối
 
 ```powershell

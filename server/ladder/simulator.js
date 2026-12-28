@@ -210,6 +210,7 @@ class Simulator {
       if (t) return ({ ET: t.et, Q: t.q, PT: t.pt, IN: t.inp })[field];
       const counters = op.k === 'local' ? f.counters : this.gCounters;
       const c = counters.get(key);
+      if (c && field === 'Q' && c.kind !== 'CTUD') return c.kind === 'CTD' ? c.qd : c.qu;
       if (c) return ({ CV: c.cv, QU: c.qu, QD: c.qd, PV: c.pv })[field];
       const mc = this.mcInst.get(key);
       if (mc && field in mc.pins) return mc.pins[field];
