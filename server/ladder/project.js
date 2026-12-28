@@ -8,6 +8,7 @@ const D = require('./dsl');
 const S = require('./simulator');
 const X = require('./xml');
 const AST = require('./ast');
+const O = require('./operand');
 const { compareCase, formatDifference } = require('./project_compare');
 const { formatHtmlReport } = require('./report_html');
 const { createSymbols, membersOf, validateOperand, acceptsValue } = require('./project_symbols');
@@ -271,7 +272,7 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
       for (const net of block.networks) {
         AST.walkFlows(net.flows, (op, mode) => {
           if (mode !== 'inst' && (op.k === 'local' || op.k === 'global')) {
-            validateOperand(op, resolve, sourceFiles.get(name) + ': ' + name + ' NW' + net.index, true);
+            validateOperand(op, resolve, sourceFiles.get(name) + ': ' + name + ' NW' + net.index);
           }
         });
       }
@@ -281,6 +282,20 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
   const selected = scope === 'affected' ? new Set(analysis.impact?.suggestedCases) : null;
   const program = S.buildProgram(blocks, manifest.entry);
   program.resolveGlobal = op => symbols.resolve(op);
+  for (const [name, resolve] of resolvers) {
+    const block = program.blocks[name];
+    // A callee's locals can have different bounds from the same name in its caller.
+    block.validateIndex = (resolved, where) => validateOperand(resolved, resolve, where);
+    for (const call of S.calls(block.flows)) {
+      const target = program.blocks[call.name];
+      const pins = [...target.inputs, ...target.inouts, ...target.outputs];
+      for (const arg of Object.keys(call.args)) {
+        const pin = pins.find(p => p.toLowerCase() === arg.toLowerCase());
+        // CALL transfers a single value per binding, never an entire array/UDT.
+        validateOperand(O.local(pin.split('.')), resolvers.get(target.name), name + ' CALL ' + target.name);
+      }
+    }
+  }
   const cases = [];
   const names = new Set();
   for (const test of manifest.cases) {

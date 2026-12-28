@@ -78,12 +78,16 @@ function createSymbols() {
         const dims = array[1].split(',').map(dim => /^\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*$/.exec(dim));
         if (dims.length !== indices.length) return { error: 'Expected ' + dims.length + ' array indices' };
         for (const [d, index] of indices.entries()) {
+          const dim = dims[d];
+          if (!dim || !Number.isSafeInteger(Number(dim[1])) || !Number.isSafeInteger(Number(dim[2])) || Number(dim[1]) > Number(dim[2])) {
+            return { error: 'Unsupported array bounds [' + array[1] + ']' };
+          }
           if (index.k !== 'lit') continue;
           const radix = /^(2|8|16)#([\da-f_]+)$/i.exec(index.value);
           const value = radix ? parseInt(radix[2].replaceAll('_', ''), Number(radix[1])) : Number(index.value.replaceAll('_', ''));
           if (!Number.isSafeInteger(value)) return { error: 'Array index must be an integer' };
-          if (dims[d] && (value < Number(dims[d][1]) || value > Number(dims[d][2]))) {
-            return { error: 'Array index ' + value + ' outside ' + dims[d][1] + '..' + dims[d][2] };
+          if (value < Number(dim[1]) || value > Number(dim[2])) {
+            return { error: 'Array index ' + value + ' outside ' + dim[1] + '..' + dim[2] };
           }
         }
         type = array[2];
@@ -124,7 +128,7 @@ function createSymbols() {
   };
 }
 
-function validateOperand(op, resolve, where, allowAggregate = false) {
+function validateOperand(op, resolve, where) {
   for (const indices of Object.values(op.idx || {})) {
     for (const index of indices) {
       if (index.k === 'lit') continue;
@@ -134,7 +138,7 @@ function validateOperand(op, resolve, where, allowAggregate = false) {
   }
   const found = resolve(op);
   const message = found.error || (!found.type ? 'Expected a variable' : null) ||
-    (found.aggregate && !allowAggregate ? 'Expected a scalar member' : null);
+    (found.aggregate ? 'Expected a scalar member' : null);
   if (message) throw new Error(where + ': ' + message + ' ' + O.text(op));
   return found.type;
 }

@@ -50,3 +50,7 @@ Chạy node tests/v3_xml.js [đường-dẫn-bản-đối-chứng] với seed 31
 ## N · Thời gian và PLCSIM giả
 
 node tests/v3_timing.js [thư-mục-V2], seed 3701, 3.003 đối chiếu số scan. Sai 1.468 trên V2 và 0 trên V3. Tập cố ý dày sát biên, kể cả vượt đúng 1 ns. 20 ca Permit (10 × V16/V20) so cả kết luận và số scan, sai 14 → 0. Ví dụ 51 ms tại chu kỳ 50 ms cần 2 scan. Với Req chuyển 0 → 1, On nối thẳng Req, không cho until On=0 đạt ngay bằng giá trị trước khi đổi. Bridge giả kiểm 9 cặp chồng lấn, 5 đối chứng hợp lệ, trạng thái chờ sau ghi và đầu vào lỗi. Chưa có bằng chứng về độ trễ thực của PLCSIM.
+
+## O · Mảng và CALL
+
+node tests/v3_arrays.js [thư-mục-V2] giữ đúng 8/8 mẫu hợp lệ. 22/22 mẫu không hợp lệ từng PASS, V3 chặn đủ 22 với chẩn đoán đúng nhóm. Gồm miền âm, nhiều chiều, DB, frame FB/FC, ghi trả, chỉ số đổi trong scan, init, set, watch, expect, until, kiểu tổng hợp và cận chưa hỗ trợ. Kiểm tra chéo độc lập bao gồm CALL bị vô hiệu hóa, không đọc chỉ số của khối chưa chạy. Còn hai trường hợp kiểm tra khởi tạo cần tách khỏi nghiệm thu thực thi.

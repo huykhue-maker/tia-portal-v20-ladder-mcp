@@ -95,6 +95,8 @@ class Simulator {
   }
   createFrame(block) {
     const frame = new Frame();
+    frame.validateIndex = block?.validateIndex;
+    frame.name = block?.name;
     for (const member of (block?.initialMembers || [])) frame.locals.set(O.text(O.local(member.name.split('.'))), startValue(member));
     return frame;
   }
@@ -103,10 +105,21 @@ class Simulator {
   resolveOperand(op, f) {
     if (!op.idx || !Object.keys(op.idx).length) return op;
     const resolvedIdx = {};
+    const where = this.currentNetwork
+      ? this.currentNetwork.block + ' NW' + this.currentNetwork.network + ' scan ' + (this.scans + 1)
+      : f.name + ' @' + this.time + 'ms';
     for (const [compIdx, dims] of Object.entries(op.idx)) {
-      resolvedIdx[compIdx] = dims.map(d => O.lit('DInt', String(Math.trunc(num(this.read(d, f))))));
+      resolvedIdx[compIdx] = dims.map(d => {
+        const value = this.read(d, f);
+        if (f.validateIndex && !Number.isSafeInteger(value)) {
+          throw new Error(where + ': expected an initialized integer index ' + O.text(d) + ' in ' + O.text(op));
+        }
+        return O.lit('DInt', String(Math.trunc(num(value))));
+      });
     }
-    return op.k === 'local' ? O.local(op.path, resolvedIdx, op.slice) : O.global(op.path, resolvedIdx, op.slice);
+    const resolved = op.k === 'local' ? O.local(op.path, resolvedIdx, op.slice) : O.global(op.path, resolvedIdx, op.slice);
+    f.validateIndex?.(resolved, where);
+    return resolved;
   }
   bindOperand(op, resolved) {
     const symbol = resolved.k === 'global' ? this.program.resolveGlobal?.(resolved) : null;
@@ -623,7 +636,11 @@ class Simulator {
     this.resetTemps(entry, this.root);
     if (entry.type === 'OB' && entry.inputs.includes('Initial_Call')) this.root.locals.set('#Initial_Call', this.scans === 0);
     this.runFlows(entry.flows, this.root);
+    // Validate explicit dynamic watches even in compact reports and after truncation.
     if (this.trace && !this.timelineTruncated) this.sample();
+    if (!this.trace || this.timelineTruncated) {
+      for (const key of this.indexedWatches || []) this.get(key);
+    }
     this.time += this.scanMs; this.scans++;
   }
   watchKeys(extra) {
@@ -640,7 +657,11 @@ class Simulator {
   }
   sample() {
     for (const k of (this.watch && this.watch.length ? this.watch : this.watchKeys())) {
-      let v; try { v = this.get(k); } catch (e) { continue; }
+      let v;
+      try { v = this.get(k); } catch (e) {
+        if (this.root.validateIndex && this.watch?.length) throw e;
+        continue;
+      }
       const previous = this.prev.get(k);
       const old = previous === undefined ? 0 : previous;
       const value = traceValue(v);
@@ -721,6 +742,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
   if (scenario.steps !== undefined && !Array.isArray(scenario.steps)) throw new Error('steps must be an array');
   const sim = new Simulator(program, { entry: program.entry, scanMs: scenario.scanMs, types, trace });
   sim.watch = (scenario.watch || []).map(k => O.text(D.parseOperandString(k)));
+  if (strictProject) sim.indexedWatches = sim.watch.filter(key => D.parseOperandString(key).idx);
   const results = { expects: [], ok: true, scans: 0, scanMs: sim.scanMs };
   for (const [k, v] of Object.entries(scenario.init || {})) sim.setInput(k, v);
   if (traceFromInit) {
