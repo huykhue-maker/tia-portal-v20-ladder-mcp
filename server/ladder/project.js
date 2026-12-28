@@ -100,7 +100,7 @@ function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [],
 function validateScenario(test, entry, resolve) {
   if (!Array.isArray(test.steps) || !test.steps.length) throw new Error('Expected non-empty steps');
   for (const field of Object.keys(test)) {
-    if (!['name', 'entry', 'scanMs', 'watch', 'init', 'steps', 'requirementIds'].includes(field)) throw new Error('Unknown case field ' + field);
+    if (!['name', 'entry', 'scanMs', 'watch', 'init', 'steps', 'requirementIds', 'requireOutputs'].includes(field)) throw new Error('Unknown case field ' + field);
   }
   if (test.init !== undefined && (!test.init || typeof test.init !== 'object' || Array.isArray(test.init))) throw new Error('init must be a variable map');
   if (test.watch !== undefined && !Array.isArray(test.watch)) throw new Error('watch must be an array of variables');
@@ -149,6 +149,9 @@ function validateScenario(test, entry, resolve) {
 }
 
 function rejectScanChecks(manifest, operation) {
+  if (manifest.cases.some(test => test?.requireOutputs !== undefined)) {
+    throw new Error(operation + ' cannot verify requireOutputs. Use an offline project suite.');
+  }
   if (manifest.cases.some(test => Array.isArray(test?.steps) && test.steps.some(step => step?.expectEachScan !== undefined))) {
     throw new Error(operation + ' cannot verify expectEachScan. Use an offline project suite.');
   }
@@ -331,7 +334,13 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
       const unsupported = result.warnings.find(warning => warning.startsWith('cannot simulate '));
       if (unsupported) throw new Error(unsupported);
       if (compare && result.timelineTruncated) throw new Error('Timeline limit reached. Narrow the watch list or split the case before comparing.');
-      cases.push({ ...details, status: result.ok ? 'passed' : 'failed', result });
+      const missing = result.outputEvidence?.filter(row => !row.witness);
+      const status = !result.ok ? 'failed' : missing?.length ? 'error' : 'passed';
+      if (missing?.length) {
+        result.ok = false;
+        details.message = 'Missing post-write assertion for ' + missing.map(row => row.key + '=' + row.value).join(', ');
+      }
+      cases.push({ ...details, status, result });
     } catch (error) {
       cases.push({ ...details, status: 'error', message: error.message });
     }
@@ -365,6 +374,13 @@ function caseDetails(c) {
   if (!c.result) return c.message;
   const lines = c.result.expects.filter(e => !e.ok || e.kind === 'eachScan').map(e =>
     'step ' + e.step + ' @' + e.t + 'ms: ' + e.key + ' expected ' + e.expected + ', got ' + e.actual + (e.kind === 'eachScan' ? ' (' + e.note + ')' : ''));
+  if (c.message) lines.push(c.message);
+  for (const { key, value, witness } of c.result.outputEvidence || []) {
+    if (!witness) continue;
+    const { scan, lastWrite } = witness;
+    lines.push('Checked ' + key + '=' + value + ' at scan ' + scan +
+      ', last write ' + lastWrite.block + ' NW' + lastWrite.network + ' scan ' + lastWrite.scan);
+  }
   return lines.concat(c.result.warnings).join('\n');
 }
 

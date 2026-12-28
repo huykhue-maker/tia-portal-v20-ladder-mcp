@@ -5,6 +5,7 @@
 // FC/FB calls, and S7-1200/1500 TO_PositioningAxis Motion Control (MC_Power/Reset/Home/Move*/Halt)!
 
 const D = require('./dsl');
+const { OutputEvidence } = require('./output_evidence');
 const O = require('./operand');
 const C = require('./catalog');
 
@@ -239,6 +240,7 @@ class Simulator {
     this.recordWrite(op, f, key);
   }
   recordWrite(op, frame, key) {
+    if (this.outputEvidence && frame === this.root) this.outputEvidence.write(key, this.currentNetwork, this.scans + 1);
     if (!this.scanWrites || !this.currentNetwork) return;
     if (op.k === 'local' && frame !== this.root) return;
     this.scanWrites.set(key, this.currentNetwork);
@@ -794,6 +796,10 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
   }
   if (scenario.steps !== undefined && !Array.isArray(scenario.steps)) throw new Error('steps must be an array');
   const sim = new Simulator(program, { entry: program.entry, scanMs: scenario.scanMs, types, trace, strictProject });
+  if (scenario.requireOutputs !== undefined) {
+    if (!strictProject) throw new Error('requireOutputs needs an offline project with strictSymbols: true');
+    sim.outputEvidence = new OutputEvidence(scenario.requireOutputs, program.blocks[program.entry]);
+  }
   sim.watch = (scenario.watch || []).map(k => O.text(D.parseOperandString(k)));
   if (strictProject) sim.indexedWatches = sim.watch.filter(key => D.parseOperandString(key).idx);
   const results = { expects: [], ok: true, scans: 0, scanMs: sim.scanMs };
@@ -918,10 +924,19 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
         if (!ok) results.ok = false;
       }
     }
+    if (sim.outputEvidence && !pendingScan) {
+      // All successful checks in a step describe its final scan. An each-scan
+      // check cannot share the step with an until that advances beyond it.
+      for (let i = beforeStep; i < results.expects.length; i++) {
+        const check = results.expects[i];
+        if (check.ok) sim.outputEvidence.observe(O.text(sim.operands.get(check.key)), sim.get(check.key), stepNo, sim.scans);
+      }
+    }
     // Set iteration preserves first execution order. A CALL made after the
     // last observation is not covered by that earlier observation.
     if (!pendingScan && results.expects.length > beforeStep) checkedBlockCount = sim.executedBlocks.size;
   }
+  if (sim.outputEvidence) results.outputEvidence = sim.outputEvidence.finish();
   results.executedBlocks = [...sim.executedBlocks];
   results.checkedBlockCount = checkedBlockCount;
   results.scans = sim.scans; results.time = sim.time;

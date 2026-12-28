@@ -22,3 +22,7 @@
 ## W · Mã sản phẩm dạng chuỗi, 28-12-2026 08:45 ICT
 
 Đã xác minh V `b8cfbc062e6f7deda033c106bb93397aeeb3ed5b` trên GitHub (51 đạt, 1 bỏ qua, 0 lỗi). `node tests/v3_text.js` so bảng 9 cặp × hai profile XML tạo nội bộ. Trên V, 14/18 ca đúng bị từ chối, 12/18 sai kiểu hoặc nội dung sao chép, 16/24 phép kiểm sai lại đạt. Sau sửa cả ba số bằng 0. Cùng logic lặp theo profile. Truyền đường dẫn bản giải nén V cho script để tái hiện thất bại. Chạy `npm run test:offline` trên Linux Node 24.22.3 đạt 52, bỏ qua 1 do thiếu TiaBridge.exe, không lỗi. 15/15 đột biến cũ bị bắt. Tiếp theo kiểm bằng chứng đầu ra. Chưa thử Siemens.
+
+## X · Kiểm tra đúng đầu ra, 28-12-2026 08:48 ICT
+
+W ce58eede3e910c7454a263cdcd6376d054ff9673 đã khớp remote. Thêm requireOutputs tùy chọn cho suite strict, liên kết trạng thái đã kiểm với network ghi cuối. [Bài thực hành](examples/inspection/outputs.json) và [đối chứng](benchmarks/validation/README.md). 54 nhóm đạt, 1 bỏ qua codec C#, 0 lỗi. 15/15 đột biến cũ bị phát hiện. Chromium khi ngắt mạng đã nạp HTML sinh ra từ outputs và suite ở 320/390/768/1280 px. Sửa tràn trang 516 px ở chiều rộng 390 px bằng cuộn riêng bảng và đồ thị. Đã kiểm nội dung PDF in thử. Bước tiếp theo kiểm bản Git sạch, so phương án và bàn giao. Chưa xác minh phần mềm Siemens.

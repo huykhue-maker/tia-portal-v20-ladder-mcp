@@ -110,6 +110,8 @@ async function main() {
   await test('V3 post-scan evidence and preparation guards using a fake bridge', require('./v3_execution'));
   await test('V3 single-cycle lab evidence kit and independent edge/counter table', require('./v3_windows'));
   await test('V3 MCP failure pages, protocol restrictions and stale cursors', require('./v3_pages'));
+  await test('Post-write output evidence, retained states, report formats and offline MCP', require('./output_evidence'));
+  await test('Output assertions against five independent truth tables and two XML profiles', require('../benchmarks/validation/outputs'));
   await test('Strict XML product codes preserve exact text in MOVE, EQ/NE, expect and until', require('./v3_text'));
   await test('V3 initialized timer and counter presets with explicit supported ranges', require('./v3_presets'));
   await test('Read-only offline review over stdio: single suite, no writes or subprocesses', require('./offline_review'));

@@ -1,0 +1,17 @@
+{
+  "entry": "FB_Inspection",
+  "strictSymbols": true,
+  "requirements": [{"id": "DELAY", "description": "Ready only after 200 ms of continuous presence"}],
+  "cases": [{
+    "name": "Check Ready during dwell, at the threshold and after removal",
+    "requirementIds": ["DELAY"],
+    "requireOutputs": { "#Ready": [false, true], "#Eligible": [true, false] },
+    "watch": ["#Present", "#Enabled", "#Eligible", "#Ready"],
+    "scanMs": 50,
+    "steps": [
+      { "set": { "#Enabled": true, "#Present": true }, "run": 4, "expectEachScan": { "#Ready": false, "#Eligible": true } },
+      { "run": 1, "expect": { "#Ready": true } },
+      { "set": { "#Present": false }, "run": 1, "expect": { "#Eligible": false, "#Ready": false } }
+    ]
+  }]
+}

@@ -198,7 +198,7 @@ function formatHtmlReport(report, options = {}) {
   <section class="card">
     <h2>1. Requirements Traceability Matrix</h2>
     <p class="meta">Passed: <strong>${report.coverage.counts.passed}/${report.coverage.counts.total}</strong> · Failed: <strong>${report.coverage.counts.failed}</strong> · Unverified: <strong>${report.coverage.counts.unverified}</strong> · Untested: <strong>${report.coverage.counts.untested}</strong></p>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Requirement ID</th><th>Description</th><th>Linked Cases</th><th>Status</th></tr></thead>
       <tbody>
         ${report.coverage.items.map(item => `
@@ -209,7 +209,7 @@ function formatHtmlReport(report, options = {}) {
           <td>${statusBadge(item.status)}</td>
         </tr>`).join('')}
       </tbody>
-    </table>
+    </table></div>
   </section>` : '';
 
   const findings = report.analysis?.findings || [];
@@ -218,7 +218,7 @@ function formatHtmlReport(report, options = {}) {
     <h2>Static Verification Findings</h2>
     <p class="meta">Errors: <strong>${summary.error}</strong> · Warnings: <strong>${summary.warning}</strong> · Info: <strong>${summary.info}</strong></p>
     ${findings.length ? `
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Level</th><th>Code</th><th>Location</th><th>Message</th></tr></thead>
       <tbody>
         ${findings.map(f => `
@@ -229,14 +229,14 @@ function formatHtmlReport(report, options = {}) {
           <td>${esc(f.message)}</td>
         </tr>`).join('')}
       </tbody>
-    </table>` : '<p class="clean-note">0 errors, 0 warnings — Static Ladder verification passed cleanly.</p>'}
+    </table></div>` : '<p class="clean-note">0 errors, 0 warnings — Static Ladder verification passed cleanly.</p>'}
   </section>`;
 
   const comparisonSection = report.comparison ? `
   <section class="card">
     <h2>Baseline Regression Comparison</h2>
     <p class="meta">Baseline: <span class="mono">${esc(report.comparison.baselineBlockDir)}</span> · Tolerance: <span class="mono">${esc(report.comparison.tolerance)}</span> · Verdict: ${statusBadge(report.comparison.ok ? 'matched' : 'different')}</p>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Case</th><th>Baseline</th><th>Candidate</th><th>Comparison</th><th>First Divergence</th></tr></thead>
       <tbody>
         ${report.comparison.cases.map(c => `
@@ -248,7 +248,7 @@ function formatHtmlReport(report, options = {}) {
           <td class="mono">${c.firstDifference ? esc(formatDifference(c.firstDifference)) : '<span class="muted">None (exact match)</span>'}</td>
         </tr>`).join('')}
       </tbody>
-    </table>
+    </table></div>
   </section>` : '';
 
   const casesHtml = report.cases.map((c, idx) => {
@@ -280,15 +280,22 @@ function formatHtmlReport(report, options = {}) {
       </div>
       ${c.message ? `<div class="err-box mono">${esc(c.message)}</div>` : ''}
       ${warningsHtml}
+      ${r?.outputEvidence ? `<h4>Required output checks</h4><div class="table-wrap"><table>
+        <thead><tr><th>Output</th><th>State</th><th>Checked at</th><th>Last LAD write</th></tr></thead>
+        <tbody>${r.outputEvidence.map(({ key, value, witness }) => `<tr class="${witness ? '' : 'row-fail'}">
+          <td class="mono">${esc(key)}</td><td>${fmtVal(value)}</td>
+          <td>${witness ? 'Step ' + witness.step + ', scan ' + witness.scan : 'Missing'}</td>
+          <td>${witness ? esc(witness.lastWrite.block) + ' NW' + witness.lastWrite.network + ', scan ' + witness.lastWrite.scan : '—'}</td>
+        </tr>`).join('')}</tbody></table></div>` : ''}
       ${signals.some(s => s.points.some(p => typeof p.v === 'string'))
         ? '<p class="meta">Text signals omitted from waveform. See assertions or JSON.</p>' : ''}
       ${r?.timelineTruncated ? '<div class="warn-box">Timeline truncated. Waveform omitted.</div>' : ''}
       ${waveform ? `<div class="wave-wrap"><div class="wave-caption">Scan-Cycle Timing Waveform (green = digital HIGH / assertion pass, blue = numeric/analog, red = failure / divergence)</div>${waveform}</div>` : ''}
       ${expectsRows ? `
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Step</th><th>Time</th><th>Symbol</th><th>Expected</th><th>Actual</th><th>Result</th></tr></thead>
         <tbody>${expectsRows}</tbody>
-      </table>` : ''}
+      </table></div>` : ''}
     </article>`;
   }).join('\n');
 
@@ -336,6 +343,24 @@ function formatHtmlReport(report, options = {}) {
   .err-box { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:8px 12px; border-radius:6px; margin:8px 0; white-space:pre-wrap; }
   .warn-box { background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:8px 12px; border-radius:6px; margin:8px 0; font-size:12.5px; }
   footer { margin-top:20px; font-size:11.5px; color:var(--muted); border-top:1px solid var(--border); padding-top:12px; }
+  @media screen {
+    .table-wrap { overflow-x:auto; }
+    .wave-svg { min-width:720px; }
+    .wrap { overflow-wrap:anywhere; }
+    th,td { overflow-wrap:normal; }
+  }
+  @media screen and (max-width:640px) {
+    body { padding:10px; }
+    .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .kpi { padding:10px; }
+    .kpi .k-label { font-size:10px; }
+    .kpi .k-val { font-size:17px; }
+    header.hero, .case-head { flex-direction:column; gap:8px; }
+    .hero-actions { width:100%; flex-direction:row; align-items:center; justify-content:space-between; }
+    .card, .case-block, header.hero { padding:12px; }
+    .table-wrap table { min-width:480px; }
+    .table-wrap::before, .wave-wrap::before { content:"Scroll horizontally to inspect →"; color:var(--muted); font-size:11px; }
+  }
   @media print {
     body { background:#fff; padding:0; }
     .print-btn { display:none; }

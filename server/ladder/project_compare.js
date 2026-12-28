@@ -77,7 +77,7 @@ function compareCase(baseline, candidate, tolerance) {
   const statuses = { name, baselineStatus: baseline.status, candidateStatus: candidate.status };
   const a = baseline.result;
   const b = candidate.result;
-  if (!a || !b) {
+  if (!a || !b || baseline.status === 'error' || candidate.status === 'error') {
     return {
       ...statuses,
       status: 'error',
