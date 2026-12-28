@@ -153,15 +153,15 @@ function readFlgNet(flg, opts) {
       }
       // Only the internal graph is normalized. Keep the source document
       // intact for --wiring and prohibit a DSL round trip to another pin.
-      if (part.kind === 'part' && C.BOXES[part.name]?.kind === 'counter') {
-        const spec = C.BOXES[part.name];
-        if (/^q$/i.test(m.pin) && part.name !== 'CTUD') {
+      const spec = part.kind === 'part' && C.BOXES[part.name];
+      if (spec?.kind === 'counter' || spec?.kind === 'timer') {
+        if (spec.kind === 'counter' && /^q$/i.test(m.pin) && part.name !== 'CTUD') {
           adaptations.push('read-only ' + part.name + '#' + m.uid + '.Q mapped to ' + spec.flowOut + ' in offline model');
           m.pin = spec.flowOut;
         }
         const valid = [spec.main, ...spec.flowIn, ...spec.valIn, ...spec.valOut, ...spec.boolOut];
         if (!valid.some(pin => pin.toLowerCase() === m.pin.toLowerCase())) {
-          notes.push('unsupported counter pin ' + part.name + '#' + m.uid + '.' + m.pin);
+          notes.push('unsupported ' + spec.kind + ' pin ' + part.name + '#' + m.uid + '.' + m.pin);
         }
       }
       const pin = m.pin.toLowerCase();
