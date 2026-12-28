@@ -34,3 +34,7 @@ X `36d5eafe537fd9230dfa60a07e5b6c751ff34893` đã khớp GitHub và [CI Windows 
 ## Z · Bàn giao 28-12-2026 08:58 ICT
 
 Y `4a2fba8f477aab3b62467c149ef4e777edc14b58` khớp remote. [CI Windows offline](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52205835880/job/161438011714) thành công. Bản sạch trên Linux có 55 đạt, 0 lỗi, 1 bỏ qua. [Kết quả](TEST-REPORT.md) · [nguồn và phản chứng](RESEARCH.md) · [bàn giao](HANDOVER.md). PR #5 giữ nháp. Chưa có trace trên Siemens.
+
+## AA · 28/12/2026 09:09 giờ Việt Nam
+
+Đã đối chiếu Z `ff3b93931dfeee84769f7a8d914b09c613318e75` và PR #5. Tại Z, dung sai 1 hoặc 10 để so số có thể che xung BOOL kéo dài một chu kỳ. 6 vị trí xung × 2 dung sai × 2 profile XML sinh trong kho. 24/24 bị bỏ lọt, nay 0/24, giữ 8/8 đối chứng số. Tệp có tên khóa JSON trùng ghi đè dữ liệu trong 8/8 mẫu đối nghịch, nay cả 8 trả mã 2. Chạy `node tests/typed_comparison.js` và `node tests/suite_keys.js`, thêm đường dẫn tới bản Z đã giải nén để tái hiện thất bại. `npm run test:offline` Linux Node 24.22.3 đạt 57, bỏ qua 1 do thiếu TiaBridge.exe, 0 lỗi. 15/15 đột biến cũ bị bắt. Chưa thử Siemens. Tiếp theo kiểm toàn bộ network từ XML khác nguồn và chuẩn bị báo cáo cho người có dự án đào tạo hợp lệ.

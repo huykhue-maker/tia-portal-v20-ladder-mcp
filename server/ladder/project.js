@@ -1,4 +1,5 @@
 'use strict';
+const { parseSuiteJson } = require('./suite_json');
 
 const fs = require('fs');
 const path = require('path');
@@ -98,6 +99,7 @@ function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [],
 }
 
 function validateScenario(test, entry, resolve) {
+  const booleanSignals = new Set();
   if (!Array.isArray(test.steps) || !test.steps.length) throw new Error('Expected non-empty steps');
   for (const field of Object.keys(test)) {
     if (!['name', 'entry', 'scanMs', 'watch', 'init', 'steps', 'requirementIds', 'requireOutputs'].includes(field)) throw new Error('Unknown case field ' + field);
@@ -116,6 +118,9 @@ function validateScenario(test, entry, resolve) {
       if (!resolve && op.k === 'local' && !locals.has(op.path[0])) throw new Error('Unknown local ' + key + ' in ' + entry.block.name);
       if (resolve) {
         const type = validateOperand(op, resolve, where);
+        // Watch samples use canonical keys and normalize Bool to 0/1.
+        // Assertions keep the spelling used by the suite.
+        if (/^bool$/i.test(type)) booleanSignals.add(isWatch ? O.text(op) : key);
         if (eachScan && (!/^bool$/i.test(type) || typeof value !== 'boolean' || op.slice || op.idx)) {
           throw new Error(where + ': expected a non-indexed Bool and true/false for ' + key);
         }
@@ -146,6 +151,7 @@ function validateScenario(test, entry, resolve) {
       checkKeys(values, label + ' ' + field, false, eachScan);
     }
   }
+  return booleanSignals;
 }
 
 function rejectScanChecks(manifest, operation) {
@@ -162,7 +168,7 @@ function readManifest(manifestPath) {
 }
 
 function parseManifest(text) {
-  const manifest = JSON.parse(text.replace(/^\uFEFF/, ''));
+  const manifest = parseSuiteJson(text);
   if (!manifest || !Array.isArray(manifest.cases) || !manifest.cases.length) throw new Error('Expected non-empty cases in project manifest');
   if (manifest.strictSymbols !== undefined && typeof manifest.strictSymbols !== 'boolean') throw new Error('strictSymbols must be a boolean');
   if ('expectEachScan' in manifest) throw new Error('expectEachScan belongs inside a case step');
@@ -318,8 +324,9 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
     }
     try {
       if (!reads.has(entry)) throw new Error('Unknown entry block: ' + entry);
-      validateScenario(test, reads.get(entry), resolvers.get(entry));
+      const booleanSignals = validateScenario(test, reads.get(entry), resolvers.get(entry));
       const result = S.runScenario({ ...program, entry }, test, undefined, { traceFromInit: compare, trace, scanBudget, strictProject: manifest.strictSymbols });
+      if (compare && booleanSignals.size) result.booleanSignals = [...booleanSignals];
       if (!result.expects.length) throw new Error('Case needs at least one expect or until assertion');
       if (manifest.strictSymbols && !compare) {
         for (const check of result.expects) {

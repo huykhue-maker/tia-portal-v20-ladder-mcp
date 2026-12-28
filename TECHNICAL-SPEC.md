@@ -30,3 +30,9 @@ Run `node server/test-project.js examples/inspection/outputs.json`. Remove the s
 The case must explicitly check each listed state with a successful expect, until, or expectEachScan after a LAD write to that output in the same case. Reading a watch or the initial default alone gives no credit. Direct init/set of that output is rejected. A retained value can be checked after an earlier write. A completed interval credits its last sample only. JSON result.outputEvidence gives one row per requested state, with the first qualifying assertion's step, scan and last write (caller site when copying back a CALL). A missing witness is null. This does not trace the upstream cause or prove branch coverage, state order, simultaneity, timing or independence of the expected values.
 
 A missing check produces case error, requirement unverified and nonzero CLI exit. A failed assertion retains failed status even if a state is missing too. Report errors remain errors in baseline comparisons. With the option omitted, requirements still aggregate linked case results without checking specific outputs. See [measurements](benchmarks/validation/README.md).
+
+## AA · Tín hiệu số và khóa JSON
+
+So sánh hai phiên bản trong strictSymbols dùng tên chuẩn của watch và tên gốc của phép kiểm. Nếu ít nhất một bên khai báo Bool thì so chính xác, kể cả sau khi ghi nhận dưới dạng 0/1. Các kênh số giữ compareTolerance theo đơn vị người dùng chọn. Không suy diễn kiểu khi tắt strictSymbols. [Đối chứng](tests/typed_comparison.js) gồm áp suất Int và đầu ra chạy động cơ Bool.
+
+Bộ đọc suite kiểm cú pháp JSON rồi so tên khóa đã giải mã trong phạm vi từng đối tượng. Không thể tìm lại khóa bị mất nếu bên gọi đã chuyển văn bản thành đối tượng JavaScript. Theo [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259#section-4), thứ tự xử lý khóa trùng khác nhau giữa các trình đọc. Ở đây tệp trùng khóa bị từ chối với số dòng để tránh mất phép kiểm. [Kiểm dòng lệnh](tests/suite_keys.js).

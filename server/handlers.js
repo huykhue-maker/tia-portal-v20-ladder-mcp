@@ -1,4 +1,5 @@
 'use strict';
+const { parseSuiteJson } = require('./ladder/suite_json');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -638,7 +639,7 @@ async function handleTool(name, args) {
       }
       if (!reads.length) throw new Error('Provide blocks[] or xmlPaths[] to analyze.');
       let suite = {};
-      if (args.manifestPath) suite = JSON.parse(fs.readFileSync(args.manifestPath, 'utf8').replace(/^\uFEFF/, ''));
+      if (args.manifestPath) suite = parseSuiteJson(fs.readFileSync(args.manifestPath, 'utf8'));
       const callCatalog = args.blocks?.length ? getLadderCtx().callCatalog : undefined;
       const res = A.analyze(reads, { callCatalog, symbol: args.symbol, targetSymbol: args.targetSymbol, targetBlock: args.targetBlock, cases: suite.cases, entry: suite.entry });
       return { text: A.formatAnalysis(res), json: res };
