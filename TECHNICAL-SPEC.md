@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## Điều kiện đọc FlgNet từ AI
+
+Kiểm chân TON, TOF, TP và TONR theo [catalog](server/ladder/catalog.js), không phân biệt hoa thường. Bộ đọc yêu cầu mỗi Wire có ít nhất hai đầu. Nếu có OpenCon thì chỉ chấp nhận một cặp NameCon và OpenCon, sau đó vẫn kiểm các điều kiện riêng của lệnh. Đây là giới hạn biểu diễn của mô hình ngoại tuyến. Có thể chặn cả mẫu hợp lệ chưa hỗ trợ. Nếu cả Wire của đầu ra tùy chọn bị xóa, bộ đọc không biết ý định ban đầu. Cần so bản chuẩn và kiểm chính đầu ra đó.
+
 ## Giao diện V3
 
 - Suite JSON đọc từ tệp chỉ cho phép entry, blockDir, baselineBlockDir, compareTolerance, strictSymbols, requirements, cases và $schema. Sửa tên sai thay vì bỏ qua. Khi strictSymbols bật, không nhận chuyển mảng hoặc UDT nguyên khối qua CALL. Kiểm tra cận tĩnh và chỉ số động tại từng truy cập, cả watch có chỉ số khi tắt trace. Từ chối chỉ số chưa gán.

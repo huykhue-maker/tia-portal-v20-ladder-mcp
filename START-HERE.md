@@ -1,5 +1,9 @@
 # Bắt đầu trên laptop
 
+## Tìm đầu dây bị mất
+
+Chạy `node server/check-xml.js examples/counter/blocks/FB_Batch.xml --wiring`. Wire #37 nối CTU#24.CV với #Value. Sao chép tệp thành `exercise.xml` ngoài thư mục blocks. Chỉ trong bản sao, xóa dòng `<IdentCon UId="28" />` rồi chạy `node server/check-xml.js exercise.xml --wiring`. Lệnh trả mã 1. Tìm `incomplete Wire 37` ở NW1 và đối chiếu phần còn lại của dây. Chạy `node tests/timer_pins.js` để xem số ca bị chặn kể cả khi suite chỉ quan sát một network khác.
+
 Nếu đang xem GitHub, chọn nhánh `research/mcp-autonomous-rd-v3` rồi **Code → Download ZIP**. Cần Node.js 24. Giải nén mã, mở PowerShell trong thư mục chứa package.json. Không cần npm install, khóa API, TIA hay PLC. Dùng thư mục được phép ghi.
 
 ## Đếm hai sản phẩm

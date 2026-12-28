@@ -1,5 +1,17 @@
 # Kết quả thực nghiệm
 
+## AH–AI · 28/12/2026 giờ Việt Nam
+
+Linux x64, Node 24.22.3. Chạy `node tests/timer_pins.js` với thư mục trích từ git archive làm đối số để so từng mốc. Khi tái hiện lỗi trên bản cũ, lệnh in số liệu rồi thoát khác 0. Mỗi suite chỉ kiểm #Healthy ở NW2. NW1 có một timer hoặc counter, thay đúng một kết nối trong XML tự tạo V16/V20.
+
+|Bản đọc|Giữ đối chứng|Chặn tên chân sai|Chặn dây thiếu đầu hoặc OpenCon lẫn đích thật|
+|---|---:|---:|---:|
+|AG fc8ad56|50/50|0/18|0/56|
+|AH 84ca325|50/50|18/18|0/56|
+|AI 08358ad|50/50|18/18|56/56|
+
+Các đối chứng gồm 14 mạch gốc, 8 đổi chữ hoa thường và 28 đầu ra mở có chủ ý. Từ AI, mỗi mẫu lỗi đều phải bị chặn trước khi chạy, có chẩn đoán ở NW1 và không thể sửa qua DSL. Kiểm `npm run test:offline` từ 61 lên 62 nhóm đạt, một nhóm bỏ qua vì thiếu TiaBridge.exe, 0 lỗi. `node benchmarks/validation/mutations.js` bắt 15/15, `node benchmarks/validation/review.js` đạt 45/45 và bài counter đạt sáu chu kỳ. Không suy ra tỷ lệ lỗi trong thực tế, tính hợp lệ theo lược đồ Siemens hay khả năng chạy trên thiết bị.
+
 ## AD–AG · 28/12/2026 giờ Việt Nam
 
 [AF từ git archive](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/580281748f44996bbc3b89acece4671a9dfa4cb3) · Linux x64, Node 24.22.3, không npm install. Kiểm hai README bằng `node server/tia_profile.js --check-readme`. `npm run test:offline` đạt 61, bỏ qua 1, lỗi 0. Thiếu TiaBridge.exe cho nhóm codec PLCSIM. [CI Windows](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/actions/runs/52249880757/job/161578428458) chạy kiểm ngoại tuyến thành công. Chưa biên dịch hoặc mô phỏng với Siemens.

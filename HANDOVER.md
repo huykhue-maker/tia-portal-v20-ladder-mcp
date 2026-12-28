@@ -1,5 +1,17 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · AJ · 14:52 ngày 28/12/2026 giờ Việt Nam
+
+[Kho](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp) · [research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Mã AI đã xác minh trên GitHub](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/08358ad7e461cfc44ecf8a3acb38472ee98b7a33). Đối chiếu cả bản bàn giao bằng lệnh ở AG.
+
+**Mục tiêu** · Giúp người học nhận ra khi suite báo đạt vì chỉ kiểm một network còn nguyên. [Bộ đọc](server/ladder/reader.js) chặn tên chân timer lạ và dây mơ hồ trước khi chạy hoặc cho phép sửa. Giữ cách xem nguồn bằng check-xml --wiring, không tự nối dây hoặc suy tên chân. Kiến trúc và cách chạy ở AG vẫn áp dụng. Không có tác vụ nền.
+
+**Tự thử** · Node 24, không cần npm install. Tại gốc chạy `node tests/timer_pins.js`, sau đó [thử làm mất một đầu dây](START-HERE.md). `npm run test:offline` đạt 62 nhóm, bỏ qua codec vì thiếu TiaBridge.exe, 0 lỗi. [Đối chứng](TEST-REPORT.md) trên XML tự tạo, chưa xác minh bằng TIA hay PLCSIM. [Nguồn công khai](RESEARCH.md) ở AG chưa đo lại sau khi siết điều kiện đọc.
+
+**Việc tiếp** · (1) Kiểm hình dạng OpenCon trên XML đào tạo được phép xuất. (2) Đối chiếu CTD.Q và RBitfield bằng nguồn độc lập trước khi mở rộng. (3) Chạy [tám chu kỳ tham chiếu](validation/windows/README.md) khi có Windows và giấy phép. Không lặp khảo sát rộng.
+
+**Prompt** · Đọc HANDOVER.md tại research/mcp-autonomous-rd-v3. So SHA với GitHub và PR #5, chạy test:offline. Tìm một sai khác nhỏ nhất có đối chứng, giữ PR nháp và chỉ dùng mẫu ngoại tuyến.
+
 ## MCP TIA Portal · AG · 14:43 ngày 28/12/2026 giờ Việt Nam
 
 [Kho](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp) · [research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Mốc mã AF đã xác minh](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/580281748f44996bbc3b89acece4671a9dfa4cb3) `580281748f44996bbc3b89acece4671a9dfa4cb3`. Lấy SHA cả bàn giao bằng `git rev-parse HEAD` và so với `git ls-remote origin refs/heads/research/mcp-autonomous-rd-v3`. Chưa hợp nhất.
