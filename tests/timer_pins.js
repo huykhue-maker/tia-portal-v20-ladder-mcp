@@ -39,17 +39,31 @@ function test(root = path.resolve(__dirname, '..')) {
     stats.blocked++;
   }
   for (const portalVersion of ['16', '20']) {
-    for (const kind of ['TON', 'TOF', 'TP', 'TONR']) {
+    for (const kind of ['TON', 'TOF', 'TP', 'TONR', 'CTU', 'CTD', 'CTUD']) {
+      const counter = kind.startsWith('C');
+      const value = counter ? 'CV' : 'ET';
+      const done = counter ? (kind === 'CTD' ? 'QD' : 'QU') : 'Q';
       const reset = kind === 'TONR' ? ', R=#Clear' : '';
+      const params = counter ? 'PV=2' : 'PT=T#100ms';
       const xml = createBlockXml({ name: entry, type: 'FB', portalVersion,
         interface: { Input: [bool('Tick'), bool('Clear')],
-          Output: [bool('Done'), bool('Healthy'), { name: 'Elapsed', type: 'Time' }] },
+          Output: [bool('Done'), bool('Healthy'), { name: 'Elapsed', type: counter ? 'Int' : 'Time' }] },
         networks: [
-          { dsl: 'NO(#Tick) => ' + kind + '(#T, PT=T#100ms, Q=#Done, ET=#Elapsed' + reset + ')' },
+          { dsl: 'NO(#Tick) => ' + kind + '(#T, ' + params + ', ' + done + '=#Done, ' + value + '=#Elapsed' + reset + ')' },
           { dsl: 'NO(#Tick) => COIL(#Healthy)' },
         ],
       }).xml;
       control(xml, ['#Done', '#Elapsed']);
+      for (const pin of [done, value]) {
+        const wire = xml.match(/<Wire\b[^>]*>[\s\S]*?<\/Wire>/g).find(w => w.includes('Name="' + pin + '"'));
+        const id = wire.match(/<IdentCon [^>]+\/>/)[0];
+        const open = '<OpenCon UId="999" />';
+        const optional = xml.replace(wire, wire.replace(id, open));
+        control(optional, [pin === done ? '#Elapsed' : '#Done']);
+        reject(xml.replace(wire, wire.replace(id, '')), /incomplete Wire/);
+        reject(xml.replace(wire, wire.replace(id, id + open)), /ambiguous OpenCon/);
+      }
+      if (counter) continue;
       control(xml.replace('Name="ET"', 'Name="et"').replace('Name="Q"', 'Name="q"'), ['#Done', '#Elapsed']);
       for (const pin of reset ? ['Q', 'ET', 'R'] : ['Q', 'ET']) {
         const bad = xml.replace('Name="' + pin + '"', 'Name="' + pin + 'x"');

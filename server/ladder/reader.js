@@ -141,6 +141,13 @@ function readFlgNet(flg, opts) {
       else if (m.name === 'OpenCon') net.members.push({ k: 'open' });
       else { net.members.push({ k: 'open' }); notes.push('unknown wire connection ' + m.name); }
     }
+    // A bare pin is not an explicit open. A branch with an OpenCon
+    // plus another destination cannot be represented in the replay AST.
+    if (net.members.length < 2) notes.push('incomplete Wire ' + w.attrs.UId);
+    const opens = net.members.filter(m => m.k === 'open').length;
+    if (opens && (opens !== 1 || net.members.length !== 2 || !net.members.some(m => m.k === 'name'))) {
+      notes.push('ambiguous OpenCon on Wire ' + w.attrs.UId);
+    }
     if (net.members.filter(m => m.k === 'ident').length > 1) notes.push('ambiguous IdentCon on Wire ' + w.attrs.UId);
     const idx = nets.push(net) - 1;
     for (const m of net.members) {
