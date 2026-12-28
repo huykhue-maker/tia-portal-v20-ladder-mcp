@@ -189,6 +189,10 @@ function readFlgNet(flg, opts) {
         }
       }
       const pin = m.pin.toLowerCase();
+      if (part.kind === 'part' && ['Contact', 'Coil', 'SCoil', 'RCoil'].includes(part.name)
+          && !['in', 'out', 'operand'].includes(pin)) {
+        notes.push('unsupported pin ' + part.name + '#' + m.uid + '.' + m.pin);
+      }
       const key = m.uid + ':' + pin;
       if (pinNet.has(key)) notes.push('duplicate pin ' + key);
       pinNet.set(key, idx);
