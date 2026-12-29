@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R19 · BF
+
+Kế thừa [BE](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/430d42a0d47ccaa6050ad9b6a80b78e1dee33619) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BF chặn StartValue 64 bit ngoài miền số nguyên an toàn. Chạy `node tests/int_start.js` và `npm run test:offline`. Tiếp theo kiểm các hằng trong mạng LAD có nguy cơ bị làm tròn tương tự. Chưa kiểm trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R18 · BE
 
 Kế thừa [BD](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/11bd8ee7be01bf10ae85a1adc14da05b8c49d595) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BE kiểm miền và tiền tố của Byte, Word và DWord khi nạp dự án. Chạy `node tests/int_start.js` và `npm run test:offline`. Tiếp theo kiểm độ chính xác của hằng 64 bit vượt miền an toàn JavaScript. Chưa kiểm trên Siemens.

@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BF · Giới hạn mô phỏng khởi tạo 64 bit
+
+Chỉ nhận StartValue trong miền số nguyên an toàn của JavaScript, từ −9007199254740991 đến 9007199254740991 cho LInt và từ 0 đến 9007199254740991 cho ULInt và LWord. Mô hình cho phép tiền tố LW cho LWord. Giới hạn này chỉ áp dụng cho khởi tạo trong mô phỏng, không mô tả miền số thực tế của PLC hay bảo đảm độ chính xác của phép tính tiếp theo.
+
 ## BE · Khởi tạo chuỗi bit
 
 Byte, Word và DWord dùng quy tắc đọc số của BD với miền không dấu lần lượt 8, 16 và 32 bit. Mô hình nhận tiền tố kiểu đầy đủ hoặc B, W và DW tương ứng. Ví dụ DW#16#FFFF_FFFF cho 4294967295. Chưa áp dụng cho LWord.

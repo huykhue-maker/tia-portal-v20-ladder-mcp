@@ -92,13 +92,21 @@ function boolStart(value) {
   return token ? /^(TRUE|1)$/i.test(token[1]) : undefined;
 }
 
+// Start values must round-trip through Number. Keep these limits separate
+// from the arithmetic ranges used by the scan engine.
+const START_RANGES = {
+  ...RANGES,
+  LInt: [Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+  ULInt: [0, Number.MAX_SAFE_INTEGER],
+  LWord: [0, Number.MAX_SAFE_INTEGER],
+};
 function integerStart(type, value) {
   const token = /^(?:([A-Z]+)#)?([+-]?\d(?:_?\d)*|(?:2|8|10|16)#[A-F0-9](?:_?[A-F0-9])*)$/i.exec(value);
   if (!token) return undefined;
   const prefix = token[1]?.toUpperCase();
-  const alias = { Byte: 'B', Word: 'W', DWord: 'DW' }[type];
+  const alias = { Byte: 'B', Word: 'W', DWord: 'DW', LWord: 'LW' }[type];
   if (prefix && prefix !== type.toUpperCase() && prefix !== alias) return undefined;
-  const [min, max] = RANGES[type];
+  const [min, max] = START_RANGES[type];
   let n;
   try { n = litValue(O.lit(type, token[2].replace(/_/g, ''))); }
   catch { return undefined; } // Invalid digit for the specified radix.
@@ -113,7 +121,7 @@ function startValue(member) {
     if (initial === undefined) throw new Error('invalid Bool StartValue');
     return initial;
   }
-  if (Object.hasOwn(RANGES, type)) {
+  if (Object.hasOwn(START_RANGES, type)) {
     const initial = integerStart(type, value);
     if (initial === undefined) throw new Error('invalid ' + type + ' StartValue');
     return initial;
