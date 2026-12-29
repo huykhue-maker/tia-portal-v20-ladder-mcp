@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BJ · Logic trên LWord và ULInt
+
+W_AND, W_OR và W_XOR trên LWord và ULInt dùng BigInt tạm thời cho mọi toán hạng, tránh ép xuống 32 bit. Mô hình chỉ nhận số nguyên không âm trong miền an toàn của Number. Các phép này không tạo thêm bit cao hơn bit cao nhất đang có nên kết quả vẫn biểu diễn chính xác trong miền đó.
+
 ## BI · Dịch bit LWord và ULInt
 
 SHL và SHR trên LWord và ULInt dùng BigInt tạm thời. SHL bỏ bit vượt bề rộng 64 trước khi kiểm miền an toàn. SHR chèn 0 từ bên trái. Dịch từ 64 vị trí cho 0. Đầu vào, số vị trí và kết quả phải là số nguyên không âm trong miền an toàn của Number. Chưa mở rộng cho LInt có dấu.

@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R23 · BJ
+
+Kế thừa [BI](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/fe0cd1bdf77b482b98a6d213a319347b7b430d6b) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BJ giữ bit cao khi mô phỏng W_AND, W_OR và W_XOR trên LWord và ULInt. Chạy `node tests/wide_logic.js` và `npm run test:offline`. Tiếp theo kiểm phép dịch số nguyên có dấu LInt. Chưa kiểm trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R22 · BI
 
 Kế thừa [BH](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/f50b1653ae2f800374680c0376cfa90d005552ea) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BI giữ bit cao khi dịch LWord và ULInt. Chạy `node tests/wide_shift.js` và `npm run test:offline`. Tiếp theo kiểm phép logic W_AND, W_OR và W_XOR trên LWord. Chưa kiểm trên Siemens.

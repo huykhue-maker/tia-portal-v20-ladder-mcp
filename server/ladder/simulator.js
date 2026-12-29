@@ -100,6 +100,21 @@ const START_RANGES = {
   ULInt: [0, Number.MAX_SAFE_INTEGER],
   LWord: [0, Number.MAX_SAFE_INTEGER],
 };
+function unsignedWideLogic(fn, type, values) {
+  // Nonnegative safe integers use at most 53 bits. AND/OR/XOR cannot add
+  // higher bits, so conversion back to Number is exact.
+  const operands = values.map(value => {
+    if (!Number.isSafeInteger(value) || value < 0) throw new Error('unsafe ' + type + ' operand in ' + fn);
+    return BigInt(value);
+  });
+  switch (fn) {
+    case 'W_AND': return Number(operands.reduce((a, b) => a & b));
+    case 'W_OR': return Number(operands.reduce((a, b) => a | b));
+    case 'W_XOR': return Number(operands.reduce((a, b) => a ^ b));
+    default: throw new Error('unsupported wide logic ' + fn);
+  }
+}
+
 function unsignedWideShift(fn, type, input, count) {
   if (!Number.isSafeInteger(input) || input < 0 || !Number.isSafeInteger(count) || count < 0) {
     throw new Error('unsafe ' + type + ' shift operand');
@@ -464,7 +479,9 @@ class Simulator {
           const type = a.type || this.types(a.dst) || (isBit ? 'Word' : (values.every(Number.isInteger) ? 'Int' : 'Real'));
           const bitMask = type === 'Byte' ? 0xFF : (type === 'Word' ? 0xFFFF : 0xFFFFFFFF);
           let r;
-          if ((type === 'LInt' || type === 'ULInt') && /^(ADD|SUB|MUL|DIV|MOD)$/.test(a.fn)) {
+          if (isBit && (type === 'LWord' || type === 'ULInt')) {
+            r = unsignedWideLogic(a.fn, type, values);
+          } else if ((type === 'LInt' || type === 'ULInt') && /^(ADD|SUB|MUL|DIV|MOD)$/.test(a.fn)) {
             if ((a.fn === 'DIV' || a.fn === 'MOD') && y === 0) eno = false;
             else r = wideMath(a.fn, type, values);
           } else switch (a.fn) {
