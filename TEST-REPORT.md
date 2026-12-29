@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R34 · BR · Tên kiểu XML và bình phương
+
+[Ca tổng hợp](tests/arithmetic_spelling.js) dùng XML V16 và V20. BQ báo đạt nhầm 150 ca cần từ chối và sai 20 trong 46 đối chứng. Ví dụ, khi ghi INT thay cho Int, ADD(1, X) nhận X bằng 1,5 và DIV(7, 2) cho 3,5. SQR kiểu Int cắt bình phương của 1,5 còn 2. BR từ chối đủ 150 ca, gồm cả bình phương 64 bit vượt miền an toàn, và giữ đúng 46 đối chứng.
+
+Linux, Node 24.22.3. Đạt 98 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi, không báo sai 14 đối chứng và đạt 10/10 phép dò. Hai suite inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Chưa thử với Siemens.
+
 ## R33 · BQ · Trị tuyệt đối và giới hạn
 
 [Ca tổng hợp](tests/abs_limit_input.js) dùng XML V16 và V20, 12 kiểu nguyên. BP báo đạt nhầm 204 trong 222 ca sai. Ví dụ, ABS kiểu Int cho 1 khi X bằng 1,5 và LIMIT(0, X, 3) nhận cả X vượt miền Int vì kết quả sau giới hạn là 3. BQ báo lỗi đầu vào ở đủ 222 ca. Cả 104 đối chứng hợp lệ đều đạt, gồm kiểm EN tắt, hai cận bằng nhau hoặc đảo thứ tự, Real và LReal.

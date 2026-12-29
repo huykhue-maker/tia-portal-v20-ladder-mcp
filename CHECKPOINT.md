@@ -80,3 +80,7 @@ Từ BO 5424fee đã xác minh trên GitHub, `node tests/math_input.js` tái hi�
 ## BQ · R33 · 29/12/2026
 
 Từ BP c984245 đã xác minh trên GitHub, `node tests/abs_limit_input.js` tái hiện 204 ca đạt nhầm. BQ chặn 222 ca sai và giữ đúng 104 đối chứng. Đạt 97 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## BR · R34 · 29/12/2026
+
+Từ BQ ff0d7a7 đã xác minh trên GitHub, `node tests/arithmetic_spelling.js` tái hiện 150 ca đạt nhầm và 20 đối chứng sai. BR chặn đủ 150 ca và giữ đúng 46 đối chứng. Đạt 98 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

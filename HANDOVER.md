@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R34 · BR
+
+Kế thừa [BQ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/ff0d7a7f3923ab955799057bbe5b60fd98cafed7) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BR thống nhất cách đọc tên kiểu số học trong XML và kiểm đầu vào cùng kết quả SQR nguyên. Chạy `node tests/arithmetic_spelling.js`, `node tests/math_input.js` và `npm run test:offline`. Tiếp theo kiểm nhóm logic và dịch bit. Với XML V20 ghi WORD thay cho Word, W_AND và SHL vẫn từ chối đầu vào 1 hợp lệ. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R33 · BQ
 
 Kế thừa [BP](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c9842453302c7370ab1a9328f4f74f1c9e7821e3) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BQ kiểm đầu vào số nguyên ở ABS và cả ba chân LIMIT, kể cả khi tên kiểu viết hoa hoặc viết thường trong XML. Chạy `node tests/abs_limit_input.js`, `node tests/math_input.js` và `npm run test:offline`. Tiếp theo kiểm kiểu XML viết hoa ở ADD, SUB và MUL, cùng trường hợp SQR nhận biến có phần lẻ. Chưa đối chiếu với Siemens.

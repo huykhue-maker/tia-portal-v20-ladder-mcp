@@ -100,6 +100,11 @@ const START_RANGES = {
   ULInt: [0, Number.MAX_SAFE_INTEGER],
   LWord: [0, Number.MAX_SAFE_INTEGER],
 };
+function arithmeticType(type) {
+  // Keep canonical types on the fast path for repeated scans.
+  if (!type || Object.hasOwn(START_RANGES, type) || type === 'Real' || type === 'LReal') return type;
+  return C.dataType(type) || type;
+}
 function wordLogic(fn, type, values) {
   // Signed operands stay sign-extended. Recover bit 31 for unsigned outputs.
   // For 64-bit types, avoid JavaScript's implicit truncation to 32 bits.
@@ -499,7 +504,7 @@ class Simulator {
             const r = wordLogic(a.fn, type, values);
             return this.next(a, this.storeNumber(a.dst, r, type, a.fn, f), f);
           }
-          const declared = a.type || this.types(a.dst);
+          const declared = arithmeticType(a.type || this.types(a.dst));
           const values = Object.hasOwn(START_RANGES, declared)
             ? inputs.map(op => this.integerInput(op, f, declared, a.fn, 'arithmetic'))
             : inputs.map(op => num(this.read(op, f)));
@@ -560,8 +565,10 @@ class Simulator {
         let eno = rlo;
         if (rlo) {
           const declared = a.type || this.types(a.dst) || 'Real';
-          const type = a.fn === 'ABS' ? C.dataType(declared) || declared : declared;
-          const x = a.fn === 'ABS' && Object.hasOwn(START_RANGES, type)
+          const typed = a.fn === 'ABS' || a.fn === 'SQR';
+          const type = typed ? arithmeticType(declared) : declared;
+          const integerUnary = typed && Object.hasOwn(START_RANGES, type);
+          const x = integerUnary
             ? this.integerInput(a.src, f, type, a.fn, 'arithmetic')
             : num(this.read(a.src, f));
           let r;
@@ -573,7 +580,13 @@ class Simulator {
             case 'ACOS': if (x < -1 || x > 1) eno = false; else r = Math.acos(x); break;
             case 'ATAN': r = Math.atan(x); break;
             case 'SQRT': if (x < 0) eno = false; else r = Math.sqrt(x); break;
-            case 'SQR': r = x * x; break;
+            case 'SQR':
+              r = x * x;
+              // Narrow overflows use storeNumber's ENO path. Wide results must be exact.
+              if (integerUnary && !INTEGER.has(type) && !Number.isSafeInteger(r)) {
+                throw new Error('unsafe ' + type + ' result in SQR');
+              }
+              break;
             case 'ABS': r = Math.abs(x); break;
             case 'EXP': r = Math.exp(x); break;
             case 'LN': if (x <= 0) eno = false; else r = Math.log(x); break;

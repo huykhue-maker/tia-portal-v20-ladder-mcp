@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BR · Kiểu số học XML và SQR
+
+ADD, SUB, MUL, DIV, MOD, MIN, MAX và SQR dùng cùng quy tắc cho tên kiểu XML viết hoa hoặc thường. Ví dụ DIV(7, 2) kiểu INT cho 3 như Int. SQR nguyên kiểm đầu vào mỗi scan được kích hoạt. Nếu bình phương vượt miền 8, 16 hoặc 32 bit thì hạ ENO và giữ giá trị cũ. Với LInt, ULInt và LWord, kết quả ngoài miền số nguyên an toàn của Number gây lỗi để tránh lưu giá trị làm tròn. Real và LReal giữ phần lẻ. Đây là quy ước mô phỏng, chưa xác nhận trên Siemens.
+
 ## BQ · ABS và LIMIT
 
 Với kiểu số nguyên, ABS kiểm đầu vào và LIMIT kiểm cả hai cận cùng giá trị cần giới hạn trước khi tính. Mỗi scan có EN bật phải nhận giá trị nguyên trong miền mô phỏng, kể cả cận không quyết định kết quả. Dùng kiểu khai báo ở lệnh trước kiểu đích khi kiểm đầu vào. Chấp nhận các cách viết Int, INT, int. Hằng Bool và Time không thay cho số nguyên. Khi EN tắt, bỏ qua đầu vào. Khi hai cận hợp lệ nhưng cận dưới lớn hơn cận trên, LIMIT vẫn hạ ENO và giữ kết quả cũ. Đây là quy ước ngoại tuyến, chưa xác nhận trên Siemens.
