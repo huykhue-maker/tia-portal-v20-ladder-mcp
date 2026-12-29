@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R6 · AR · 07:20 ngày 29/12/2026 giờ Việt Nam
+
+[Mã AR đã kiểm tra](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/09d3252a8fc045fb2ebec749f07b4adee055d9ca) trên nhánh và PR nháp ở AQ. Giữ các quy tắc CALL của AQ, thêm [bài TON](START-HERE.md). Từ gốc kho chạy `node examples/timer/explore.js ton.html`, mở tệp mới, thử thêm lượt 6 rồi bỏ xung Cancel. Trình tạo chỉ xuất bài khi mô hình và đáp án khớp. Chạy `node tests/ton_explore.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 67 nhóm đạt, 0 lỗi, 1 nhóm bỏ qua vì thiếu TiaBridge.exe. Chưa xác nhận trên Siemens. Tiếp tục ba việc và prompt ở AQ. Không dùng hai phiên bản XML làm hai nguồn xác nhận độc lập.
+
 ## MCP TIA Portal · ASTRA 2 R6 · AQ · 07:19 ngày 29/12/2026 giờ Việt Nam
 
 [Nhánh research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Mã AP đã đối chiếu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/272eebd4843f8252575d91ef85e4dd1332d0d56e). Đối chiếu HEAD chứa bàn giao bằng git ls-remote trước khi sửa. Chưa hợp nhất.
