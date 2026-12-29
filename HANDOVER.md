@@ -1,5 +1,13 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R8 · AU
+
+Kế thừa [AT](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/58e4886d08a296f12b61b1f1bc35204c41514b4a). Sau push R7 đã đối chiếu nhánh research/mcp-autonomous-rd-v3 với [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AU ở nhánh cục bộ astra-r8.
+
+Nếu hai đầu ra cùng đích, tách biến nhận rồi quyết định rõ ở mạng sau. Kiểm bằng `node tests/call_alias.js`, `node tests/call_indexed.js`, `node tests/call_regions.js`, `node tests/call_generation.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 73 nhóm đạt, 1 bỏ qua, 0 lỗi.
+
+Tiếp theo kiểm ánh xạ tag tới địa chỉ tuyệt đối, giới hạn phép ghi slice trên 32 bit và trường hợp khối con thay đổi chỉ số toàn cục. Cần mẫu XML được phép dùng và đối chứng Siemens trước khi suy rộng quy tắc mô phỏng.
+
 ## MCP TIA Portal · ASTRA 2 R7 · AT
 
 Kế thừa AR ở f7ae5e7, đã đối chiếu với nhánh research/mcp-autonomous-rd-v3 và PR nháp #5 trước khi sửa. Khi nạp dự án, kiểm hướng chân CALL với giao diện khối đích. Khi đọc mạng, dừng nếu CallInfo có nhiều Instance. Chạy `node tests/call_direction.js`, `node tests/call_instance.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 70 nhóm đạt, 1 bỏ qua vì thiếu bridge biên dịch, 0 lỗi.

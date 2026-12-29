@@ -6,6 +6,7 @@
 const { E, ser } = require('./xml');
 const C = require('./catalog');
 const O = require('./operand');
+const { checkCallWrites } = require('./call_writes');
 
 const FLG_NS = 'http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v5';
 class GenError extends Error { constructor(msg, code) { super(msg); this.name = 'GenError'; this.code = code || 'E_GEN'; } }
@@ -395,6 +396,7 @@ class Gen {
     if (cat.version) attrs.Version = cat.version;
     this.items.push(E('Call', { UId: uid }, [E('CallInfo', attrs, info)]));
     this.connect(srcs, this.pin(uid, 'en', 'dst'));
+    const writes = [];
     for (const k of Object.keys(a.args)) {
       const p = cat.params.find(x => x.name.toLowerCase() === k.toLowerCase());
       if (!p) throw new GenError('Block "' + a.name + '" has no parameter "' + k + '". Parameters: ' + cat.params.map(x => x.name + ':' + x.section).join(', '), 'E_CALL');
@@ -402,10 +404,13 @@ class Gen {
       if (p.section === 'Input') this.paramPin(P, this.pin(uid, p.name, 'dst'), p.type);
       else {
         if (P.v !== 'op') throw new GenError('Parameter ' + k + ' of "' + a.name + '" is ' + p.section + '; give it a variable', 'E_CALL');
+        writes.push({ pin: p.name, op: P.op });
         if (p.section === 'InOut') this.bind(P.op, this.pin(uid, p.name, 'dst'), 'read');
         else this.bind(P.op, this.pin(uid, p.name, 'src'), 'write');
       }
     }
+    try { checkCallWrites(a.name, writes, ''); }
+    catch (error) { throw new GenError(error.message, 'E_CALL'); }
     return this.nextFlows(a, this.pin(uid, 'eno', 'src'));
   }
 

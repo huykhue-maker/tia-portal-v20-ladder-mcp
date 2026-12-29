@@ -11,6 +11,7 @@ const S = require('./simulator');
 const X = require('./xml');
 const AST = require('./ast');
 const O = require('./operand');
+const { checkCallWrites } = require('./call_writes');
 const { compareCase, formatDifference } = require('./project_compare');
 const { formatHtmlReport } = require('./report_html');
 const { createSymbols, membersOf, validateOperand, acceptsValue } = require('./project_symbols');
@@ -100,6 +101,11 @@ function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [],
           throw new Error(where + 'CALL ' + target + '.' + pin.name + ' declares ' + pin.section + ', expected ' + expected);
         }
       }
+      const writes = [];
+      for (const [pin, value] of Object.entries(call.args)) {
+        if (value.v === 'op' && pins.get(pin.toLowerCase()) !== 'Input') writes.push({ pin, op: value.op });
+      }
+      checkCallWrites(target, writes, where);
       visit(target);
     }
     active.delete(name);

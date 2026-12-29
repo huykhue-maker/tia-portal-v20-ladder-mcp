@@ -22,6 +22,10 @@ function test(root = path.resolve(__dirname, '..')) {
       portalVersion, name: 'Line', type: 'FB', interface: { Output: [{ name: 'Lamp', type: 'Bool' }] },
       networks: [{ dsl: 'CALL("FC_Test", Ready=#Lamp' + inst + ')' }],
     }, { callCatalog: { FC_Test: { blockType: 'FC', params: [param('Ready'), ...extra] } } }).xml;
+    for (const section of ['Output', 'InOut', 'Return']) {
+      reject(() => build([param('Second', section)], ', Second=#Lamp'), /overlapping CALL writes/);
+    }
+    assert(build([param('Sense', 'Input')], ', Sense=#Lamp'));
     const xml = build([]);
     assert(B.readBlock(xml).networks[0].editable);
     for (const name of ['en', 'ENO', 'iNsT', 'ready']) {
@@ -31,7 +35,7 @@ function test(root = path.resolve(__dirname, '..')) {
     reject(() => build([], ', inst="DB_Unit"'), /cannot take an instance/);
   }
   if (require.main === module) console.log(cases);
-  assert.deepEqual(cases, { accepted: 0, rejected: 16 });
+  assert.deepEqual(cases, { accepted: 0, rejected: 22 });
 }
 if (require.main === module) test(process.argv[2] && path.resolve(process.argv[2]));
 module.exports = test;

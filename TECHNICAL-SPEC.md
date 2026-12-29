@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R8 · Nhiều chân ghi trong một CALL
+
+Khi sinh XML hoặc nạp dự án, so các đích Output, InOut và Return trong từng lời gọi. Mỗi tên toán hạng được so không phân biệt hoa thường. Đích nguyên biến chiếm toàn miền của biến. Slice dùng khoảng bit nửa mở, địa chỉ tuyệt đối dùng vùng và độ lệch bit. Chỉ số động còn được tính sau khi chạy khối con, trước khi ghi trả bất kỳ chân nào. Hai đích giao nhau gây lỗi. Hai CALL riêng vẫn thực hiện theo thứ tự mạng. Một Input có thể đọc cùng đích với một Output.
+
+Quy tắc bảo thủ của mô hình ngoại tuyến. Chưa chứng minh ánh xạ giữa tên và địa chỉ phần cứng, tương đương với Siemens hay ngữ nghĩa truyền tham chiếu. Kiểm tại thời gian chạy không hoàn tác tác động trước đó của khối con. Không dùng kết quả ca lỗi.
+
 ## R7 · Đối chiếu CALL trước mô phỏng
 
 Bộ đọc đánh dấu mạng không đầy đủ nếu một CallInfo có nhiều con Instance trực tiếp. Bộ nạp dự án so mọi Parameter đã khai báo, kể cả chân chưa nối, với callEntryFromInterface của khối đích. Tên không phân biệt hoa thường, Section phải khớp chính xác ở cả hai chế độ strictSymbols. Từ chối tên đích trùng, tên lạ và Return kiểu Void. Phép so này cần cả hai khối. Đọc riêng một tệp chưa xác nhận hướng chân. Chưa kiểm tương thích kiểu dữ liệu, đủ tham số bắt buộc hay mọi ràng buộc Instance của Siemens.

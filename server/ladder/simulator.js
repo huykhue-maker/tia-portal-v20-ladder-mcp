@@ -7,6 +7,7 @@
 const D = require('./dsl');
 const { OutputEvidence } = require('./output_evidence');
 const O = require('./operand');
+const { checkCallWrites } = require('./call_writes');
 const C = require('./catalog');
 
 const RANGES = {
@@ -665,11 +666,16 @@ class Simulator {
       child.locals.set(O.text(O.local([pin])), this.paramVal(a.args[k], f));
     }
     this.runFlows(callee.flows, child);
-    for (const k of Object.keys(a.args)) {
-      const P = a.args[k];
+    // Resolve every destination before copying back. A sibling output may
+    // itself be an array index, so resolving during writes is order-dependent.
+    const writes = [];
+    for (const [k, arg] of Object.entries(a.args)) {
       const pin = [...(callee.outputs || []), ...(callee.inouts || [])].find(name => name.toLowerCase() === k.toLowerCase());
-      if (P.v === 'op' && pin) this.write(P.op, child.locals.get(O.text(O.local([pin]))), f);
+      if (arg.v === 'op' && pin) writes.push({ pin, op: this.resolveOperand(arg.op, f) });
     }
+    const site = this.currentNetwork;
+    checkCallWrites(a.name, writes, site ? site.block + ' NW' + site.network + ' scan ' + (this.scans + 1) + ': ' : '');
+    for (const { pin, op } of writes) this.write(op, child.locals.get(O.text(O.local([pin]))), f);
     return this.next(a, true, f);
   }
   runFlows(flows, f) {

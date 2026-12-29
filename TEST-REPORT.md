@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R8 · AU · Thứ tự ghi trả của CALL
+
+Trên AT, 24 cặp XML cùng đích đổi chân thắng khi chỉ đảo thứ tự Parameter. [Thử lại](tests/call_alias.js) với FC/FB, Output và InOut, V16/V20 tự tạo, strictSymbols bật/tắt, cả biến thể khác hoa thường. AU từ chối 96/96 mẫu mơ hồ, giữ 72/72 đối chứng gồm hai biến khác nhau, dùng chung Input với Output và hai lời gọi riêng. Có thể chạy với đối số là thư mục trích AT để thấy kiểm thử thất bại. [Trình tạo](tests/call_generation.js) chặn thêm sáu biến thể Output, InOut và Return.
+
+[Ma trận chỉ số](tests/call_indexed.js) dùng hai đầu ra trái nhau và chín cặp chỉ số từ -1 đến 1. AT báo đạt cả chín khi chỉ nhìn giá trị sau cùng. AU báo lỗi ba cặp trùng, sáu cặp khác đạt, cả khi bật và tắt trace. Nếu một đầu ra đổi I từ 0 sang 1, đầu kia ghi A[0] trong cả hai thứ tự tham số. [Kiểm miền ghi](tests/call_regions.js) đối chiếu 6.561 cặp với tập bit liệt kê độc lập, gồm các lát cắt trong 32 bit và địa chỉ tuyệt đối. Đây là kiểm bộ so miền, chưa chứng minh dữ liệu PLC thực.
+
+Linux Node 24, 73 nhóm đạt, 0 lỗi, bỏ qua một nhóm codec PLCSIM cần bridge biên dịch.
+
 ## R7 · AS · Khi Lamp đúng dù khai báo sai
 
 Với Node 24.22.3 trên Linux, [bài đổi hướng](tests/call_direction.js) chạy FC và FB, XML V16 và V20 tự tạo, strictSymbols bật và tắt. Mỗi tổ hợp có hai chân và ba hướng sai cho mỗi chân. Ở AR, cả 48 biến thể vẫn cho Lamp đúng khi Start bật rồi tắt. Chạy lại bằng `node tests/call_direction.js /đường/dẫn/bản-AR` với thư mục server trích từ f7ae5e7. Kiểm thử cố ý báo lỗi trên AR. Ở AS cả 48 dừng trước mô phỏng, đủ 8 đối chứng khác hoa thường đạt.
