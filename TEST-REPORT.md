@@ -1,5 +1,10 @@
 # Kết quả thực nghiệm
 
+## R21 · BH · Số học 64 bit
+
+[Kiểm XML tự tạo](tests/wide_math.js) trên LInt và ULInt. BG bỏ lọt sáu ca cộng, trừ và nhân vượt miền hỗ trợ. BH chặn cả sáu và hai ca nhân ba thừa số có kết quả trung gian vượt miền rồi nhân 0. Bảy đối chứng kiểm biên trên, thương nguyên, phần dư và phép chia số âm.
+Ngoại tuyến đạt 90 nhóm, bỏ qua một nhóm cần cầu nối đã biên dịch, không lỗi.
+
 ## R20 · BG · Hằng 64 bit trên mạng LAD
 
 [Kiểm MOVE](tests/wide_literals.js) trên XML tự tạo cho ba kiểu LInt, ULInt và LWord. BF không báo lỗi đọc ở cả chín ca vượt miền an toàn, kể cả 9007199254740993 có thể bị làm tròn xuống 9007199254740992. BG báo lỗi cả chín và giữ sáu đối chứng thập phân và hệ 16 tại biên trên an toàn.

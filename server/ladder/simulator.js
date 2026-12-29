@@ -100,6 +100,25 @@ const START_RANGES = {
   ULInt: [0, Number.MAX_SAFE_INTEGER],
   LWord: [0, Number.MAX_SAFE_INTEGER],
 };
+function wideMath(fn, type, values) {
+  const check = n => {
+    if (!Number.isSafeInteger(n) || (type === 'ULInt' && n < 0)) {
+      throw new Error('unsafe ' + type + ' result or operand in ' + fn);
+    }
+    return n;
+  };
+  // Check intermediate results too. Later terms can hide a loss of precision.
+  values.forEach(check);
+  switch (fn) {
+    case 'ADD': return values.reduce((a, b) => check(a + b));
+    case 'MUL': return values.reduce((a, b) => check(a * b));
+    case 'SUB': return check(values[0] - values[1]);
+    case 'DIV': return Number(BigInt(values[0]) / BigInt(values[1]));
+    case 'MOD': return Number(BigInt(values[0]) % BigInt(values[1]));
+    default: throw new Error('unsupported wide arithmetic ' + fn);
+  }
+}
+
 function integerStart(type, value) {
   const token = /^(?:([A-Z]+)#)?([+-]?\d(?:_?\d)*|(?:2|8|10|16)#[A-F0-9](?:_?[A-F0-9])*)$/i.exec(value);
   if (!token) return undefined;
@@ -434,7 +453,10 @@ class Simulator {
           const type = a.type || this.types(a.dst) || (isBit ? 'Word' : (values.every(Number.isInteger) ? 'Int' : 'Real'));
           const bitMask = type === 'Byte' ? 0xFF : (type === 'Word' ? 0xFFFF : 0xFFFFFFFF);
           let r;
-          switch (a.fn) {
+          if ((type === 'LInt' || type === 'ULInt') && /^(ADD|SUB|MUL|DIV|MOD)$/.test(a.fn)) {
+            if ((a.fn === 'DIV' || a.fn === 'MOD') && y === 0) eno = false;
+            else r = wideMath(a.fn, type, values);
+          } else switch (a.fn) {
             case 'ADD': r = values.reduce((sum, v) => sum + v); break;
             case 'SUB': r = x - y; break;
             case 'MUL': r = values.reduce((product, v) => product * v); break;

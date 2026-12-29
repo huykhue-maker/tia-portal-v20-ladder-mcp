@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R21 · BH
+
+Kế thừa [BG](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c871d60d6ad9f131665c1896442ecde995ada64b) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BH kiểm phép tính LInt và ULInt khi mô phỏng. Chạy `node tests/wide_math.js` và `npm run test:offline`. Tiếp theo kiểm phép dịch LWord có thể mất 32 bit cao. Chưa kiểm trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R20 · BG
 
 Kế thừa [BF](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/a983d28dcc2b4e4d55610f076ca6514f4f5ee4ec) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BG chặn hằng 64 bit ngoài miền số nguyên an toàn khi đọc toán hạng trong mô phỏng. Chạy `node tests/wide_literals.js` và `npm run test:offline`. Tiếp theo kiểm kết quả phép tính vượt miền an toàn. Chưa kiểm trên Siemens.

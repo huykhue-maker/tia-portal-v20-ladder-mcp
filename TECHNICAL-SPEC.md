@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BH · Số học LInt và ULInt
+
+ADD, SUB và MUL kiểm toán hạng và kết quả từng bước trong miền số nguyên an toàn. ULInt không nhận số âm. Mô phỏng dừng với lỗi nếu vượt miền hỗ trợ, kể cả khi nhân tiếp với 0. DIV và MOD dùng BigInt tạm thời để chia nguyên về phía 0 và lấy phần dư rồi chuyển lại thành Number. Chia cho 0 vẫn đặt ENO bằng 0.
+
 ## BG · Hằng trên mạng LAD
 
 Khi trình mô phỏng đọc toán hạng hằng kiểu LInt, ULInt hoặc LWord, áp dụng cùng quy tắc miền an toàn như giá trị khởi tạo BF. Kịch bản báo lỗi nếu hằng không biểu diễn được an toàn. Kiểm tra diễn ra khi đọc, chưa bao phủ nhánh không chạy hoặc kết quả tính toán.
