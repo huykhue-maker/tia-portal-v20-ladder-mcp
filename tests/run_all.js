@@ -129,6 +129,8 @@ async function main() {
   await test('Reject invalid and misplaced XML slice modifiers', require('./slice_xml'));
   await test('Preserve signed and unsigned widths after slice writes', require('./slice_signed'));
   await test('Use callee type for a sliced CALL output', require('./slice_frame'));
+  await test('Read signed array slices across index changes', require('./slice_array'));
+  await test('Validate entire strict index literals before simulation', require('./index_literals'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));

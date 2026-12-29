@@ -84,8 +84,7 @@ function createSymbols() {
             return { error: 'Unsupported array bounds [' + array[1] + ']' };
           }
           if (index.k !== 'lit') continue;
-          const radix = /^(2|8|16)#([\da-f_]+)$/i.exec(index.value);
-          const value = radix ? parseInt(radix[2].replaceAll('_', ''), Number(radix[1])) : Number(index.value.replaceAll('_', ''));
+          const value = O.indexLiteral(index);
           if (!Number.isSafeInteger(value)) return { error: 'Array index must be an integer' };
           if (value < Number(dim[1]) || value > Number(dim[2])) {
             return { error: 'Array index ' + value + ' outside ' + dim[1] + '..' + dim[2] };

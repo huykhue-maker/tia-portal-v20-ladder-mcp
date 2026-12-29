@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R11 · Hằng chỉ số mảng
+
+Trong dự án strictSymbols, dùng chung indexLiteral khi kiểm tĩnh và tính địa chỉ. Chấp nhận số thập phân có dấu hoặc số không dấu có tiền tố 2#, 8#, 10#, 16#. Mỗi dấu gạch dưới phải nằm giữa hai chữ số hợp lệ. Kiểm số nguyên an toàn của JavaScript và cận mảng riêng. Chưa kiểm miền giá trị theo độ rộng từng kiểu hằng. Quy tắc này không mở rộng cú pháp nhập chỉ số của DSL.
+
 ## R10 · Kiểu số sau khi ghi slice
 
 Trong strictSymbols, ghép các bit rồi diễn giải lại toàn biến theo kiểu khai báo ở khối đang chạy. SInt, Int và DInt dùng bù hai ở 8, 16 và 32 bit. Đọc phần cắt B, W, D vẫn cho mẫu bit không dấu. Không thay đổi phép gán toàn biến hay suy đoán dấu cho mô phỏng thiếu thông tin kiểu.

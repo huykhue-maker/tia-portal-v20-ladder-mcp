@@ -138,7 +138,7 @@ class Simulator {
       : f.name + ' @' + this.time + 'ms';
     for (const [compIdx, dims] of Object.entries(op.idx)) {
       resolvedIdx[compIdx] = dims.map(d => {
-        const value = this.read(d, f);
+        const value = f.validateIndex && d.k === 'lit' ? O.indexLiteral(d) : this.read(d, f);
         if (f.validateIndex && !Number.isSafeInteger(value)) {
           throw new Error(where + ': expected an initialized integer index ' + O.text(d) + ' in ' + O.text(op));
         }

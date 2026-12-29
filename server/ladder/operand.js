@@ -72,6 +72,17 @@ function text(op) {
   }
 }
 function key(op) { return text(op); }
+// Strict array indices use the same grammar at project load and at scan time.
+function indexLiteral(op) {
+  if (!/^(?:auto|U?(?:S|D|L)?Int|Byte|(?:D|L)?Word)$/i.test(op.type)) return NaN;
+  const match = /^(?:(2|8|10|16)#|([+-]))?([0-9a-f](?:_?[0-9a-f])*)$/i.exec(op.value);
+  if (!match) return NaN;
+  const radix = Number(match[1] || 10);
+  const digits = match[3].replaceAll('_', '');
+  for (const digit of digits) if (parseInt(digit, 16) >= radix) return NaN;
+  return (match[2] === '-' ? -1 : 1) * parseInt(digits, radix);
+}
+
 function isLocal(op) { return op && op.k === 'local'; }
 
 // Infer a basic type from a literal (null when not a literal)
@@ -81,4 +92,4 @@ function literalType(op) {
   return null;
 }
 
-module.exports = { local, global, lit, abs, text, key, isLocal, literalType, fmtName, parseSlice, sliceType, WIDTH_OF, DEFAULT_TYPE_OF_WIDTH, AREA_LETTER };
+module.exports = { indexLiteral, local, global, lit, abs, text, key, isLocal, literalType, fmtName, parseSlice, sliceType, WIDTH_OF, DEFAULT_TYPE_OF_WIDTH, AREA_LETTER };

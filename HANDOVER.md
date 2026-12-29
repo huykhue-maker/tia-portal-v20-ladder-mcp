@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R11 · AX
+
+Kế thừa [AW](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e9a4e4790fcaf8f8ae53769f6e57bd249927856a), đã đối chiếu research/mcp-autonomous-rd-v3 với [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AX kiểm toàn bộ hằng chỉ số mảng khi nạp dự án strictSymbols. Chạy `node tests/index_literals.js`, `node tests/slice_array.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 79 nhóm đạt, một nhóm bỏ qua, không lỗi.
+
+Tiếp theo đối chiếu giới hạn kiểu của hằng chỉ số với khai báo SInt và UInt. Kiểm đường đi từ XML qua DSL rồi sinh lại với cơ số khác 10. Chưa có xác nhận Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R10 · AW
 
 Kế thừa [AV](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/525ad6f8b5bc5ed63f67add34f854c4d39f121b0), đã xác minh R8 rồi R9 trên research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AW giữ dấu của SInt, Int và DInt sau khi ghi lát cắt trong dự án strictSymbols. Chạy `node tests/slice_signed.js`, `node tests/slice_frame.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 77 nhóm đạt, một nhóm bỏ qua, không lỗi.

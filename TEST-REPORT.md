@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R11 · AX · Kiểm chỉ số trước khi chạy
+
+Ở AW, khi MOVE không được cấp điện, 2#102 vẫn qua kiểm tĩnh vì parseInt chỉ đọc tiền tố hợp lệ. [Kiểm hằng XML](tests/index_literals.js) ở AX bật và tắt MOVE. Mỗi chế độ chặn chín chuỗi sai, ba kiểu sai và một giá trị ngoài cận. Sáu đối chứng mỗi chế độ đạt, gồm 1_0 và 2#10_10 cùng trỏ đến phần tử 10 khi bật.
+
+[Kiểm mảng có dấu](tests/slice_array.js) đối chiếu từng byte và toàn phần tử bằng Buffer, gồm SInt, Int, DInt, hai định dạng XML tự tạo, bật và tắt trace. Trên cả AW và AX, 72 chu kỳ đúng và phát hiện 24 kỳ vọng sai. Không phát hiện lỗi đổi chỉ số trong phạm vi đó.
+
+Linux Node 24, 79 nhóm đạt, 0 lỗi, bỏ qua codec PLCSIM cần bridge biên dịch. Chưa có đối chứng Siemens.
+
 ## R10 · AW · Giữ dấu sau khi ghi lát cắt
 
 [Ma trận kiểu số](tests/slice_signed.js) gồm 48 ca có dấu và 48 đối chứng không dấu trên XML V16 và V20 tự tạo. AV sai 40 ca có dấu. Ví dụ xoá bit 7 của SInt đang bằng −1 cho 4294967167 thay vì 127. AW đạt 96/96 khi so với kết quả tính bằng lũy thừa của hai và kiểm cả giá trị cuối. [Kiểm khối lồng](tests/slice_frame.js) ghi 128 vào byte cao của hai biến cùng tên. UInt ở khối gọi phải bằng 32768 và Int trong FC hoặc FB phải bằng −32768. AV cho cả hai bằng 32768. AW đạt cả hai cấu hình.
