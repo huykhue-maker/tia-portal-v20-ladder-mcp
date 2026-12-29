@@ -100,19 +100,21 @@ const START_RANGES = {
   ULInt: [0, Number.MAX_SAFE_INTEGER],
   LWord: [0, Number.MAX_SAFE_INTEGER],
 };
-function unsignedWideLogic(fn, type, values) {
-  // Nonnegative safe integers use at most 53 bits. AND/OR/XOR cannot add
-  // higher bits, so conversion back to Number is exact.
-  const operands = values.map(value => {
-    if (!Number.isSafeInteger(value) || value < 0) throw new Error('unsafe ' + type + ' operand in ' + fn);
-    return BigInt(value);
-  });
+function wordLogic(fn, type, values) {
+  // Signed operands stay sign-extended. Recover bit 31 for unsigned outputs.
+  // For 64-bit types, avoid JavaScript's implicit truncation to 32 bits.
+  const wide = type === 'LWord' || type === 'ULInt' || type === 'LInt';
+  const inputs = wide ? values.map(BigInt) : values;
+  let result;
   switch (fn) {
-    case 'W_AND': return Number(operands.reduce((a, b) => a & b));
-    case 'W_OR': return Number(operands.reduce((a, b) => a | b));
-    case 'W_XOR': return Number(operands.reduce((a, b) => a ^ b));
-    default: throw new Error('unsupported wide logic ' + fn);
+    case 'W_AND': result = inputs.reduce((a, b) => a & b); break;
+    case 'W_OR': result = inputs.reduce((a, b) => a | b); break;
+    case 'W_XOR': result = inputs.reduce((a, b) => a ^ b); break;
+    default: throw new Error('unsupported word logic ' + fn);
   }
+  if (type === 'DWord' || type === 'UDInt') return result >>> 0;
+  if (!Number.isSafeInteger(Number(result))) throw new Error('unsafe ' + type + ' logic result in ' + fn);
+  return Number(result);
 }
 
 function wideShift(fn, type, input, count) {
@@ -442,6 +444,23 @@ class Simulator {
     return true;
   }
 
+  // Do not let num() turn a Bool into 0/1 or bit operators narrow invalid inputs.
+  integerInput(op, f, type, fn, kind) {
+    if (!Object.hasOwn(START_RANGES, type)) throw new Error('unsupported ' + kind + ' input type ' + type);
+    let input;
+    if (op.k === 'lit') {
+      const sourceType = op.type === 'auto' ? type : C.dataType(op.type);
+      if (Object.hasOwn(START_RANGES, sourceType)) input = integerStart(sourceType, String(op.value));
+    } else {
+      input = this.read(op, f);
+    }
+    const [min, max] = START_RANGES[type];
+    if (!Number.isSafeInteger(input) || input < min || input > max) {
+      throw new Error('invalid ' + fn + ' ' + kind + ' input: expected ' + type + ' in simulator range');
+    }
+    return input;
+  }
+
   action(a, rlo, f) {
     switch (a.t) {
       case 'coil': {
@@ -473,15 +492,18 @@ class Simulator {
       case 'math': {
         let eno = rlo;
         if (rlo) {
-          const values = C.mathInputs(a).map(op => num(this.read(op, f)));
+          const inputs = C.mathInputs(a);
+          if (a.fn === 'W_AND' || a.fn === 'W_OR' || a.fn === 'W_XOR') {
+            const type = a.type || this.types(a.dst) || 'Word';
+            const values = inputs.map(op => this.integerInput(op, f, type, a.fn, 'logic'));
+            const r = wordLogic(a.fn, type, values);
+            return this.next(a, this.storeNumber(a.dst, r, type, a.fn, f), f);
+          }
+          const values = inputs.map(op => num(this.read(op, f)));
           const [x, y] = values;
-          const isBit = a.fn === 'W_AND' || a.fn === 'W_OR' || a.fn === 'W_XOR';
-          const type = a.type || this.types(a.dst) || (isBit ? 'Word' : (values.every(Number.isInteger) ? 'Int' : 'Real'));
-          const bitMask = type === 'Byte' ? 0xFF : (type === 'Word' ? 0xFFFF : 0xFFFFFFFF);
+          const type = a.type || this.types(a.dst) || (values.every(Number.isInteger) ? 'Int' : 'Real');
           let r;
-          if (isBit && (type === 'LWord' || type === 'ULInt')) {
-            r = unsignedWideLogic(a.fn, type, values);
-          } else if ((type === 'LInt' || type === 'ULInt') && /^(ADD|SUB|MUL|DIV|MOD)$/.test(a.fn)) {
+          if ((type === 'LInt' || type === 'ULInt') && /^(ADD|SUB|MUL|DIV|MOD)$/.test(a.fn)) {
             if ((a.fn === 'DIV' || a.fn === 'MOD') && y === 0) eno = false;
             else r = wideMath(a.fn, type, values);
           } else switch (a.fn) {
@@ -492,9 +514,6 @@ class Simulator {
             case 'MOD': if (y === 0) { eno = false; break; } r = x % y; break;
             case 'MIN': r = values.reduce((min, v) => Math.min(min, v)); break;
             case 'MAX': r = values.reduce((max, v) => Math.max(max, v)); break;
-            case 'W_AND': r = (values.reduce((acc, v) => (acc & (Math.trunc(v) >>> 0)) >>> 0, bitMask) & bitMask) >>> 0; break;
-            case 'W_OR': r = (values.reduce((acc, v) => (acc | (Math.trunc(v) >>> 0)) >>> 0, 0) & bitMask) >>> 0; break;
-            case 'W_XOR': r = (values.reduce((acc, v) => (acc ^ (Math.trunc(v) >>> 0)) >>> 0, 0) & bitMask) >>> 0; break;
             default:
           }
           if (eno) eno = this.storeNumber(a.dst, r, type, a.fn, f);
@@ -505,19 +524,7 @@ class Simulator {
         let eno = rlo;
         if (rlo) {
           const type = a.type || this.types(a.dst) || 'Word';
-          if (!Object.hasOwn(START_RANGES, type)) throw new Error('unsupported shift input type ' + type);
-          // Validate IN before any numeric coercion or narrowing, even when N is zero.
-          let input;
-          if (a.src.k === 'lit') {
-            const sourceType = a.src.type === 'auto' ? type : C.dataType(a.src.type);
-            if (Object.hasOwn(START_RANGES, sourceType)) input = integerStart(sourceType, String(a.src.value));
-          } else {
-            input = this.read(a.src, f);
-          }
-          const [min, max] = START_RANGES[type];
-          if (!Number.isSafeInteger(input) || input < min || input > max) {
-            throw new Error('invalid ' + a.fn + ' shift input: expected ' + type + ' in simulator range');
-          }
+          const input = this.integerInput(a.src, f, type, a.fn, 'shift');
           // gen.js binds N as UInt. Check it before JS can coerce a Bool,
           // truncate a fraction or use zero for a missing operand.
           const n = a.count.k === 'lit' && /^UInt$/i.test(a.count.type)

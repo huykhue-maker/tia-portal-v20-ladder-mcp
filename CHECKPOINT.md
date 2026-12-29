@@ -68,3 +68,7 @@ Từ BL 14ff9a3 đã xác minh trên GitHub, `node tests/shift_count.js` tái hi
 ## BN · R30 · 29/12/2026
 
 Từ BM e0961f4 đã xác minh trên GitHub, `node tests/shift_input.js` tái hiện 240 ca đạt nhầm. BN chặn 288 ca sai và giữ 192 đối chứng, đạt 94 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## BO · R31 · 29/12/2026
+
+Từ BN dfcbc3e đã xác minh trên GitHub, `node tests/logic_input.js` tái hiện 368 ca đạt nhầm. BO chặn 482 ca sai và giữ 288 đối chứng. Đạt 95 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

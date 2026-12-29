@@ -144,6 +144,7 @@ async function main() {
   await test('Preserve width and sign in integer shifts', require('./wide_shift'));
   await test('Reject invalid UInt shift counts before coercion', require('./shift_count'));
   await test('Validate shift inputs before narrowing', require('./shift_input'));
+  await test('Validate every word logic input and preserve signed results', require('./logic_input'));
   await test('Preserve high bits in unsigned 64-bit logic', require('./wide_logic'));
   await test('Distinguish UDT overrides from duplicate starts', require('./udt_start'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));

@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R31 · BO
+
+Kế thừa [BN](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/dfcbc3e21c62006360114b578e34bca3113793bf) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. W_AND, W_OR và W_XOR kiểm từng đầu vào và giữ dấu kết quả. Chạy `node tests/logic_input.js`, `node tests/wide_logic.js`, `node tests/shift_input.js` và `npm run test:offline`. Tiếp theo kiểm đầu vào của ADD, SUB và MUL khi biến có phần lẻ nhưng kiểu lệnh là số nguyên. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R30 · BN
 
 Kế thừa [BM](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e0961f41d6b5fccd997dbb748fb57c9d86a01843) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. SHL và SHR kiểm IN trước khi thu hẹp dữ liệu, kể cả khi N bằng 0. Chạy `node tests/shift_input.js`, `node tests/shift_count.js`, `node tests/wide_shift.js` và `npm run test:offline`. Tiếp theo kiểm việc ép đầu vào không hợp lệ ở W_AND, W_OR và W_XOR loại 8, 16 và 32 bit. Chưa có đối chứng Siemens.

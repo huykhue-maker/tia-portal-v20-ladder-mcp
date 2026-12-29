@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R31 · BO · Logic theo bit
+
+[Ca tổng hợp](tests/logic_input.js) dùng XML V16 và V20, 12 kiểu và ba phép W_AND, W_OR, W_XOR. BN báo đạt nhầm 368 trong 482 ca không hợp lệ, ví dụ W_OR(0, TRUE) cho 1. BN còn sai 30 trong 288 đối chứng hợp lệ, gồm W_OR(0, −1) trên SInt. BO chặn đủ 482 ca sai và giữ 288 đối chứng. Đã kiểm ba vị trí toán hạng, giá trị đổi giữa scan, đầu vào không ảnh hưởng kết quả và W_XOR trên LInt cho kết quả −2^53 ngoài miền mô phỏng.
+
+Linux và Node 24.22.3. Đạt 95 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi, không báo sai 14 đối chứng và đạt 10/10 phép dò. Hai suite inspection và typed-inspection đều đạt 3/3. Chưa thử với Siemens.
+
 ## R30 · BN · Miền của IN khi dịch
 
 [Ca tổng hợp](tests/shift_input.js) sử dụng 12 kiểu, XML V16 và V20, cả SHL lẫn SHR với N bằng 0. BM báo đạt nhầm 240 trong 288 ca sai khi so với giá trị đã ép kiểu. Ví dụ SHR(1.5, 0) trên SInt cho 1. BN chặn đủ 288 ca gồm TRUE, T#1ms, 1.5, hai giá trị vượt biên và biến chuyển từ 1 sang 1.5 ở scan thứ hai. Cả 192 đối chứng với hai đầu miền, hằng hệ 16 và biến đổi từ 1 sang 2 đều đạt. Với kiểu 64 bit, hai đầu miền là giới hạn biểu diễn an toàn của mô phỏng.

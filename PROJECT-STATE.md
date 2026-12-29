@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc BO, 29-12-2026.** Kiểm từng đầu vào và giữ dấu của phép logic theo bit. Đạt 95 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc BN, 29-12-2026.** Kiểm đầu vào IN của SHL và SHR trước khi dịch. Đạt 94 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc BM, 29-12-2026.** Kiểm miền số vị trí dịch trên 12 kiểu dữ liệu ở hai profile XML. Đạt 93 nhóm ngoại tuyến, một nhóm bỏ qua. Chưa thử trên Siemens. [Bàn giao hiện tại](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

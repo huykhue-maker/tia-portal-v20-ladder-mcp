@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BO · Logic theo bit
+
+Trước W_AND, W_OR và W_XOR, mô phỏng kiểm từng đầu vào ở mỗi scan được kích hoạt, kể cả khi các bit của nó không ảnh hưởng kết quả. Hằng phải là số nguyên hợp lệ. Giá trị phải thuộc miền kiểu của phép tính. Với số có dấu, kết quả giữ bit dấu. Với DWord và UDInt, đọc bit 31 theo quy ước không dấu. Mô hình dùng BigInt tạm thời cho logic 64 bit và báo lỗi khi đầu vào hoặc kết quả vượt miền số nguyên an toàn của Number. Đây là quy ước mô phỏng, chưa xác nhận các kiểu được hỗ trợ trên thiết bị thật.
+
 ## BN · Kiểm tra đầu vào phép dịch
 
 Với mỗi lần thực thi SHL hoặc SHR, IN phải là số nguyên trong miền kiểu dịch đã chọn. Hằng dùng cú pháp số nguyên và phải nằm trong miền kiểu của hằng. Với biến, mô phỏng kiểm giá trị tại scan đang chạy. Không tự đổi Bool thành 0 hoặc 1, cắt phần lẻ hay bỏ các bit cao của IN để cho vừa miền. Ca lỗi dừng trước khi ghi kết quả, kể cả với N bằng 0. Giới hạn mô phỏng 64 bit vẫn là các số nguyên JavaScript biểu diễn an toàn. Quy tắc giữ các bit thấp của kết quả SHL hợp lệ không đổi.
