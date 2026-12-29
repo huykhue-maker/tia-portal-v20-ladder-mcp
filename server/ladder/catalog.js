@@ -318,7 +318,7 @@ function callPins(params, label, report) {
   for (const p of params) {
     if (!p.name) { report('missing CALL parameter name ' + label); continue; }
     const key = p.name.toLowerCase();
-    if (pins.has(key)) report('ambiguous CALL parameter ' + label + '.' + p.name);
+    if (key === 'inst' || pins.has(key)) report('ambiguous CALL parameter ' + label + '.' + p.name);
     else pins.set(key, p.section);
     if (!['Input', 'Output', 'InOut', 'Return'].includes(p.section)) {
       report('unsupported CALL section ' + label + '.' + p.name + ' (' + p.section + ')');

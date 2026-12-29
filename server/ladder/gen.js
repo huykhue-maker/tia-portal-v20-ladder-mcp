@@ -380,6 +380,10 @@ class Gen {
     }
     const uid = this.nid();
     const info = [];
+    C.callPins(cat.params, a.name + '#' + uid, message => { throw new GenError(message, 'E_CALL'); });
+    if (cat.blockType === 'FC' && a.inst) {
+      throw new GenError('FC "' + a.name + '" cannot take an instance', 'E_CALL');
+    }
     if (cat.blockType === 'FB') {
       if (!a.inst) throw new GenError('CALL("' + a.name + '") is an FB: pass inst="InstanceDB" or inst=#MultiInstance', 'E_CALL');
       info.push(this.instanceNode(a.inst));
