@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>TON · Chọn chu kỳ để bắt lỗi</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:850px;padding:1rem;line-height:1.55;font-family:system-ui;color:#133d38;background:#f8f6ee}
+header,small{font-size:.88rem;color:#41645d}header{font-weight:750;letter-spacing:.08em}h1{font:normal clamp(2rem,6vw,3.3rem)/1.12 Georgia;margin:.55em 0}
+.flex{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}select,button{border:1px solid #35645d;background:white;color:inherit;border-radius:.5rem;padding:.6rem;font:inherit;min-height:44px}
+button:first-child{background:#15584f;color:white}select{margin-left:.3rem}
+fieldset{margin:1rem 0;border:1px solid #acc6bc;border-radius:1rem;padding:.75rem;min-width:0}legend{font-weight:bold}
+#choices{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem}
+#choices label{display:flex;align-items:center;justify-content:center;background:white;border-radius:.4rem;gap:.25rem;min-height:44px;border:1px solid #afc0b6}
+#choices label:has(:checked){border:2px solid #135852;background:#d4ede7}
+input{width:1.1rem;height:1.1rem;margin:0;accent-color:#135852}
+:focus-visible{outline:3px solid #bc4e16;outline-offset:2px}
+output{display:block;margin:1rem 0;padding:1rem;background:#153d38;color:white;border-radius:.7rem}
+.scroll{overflow-x:auto}table{width:100%;background:white;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #ccd9d4;padding:.38rem}thead{background:#d9e7e3}
+.diff{background:#ffead0;color:#66340b}.hit{box-shadow:inset 4px 0 #a0380f;font-weight:bold}
+small{display:block;margin:1rem 0}summary{font-weight:bold;cursor:pointer}
+@media(max-width:540px){#choices{grid-template-columns:repeat(4,1fr)}th,td{padding:.3rem .12rem;font-size:.9rem}}
+body{overflow-wrap:anywhere}.flex>*{min-width:0;max-width:100%}select{max-width:100%;margin:0}#choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.6rem),1fr))}#choices label{flex-wrap:wrap}.scroll{max-width:100%}
+</style>
+<header>LAD / TON　·　PT 200 ms</header>
+<h1>Kiểm lúc nào để bắt lỗi?</h1>
+<p>Request bật từ chu kỳ 1 đến 13 rồi tắt ở chu kỳ 14. Mạch A dùng tiếp điểm thường đóng Cancel trước TON. Mạch B thiếu tiếp điểm này. Chọn các chu kỳ để so Ready ở hai mạch.</p>
+<div class="flex">
+<label>Chu kỳ quét<select id="rate"></select></label>
+<label>Cancel bật một lần<select id="pulse"></select></label>
+</div>
+<fieldset><legend>Kiểm Ready cuối các chu kỳ</legend><div id="choices"></div></fieldset>
+<div class="flex"><button id="check">Kiểm lựa chọn</button><button id="all">Kiểm cả 14</button><button id="reset">Về ví dụ đầu</button></div>
+<output id="verdict" aria-live="polite"></output>
+<section id="answer" hidden>
+<p id="explain"></p>
+<p>✓ là lượt đã chọn. Dấu ≠ chỉ hai giá trị Ready khác nhau. ET là thời gian tích lũy của A theo mili giây. Đầu ra 1 nghĩa là bật.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Bảng chu kỳ"><table>
+<thead><tr><th>Lượt</th><th>ET</th><th>Ready<br>A</th><th>Ready<br>B</th><th>So</th></tr></thead>
+<tbody></tbody></table></div>
+</section>
+<details><summary>Cách đọc thời gian</summary>
+<p>Mô hình lấy thời điểm đầu chu kỳ để tính TON. Lần đầu đầu vào bật có ET bằng 0. Khi Cancel bật, A đặt ET về 0. Lượt kế tiếp bắt đầu đếm lại từ 0. Ready bật khi đã đủ 200 ms. B vẫn tiếp tục đếm khi Cancel bật.</p>
+<p>Ví dụ chu kỳ 50 ms, lượt 5 bắt đầu tại 200 ms và kiểm kết quả cuối lượt tại 250 ms. Đổi chu kỳ sang 80 ms để xem trường hợp 200 không chia hết cho thời gian quét.</p></details>
+<small>Hai bộ XML V16 và V20 tự tạo, cùng chạy trên mô hình nội bộ. Chưa xác nhận bằng Siemens. Không kết nối hay điều khiển thiết bị.</small>
+<noscript>Bật JavaScript để chọn chu kỳ và kiểm bài.</noscript>
+<script>
+const data=/*TRACES*/null;
+const el=id=>document.getElementById(id);
+if(data){
+ const {size,rates,reference,faulty}=data;
+ const rate=el('rate'),pulse=el('pulse'),boxes=[];
+ rates.forEach(n=>rate.add(new Option(n+' ms',n)));
+ pulse.add(new Option('Không bật',0));
+ for(let i=1;i<=size;i++){
+  if(i<size)pulse.add(new Option('Lượt '+i,i));
+  const label=document.createElement('label'),box=document.createElement('input');
+  box.type='checkbox';box.setAttribute('aria-label','Lượt '+i);
+  label.append(box,String(i));el('choices').append(label);boxes.push(box);
+ }
+ function invalidate(){
+  el('answer').hidden=true;
+  el('verdict').textContent='Đã chọn '+boxes.filter(b=>b.checked).length+' lượt. Bấm Kiểm lựa chọn để xem kết quả.';
+ }
+ function reset(){
+  rate.value='50';pulse.value='3';
+  boxes.forEach((b,i)=>b.checked=[0,7,13].includes(i));invalidate();
+ }
+ function show(){
+  const idx=rate.selectedIndex*size+Number(pulse.value);
+  const a=reference[idx],b=faulty[idx],ms=Number(rate.value);
+  const body=document.querySelector('tbody');body.replaceChildren();
+  const differences=[],hits=[];
+  if(!boxes.some(b=>b.checked)){invalidate();el('verdict').textContent='Chọn ít nhất một lượt.';return}
+  a.forEach((et,i)=>{
+   const left=+(et>=200),right=+(b[i]>=200),picked=boxes[i].checked;
+   const tr=body.insertRow();
+   if(left!==right){
+    differences.push(i+1);tr.classList.add('diff');
+    if(picked){hits.push(i+1);tr.classList.add('hit')}
+   }
+   for(const v of [(picked?'✓ ':'')+(i+1),et,left,right,left===right?'=':'≠'])tr.insertCell().textContent=v;
+  });
+  el('verdict').textContent=hits.length?'Phát hiện sai khác ở lượt '+hits.join(', ')+'.':
+   differences.length?'Bỏ sót lỗi. Ready giống nhau ở các lượt bạn chọn.':
+   'Không có lượt nào phân biệt được hai mạch. Thử bật Cancel.';
+  const n=differences[0];
+  el('explain').textContent=n?'Có thể bắt lỗi tại lượt '+differences.join(', ')+'. Lượt '+n+' bắt đầu tại '+((n-1)*ms)+' ms và được kiểm tại '+(n*ms)+' ms.':
+   'Không có xung Cancel nên thiếu tiếp điểm vẫn cho cùng đầu ra trên toàn bộ bài.';
+  el('answer').hidden=false;
+ }
+ document.addEventListener('change',invalidate);
+ el('check').onclick=show;
+ el('all').onclick=()=>{boxes.forEach(b=>b.checked=true);show()};
+ el('reset').onclick=reset;reset();
+}else document.body.textContent='Dùng node examples/timer/explore.js ton.html để tạo bài.';
+</script></html>

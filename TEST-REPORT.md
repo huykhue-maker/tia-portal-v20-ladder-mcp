@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R6 · AR · TON 200 ms với sáu chu kỳ quét
+
+[Trình tạo](examples/timer/explore.js) dùng lại khối start-delay và biến thể mất Cancel. Có 84 kịch bản, gồm sáu độ dài chu kỳ nhân 14 lựa chọn xung. Mỗi kịch bản chạy 14 chu kỳ cho hai mạch và hai kiểu XML tự tạo V16, V20. Tổng 4.704 chu kỳ mô hình. Đối chiếu ET và Ready với công thức theo số lượt từ lần khởi động gần nhất, dừng tạo tệp nếu lệch. [Kiểm lại](tests/ton_explore.js) bằng độ dài dãy đầu vào bật, kể cả 30, 80 và 125 ms khi PT không chia hết cho chu kỳ.
+
+Chromium ngoại tuyến chạy qua đủ 84 cấu hình bằng nút kiểm cả 14. 78 cấu hình có Cancel cho ít nhất một khác biệt, sáu đối chứng không xung cho cùng Ready ở cả hai mạch. Với xung ở lượt 3, thời gian quét 50 ms, chỉ lượt 5–7 phân biệt được hai mạch. Đầu lượt 5 là 200 ms, cuối lượt là 250 ms. Chữ 200% làm trang rộng 431 px trên màn hình 320 px ở lần thử đầu. Sau sửa, trang vừa 320 px ở cả hai cỡ chữ.
+
+Đây là đối chiếu nội bộ. Hai kiểu XML đi qua cùng một trình chạy. Chưa đo lịch quét biến thiên hoặc xác nhận thời gian trên PLC.
+
 ## R6 · CALL · AN → AO → AP · 29/12/2026
 
 Linux, Node 24.22.3, XML tự tạo. [Ca đọc](tests/call_pins.js) dùng cùng Start bật rồi tắt, kiểm Lamp cả hai chu kỳ trên FC và FB, mỗi loại ở V16 và V20. Có thể chạy `node tests/call_pins.js /đường/dẫn/bản-AN` với bản trích Git 84ecf9f để thấy kiểm thử thất bại như dự kiến.

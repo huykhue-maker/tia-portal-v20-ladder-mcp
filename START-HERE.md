@@ -1,5 +1,9 @@
 # Bắt đầu trên laptop
 
+## R6 · Chọn chu kỳ để bắt lỗi TON
+
+Dùng Node 24 từ gốc kho chạy `node examples/timer/explore.js ton.html` với tên tệp mới. Mở HTML bằng trình duyệt có JavaScript. Chọn **Kiểm lựa chọn**. Ba lượt 1, 8, 14 đều bỏ sót lỗi thiếu tiếp điểm Cancel. Thêm lượt 6 rồi kiểm lại. Đổi thời gian quét thành 80 ms và thử tắt xung Cancel. Khi hai mạch cho cùng đầu ra ở mọi lượt, hãy đổi đầu vào trước khi thêm điểm kiểm.
+
 ## R6 · Tại sao một mạng kiểm đúng đèn vẫn có thể sai?
 
 Tại gốc kho, dùng Node 24 chạy `node tests/call_pins.js`. Trong bài này Start bật rồi tắt, khối CopyBit sao chép Sense sang Ready và ghi Lamp. Hãy dự đoán việc thêm chân Readyy lên cùng dây mà không bỏ Ready có làm đèn đổi trạng thái không. Bản AN vẫn báo đạt vì chỉ đọc các tham số đã khai báo. R6 chặn ngay lúc đọc. Khi gặp “unsupported CALL pin”, so NameCon với các Parameter của đúng CallInfo theo UId. Tránh xóa dây chỉ để bài kiểm chạy được.

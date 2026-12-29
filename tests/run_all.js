@@ -115,6 +115,7 @@ async function main() {
   await test('Read-only XML wiring preserves exact pin groups, including blocked series coils', require('./wiring'));
   await test('Read single counter Q in simulation and keep alternate pins read-only', require('./counter_q'));
   await test('Check 42 counter exercises against the XML and edge counts', require('./counter_practice'));
+  await test('Verify TON pulse selection and onset across six scan periods and both XML profiles', require('./ton_explore'));
   await test('Reject lost timer pins and ambiguous timer or counter wires', require('./timer_pins'));
   await test('Reject conflicting named arguments and ambiguous CALL catalogs', require('./call_generation'));
   await test('Validate CALL pins against one unambiguous CallInfo', require('./call_pins'));
