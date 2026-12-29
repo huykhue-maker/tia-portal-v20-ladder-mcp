@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R13 · Chỉ số trong DSL và địa chỉ ghi trả
+
+DSL chấp nhận chỉ số nguyên an toàn theo cùng quy tắc chữ số với kiểm tĩnh, giữ nguyên cách viết. Suy ra DInt nếu vừa miền, tiếp đến UDInt nếu phù hợp, còn lại LInt. Khi kiểu hằng chỉ số của biến trong XML khác kiểu suy ra, giữ mạng ở chế độ chỉ đọc để tránh đổi kiểu khi sinh lại.
+
+Mỗi bảng ký hiệu lưu cận mảng đã phân tích theo chuỗi khai báo. Chỉ số thực tế vẫn được kiểm ở mỗi lần truy cập. CALL dùng lại địa chỉ vừa kiểm trong cùng lần ghi trả cho phần tử nguyên vẹn. Lát cắt vẫn đi qua bước đọc, sửa và ghi.
+
 ## R12 · Tra chân CALL và kiểm kiểu chỉ số
 
 Mỗi Simulator lập bảng ánh xạ tên chân cho từng lệnh CALL khi chạy lần đầu. Bảng tồn tại trong phiên mô phỏng, giả định giao diện đã giải mã không đổi. Vẫn đọc lại đầu vào, lấy đúng vùng nhớ của lần gọi và tính lại các đích có chỉ số trước khi ghi trả. Đích tĩnh chỉ cần kiểm chồng lấn một lần trong cùng phiên.

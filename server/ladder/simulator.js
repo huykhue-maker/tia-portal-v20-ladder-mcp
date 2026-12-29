@@ -139,7 +139,7 @@ class Simulator {
       : f.name + ' @' + this.time + 'ms';
     for (const [compIdx, dims] of Object.entries(op.idx)) {
       resolvedIdx[compIdx] = dims.map(d => {
-        const value = f.validateIndex && d.k === 'lit' ? O.indexLiteral(d) : this.read(d, f);
+        const value = d.k === 'lit' && (f.validateIndex || /^(DInt|UDInt|LInt)$/.test(d.type)) ? O.indexLiteral(d) : this.read(d, f);
         if (f.validateIndex && !Number.isSafeInteger(value)) {
           throw new Error(where + ': expected an initialized integer index ' + O.text(d) + ' in ' + O.text(op));
         }
@@ -256,7 +256,9 @@ class Simulator {
         return;
       }
     }
-    const key = this.resolveKey(op, f);
+    this.storeValue(op, v, f, this.resolveKey(op, f));
+  }
+  storeValue(op, v, f, key) {
     if (typeof v === 'number' && this.types(op) === 'Bool') v = v !== 0;
     this.mapOf(op, f).set(key, v);
     this.recordWrite(op, f, key);
@@ -714,7 +716,13 @@ class Simulator {
       checkCallWrites(a.name, writes, site ? site.block + ' NW' + site.network + ' scan ' + (this.scans + 1) + ': ' : '');
       plan.checked = true;
     }
-    for (const { key, op } of writes) this.write(op, child.locals.get(key), f);
+    for (const { key, op } of writes) {
+      const value = child.locals.get(key);
+      // Indexed destinations were already resolved and bounds-checked above.
+      // Slices still need the normal read-modify-write path.
+      if (op.idx && !op.slice) this.storeValue(op, value, f, this.bindOperand(op, op).key);
+      else this.write(op, value, f);
+    }
     return this.next(a, true, f);
   }
   runFlows(flows, f) {

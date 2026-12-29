@@ -1,5 +1,20 @@
 # Kết quả thực nghiệm
 
+## R13 · AZ · Chỉ số mảng và ghi trả CALL
+
+[Kiểm XML](tests/index_roundtrip.js) tái hiện AY chỉ đọc với 16#A. AZ sinh lại sáu cách viết của 10 trên V16 và V20 tự tạo, kiểm đầu ra bật và tắt ở cả hai chế độ strictSymbols. Giữ chế độ chỉ đọc cho các bản UInt có thể đổi kiểu. Bản sửa đầu giới hạn DInt làm hỏng đối chứng UDInt. Sau sửa, [40 đối chứng đạt và 44 ca ngoài miền bị chặn](tests/index_range.js).
+
+[Bài đo](benchmarks/scan/indexed.js) với 2.000 chu kỳ, strictSymbols bật, trace tắt, trung vị năm lượt sau hai lượt làm nóng. Chạy cùng tệp với đường dẫn gốc bản AY, sau đó chạy ngay trên AZ. Linux Node 24.22.3.
+
+| Đầu ra | Chỉ số | AY (ms) | AZ (ms) |
+|---|---|---:|---:|
+| 2 | Cố định | 31,62 | 18,80 |
+| 2 | Động | 28,57 | 23,89 |
+| 8 | Cố định | 102,57 | 59,30 |
+| 8 | Động | 94,24 | 53,38 |
+
+Thời gian phụ thuộc tải máy, chưa đo trên PLC. Tổng 81 nhóm đạt, 0 lỗi, bỏ qua codec PLCSIM cần bridge biên dịch.
+
 ## R12 · AY · Chi phí CALL và miền kiểu chỉ số
 
 [Bài đo](benchmarks/scan/call.js) chạy runProject với một FC sao chép các đầu vào Bool, đổi mẫu sau 1.000 chu kỳ và kiểm tất cả đầu ra sau mỗi nửa. Tổng 2.000 chu kỳ, strictSymbols bật, trace tắt. Linux Node 24.22.3, trung vị năm lượt sau hai lượt làm nóng. Chạy cùng tệp với tham số là thư mục chứa server trích từ AX, sau đó chạy không tham số cho AY.

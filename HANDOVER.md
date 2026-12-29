@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R13 · AZ
+
+Kế thừa [AY](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/6f6a6c7ef0c00d8888e01c713c0464d09983bd05), đã đối chiếu research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AZ giữ cách viết chỉ số DInt như 16#A khi sinh lại XML và giảm chi phí CALL với mảng. Chạy `node tests/index_roundtrip.js`, `node tests/index_range.js`, `node benchmarks/scan/indexed.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 81 nhóm đạt, một nhóm bỏ qua, không lỗi.
+
+Tiếp theo kiểm chỉ số lồng và biến DB toàn cục trong CALL khi đổi chữ hoa thường. Chưa xác nhận trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R12 · AY
 
 Kế thừa [AX](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/b7e0a6fde7e5c77d31c3504affcd330a5ce01137) đã đối chiếu với nhánh research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AY giảm chi phí tra chân CALL qua nhiều chu kỳ, kiểm miền kiểu của chỉ số mảng. Chạy `node benchmarks/scan/call.js`, `node tests/index_range.js`, `node tests/call_indexed.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 80 nhóm đạt, một nhóm bỏ qua, không lỗi.

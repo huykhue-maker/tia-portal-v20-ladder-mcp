@@ -43,6 +43,8 @@ function add(map, name, value, label) {
 function createSymbols() {
   const globals = new Map();
   const udts = new Map();
+  // Only cache declaration metadata. Each access still checks the actual indices.
+  const dimensions = new Map();
 
   function resolve(op, locals) {
     if (op.k === 'abs') return { type: op.type, op };
@@ -76,21 +78,28 @@ function createSymbols() {
       indexed = !!indices;
       if (indices) {
         if (!array) return { error: 'Cannot index ' + type };
-        const dims = array[1].split(',').map(dim => /^\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*$/.exec(dim));
-        if (dims.length !== indices.length) return { error: 'Expected ' + dims.length + ' array indices' };
-        for (const [d, index] of indices.entries()) {
-          const dim = dims[d];
-          if (!dim || !Number.isSafeInteger(Number(dim[1])) || !Number.isSafeInteger(Number(dim[2])) || Number(dim[1]) > Number(dim[2])) {
+        let dims = dimensions.get(array[1]);
+        if (!dims) {
+          dims = array[1].split(',').map(dim => {
+            const match = /^\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*$/.exec(dim);
+            return match && [Number(match[1]), Number(match[2])];
+          });
+          if (dims.some(dim => !dim || !dim.every(Number.isSafeInteger) || dim[0] > dim[1])) {
             return { error: 'Unsupported array bounds [' + array[1] + ']' };
           }
+          dimensions.set(array[1], dims);
+        }
+        if (dims.length !== indices.length) return { error: 'Expected ' + dims.length + ' array indices' };
+        for (const [d, index] of indices.entries()) {
+          const [lower, upper] = dims[d];
           if (index.k !== 'lit') continue;
           const value = O.indexLiteral(index);
           if (!Number.isSafeInteger(value)) return { error: 'Array index must be an integer' };
           if (!acceptsValue(index.type, value)) {
             return { error: 'Array index ' + value + ' outside ' + index.type + ' range' };
           }
-          if (value < Number(dim[1]) || value > Number(dim[2])) {
-            return { error: 'Array index ' + value + ' outside ' + dim[1] + '..' + dim[2] };
+          if (value < lower || value > upper) {
+            return { error: 'Array index ' + value + ' outside ' + lower + '..' + upper };
           }
         }
         type = array[2];

@@ -98,6 +98,16 @@ function readFlgNet(flg, opts) {
   opts = opts || {};
   const notes = [];
   const adaptations = [];
+  // The DSL infers the type of numeric subscripts. A text-only comparison
+  // cannot tell when regenerating XML would silently change a literal type.
+  function checkIndexTypes(op) {
+    for (const dims of Object.values(op.idx || {})) for (const d of dims) {
+      if (d.k === 'lit' && d.type.toLowerCase() !== O.indexType(O.indexLiteral(d)).toLowerCase()) {
+        adaptations.push('preserve array index type ' + d.type + ' in XML');
+      }
+      if (d.idx) checkIndexTypes(d);
+    }
+  }
   const parts = new Map();
   for (const group of ['Parts', 'Wires']) {
     if (X.kids(flg, group).length !== 1) notes.push('expected one ' + group + ' in FlgNet');
@@ -107,7 +117,11 @@ function readFlgNet(flg, opts) {
     const uid = el.attrs.UId;
     if (!uid) notes.push('missing UId on ' + el.name);
     if (parts.has(uid)) notes.push('duplicate UId ' + uid + ' in Parts');
-    if (el.name === 'Access') parts.set(uid, { uid, kind: 'access', op: readOperand(el, notes, opts.fcReturn) });
+    if (el.name === 'Access') {
+      const op = readOperand(el, notes, opts.fcReturn);
+      if (op.idx) checkIndexTypes(op);
+      parts.set(uid, { uid, kind: 'access', op });
+    }
     else if (el.name === 'Part') {
       const inst = X.kid(el, 'Instance');
       const negated = new Set(X.kids(el, 'Negated').map(n => n.attrs.Name));

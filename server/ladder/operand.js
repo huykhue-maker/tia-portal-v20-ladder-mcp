@@ -83,6 +83,12 @@ function indexLiteral(op) {
   return (match[2] === '-' ? -1 : 1) * parseInt(digits, radix);
 }
 
+function indexType(value) {
+  if (value >= -2147483648 && value <= 2147483647) return 'DInt';
+  if (value >= 0 && value <= 4294967295) return 'UDInt';
+  return 'LInt';
+}
+
 function isLocal(op) { return op && op.k === 'local'; }
 
 // Infer a basic type from a literal (null when not a literal)
@@ -92,4 +98,4 @@ function literalType(op) {
   return null;
 }
 
-module.exports = { indexLiteral, local, global, lit, abs, text, key, isLocal, literalType, fmtName, parseSlice, sliceType, WIDTH_OF, DEFAULT_TYPE_OF_WIDTH, AREA_LETTER };
+module.exports = { indexType, indexLiteral, local, global, lit, abs, text, key, isLocal, literalType, fmtName, parseSlice, sliceType, WIDTH_OF, DEFAULT_TYPE_OF_WIDTH, AREA_LETTER };

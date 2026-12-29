@@ -1,7 +1,7 @@
 'use strict';
 // Ladder DSL: tokenizer, parser (text -> AST) and canonical printer (AST -> text).
 
-const { local, global, lit, abs, text, parseSlice } = require('./operand');
+const { local, global, lit, abs, text, parseSlice, indexType, indexLiteral } = require('./operand');
 const C = require('./catalog');
 
 class DslError extends Error {
@@ -36,10 +36,16 @@ function tokenize(src) {
   function readIndexOperand() {
     skipWs();
     const pos0 = i;
-    let m;
-    if ((m = /^-?\d+/.exec(src.slice(i)))) {
-      i += m[0].length;
-      return lit('DInt', m[0]);
+    if (/[+\d-]/.test(src[i])) {
+      const token = /^[^\s,\]]+/.exec(src.slice(i))[0];
+      const op = lit('DInt', token);
+      const value = indexLiteral(op);
+      if (!Number.isSafeInteger(value)) {
+        throw new DslError('invalid array index (expected a safe integer)', src, pos0);
+      }
+      op.type = indexType(value);
+      i += token.length;
+      return op;
     }
     if (src[i] === '#') {
       i++;
