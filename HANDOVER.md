@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R26 · BL
+
+Kế thừa [BK](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/898ba2c7ab596f9bbc99000155e14401af0d6fe3) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BL sửa dịch số nguyên có dấu 8, 16 và 32 bit. Chạy `node tests/wide_shift.js` và `npm run test:offline`. Tiếp theo kiểm số vị trí dịch âm và không nguyên. Chưa kiểm trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R24 · BK
 
 Kế thừa [BJ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/ad75ece19c5fe35fde236862f9c7eaf061ef8f10) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BK mô phỏng dịch LInt với dấu và bề rộng 64 bit. Chạy `node tests/wide_shift.js` và `npm run test:offline`. Tiếp theo kiểm dịch phải các kiểu có dấu 8, 16 và 32 bit. Chưa kiểm trên Siemens.

@@ -5,7 +5,7 @@ const { runProject } = require('../server/ladder/project');
 
 function test() {
   let missed = 0;
-  for (const type of ['LWord', 'ULInt', 'LInt']) {
+  for (const type of ['LWord', 'ULInt', 'LInt', 'SInt', 'Int', 'DInt', 'USInt', 'UInt', 'UDInt']) {
     const run = (fn, args, expected) => {
       const xml = createBlockXml({ name: 'Line', type: 'FB',
         interface: { Output: [{ name: 'Q', type }] },
@@ -16,6 +16,22 @@ function test() {
           cases: [{ name: fn, steps: [{ run: 1, expect: { '#Q': expected } }] }] },
       }).cases[0];
     };
+    const width = { SInt: 8, Int: 16, DInt: 32 }[type.replace(/^U/, '')];
+    if (width) {
+      const signBit = 2 ** (width - 1);
+      const samples = type.startsWith('U') ? [
+        ['SHR', signBit, 1, signBit / 2], ['SHL', 1, width - 1, signBit],
+        ['SHR', signBit, width, 0],
+      ] : [
+        ['SHR', -7, 1, -4], ['SHR', -1, 0, -1], ['SHR', -3, width, -1],
+        ['SHR', -signBit, width + 1, -1], ['SHL', 1, width - 1, -signBit],
+        ['SHL', -2, 1, -4], ['SHL', -1, width, 0], ['SHR', 7, 1, 3],
+      ];
+      for (const [fn, value, count, expected] of samples) {
+        if (run(fn, [value, count], expected).status !== 'passed') missed++;
+      }
+      continue;
+    }
     const signed = type === 'LInt' ? [
       ['SHR', -7, 1, -4], ['SHR', -1, 0, -1], ['SHR', -2, 63, -1],
       ['SHR', -3, 64, -1], ['SHL', -1, 40, -(2 ** 40)],

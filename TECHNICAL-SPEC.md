@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BL · Dịch SInt, Int và DInt
+
+Mô hình ngoại tuyến mở rộng quy ước của BK xuống 8, 16 và 32 bit. SHR lặp bit dấu kể cả khi số vị trí bằng hoặc vượt bề rộng. SHL chỉ giữ các bit trong bề rộng đích, đọc kết quả theo bù hai. Dịch trái 1 đến vị trí bit dấu cho giá trị âm nhỏ nhất của kiểu tương ứng. Chưa đối chiếu trên thiết bị Siemens.
+
 ## BK · Dịch LInt có dấu
 
 Mô hình ngoại tuyến dùng dịch phải số học cho LInt. SHR chèn bit dấu, kể cả khi dịch từ 64 vị trí trở lên thì số âm cho −1. SHL bỏ các bit vượt bề rộng 64 rồi diễn giải theo bù hai có dấu. Dữ liệu đầu vào và kết quả phải thuộc miền số nguyên an toàn của Number. Quy ước này chưa được đối chiếu trên thiết bị Siemens.

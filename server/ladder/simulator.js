@@ -516,6 +516,15 @@ class Simulator {
           const x = Math.trunc(input) >>> 0;
           const n = Math.max(0, Math.trunc(count));
           const width = (type === 'Byte' || type === 'USInt' || type === 'SInt') ? 8 : ((type === 'Word' || type === 'UInt' || type === 'Int') ? 16 : 32);
+          if (type === 'SInt' || type === 'Int' || type === 'DInt') {
+            // Restore the sign after narrowing. Cap SHR so JS never wraps
+            // a count of 32 back to zero.
+            const pad = 32 - width;
+            const signed = (x << pad) >> pad;
+            const result = a.fn === 'SHR' ? signed >> Math.min(n, width - 1)
+              : n >= width ? 0 : ((x << n) << pad) >> pad;
+            return this.next(a, this.storeNumber(a.dst, result, type, a.fn, f), f);
+          }
           const mask = width === 8 ? 0xFF : (width === 16 ? 0xFFFF : 0xFFFFFFFF);
           const r = n >= width ? 0 : (a.fn === 'SHL' ? (((x << n) & mask) >>> 0) : (((x & mask) >>> n) >>> 0));
           eno = this.storeNumber(a.dst, r, type, a.fn, f);

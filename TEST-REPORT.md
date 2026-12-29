@@ -1,5 +1,10 @@
 # Kết quả thực nghiệm
 
+## R26 · BL · Dịch có dấu
+
+[Kiểm XML tự tạo](tests/wide_shift.js) bổ sung 24 ca SInt, Int và DInt cùng chín đối chứng không dấu. BK sai 18 ca, gồm dịch phải số âm và dịch trái vào bit dấu. BL đạt cả 33 ca mới và 31 ca 64 bit đã có.
+Ngoại tuyến đạt 92 nhóm, bỏ qua một nhóm cần cầu nối đã biên dịch, không lỗi.
+
 ## R24 · BK · Dịch LInt
 
 [Kiểm XML tự tạo](tests/wide_shift.js) bổ sung 15 ca LInt gồm bảy ca số âm. BJ sai 12 ca, trong đó SHR(−7, 1) mất dấu và SHL(1, 32) trả 0. BK đạt 15 ca mới và 16 ca LWord, ULInt trước đó. Mỗi kiểu có một ca phải báo lỗi khi dịch 1 sang trái 53 vị trí.
