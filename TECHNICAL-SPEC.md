@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R16 · Khởi tạo Bool và giá trị ghi đè
+
+Khi nạp dự án ngoại tuyến, mỗi Member trong giao diện chỉ có tối đa một StartValue trực tiếp. Hai khai báo riêng của kiểu UDT và biến dùng kiểu đó có thể có giá trị khác nhau. Bool nhận TRUE, FALSE, 1, 0 với tiền tố BOOL# tùy chọn, không phân biệt hoa thường. Dạng không hỗ trợ gây lỗi kèm tệp và tên biến khi nạp dự án. Đây là quy ước của mô hình ngoại tuyến.
+
 ## R15 · Khởi tạo mảng
 
 Khi giải mã Member có kiểu Array, ghi nhận StartValue trực tiếp hoặc lồng bên trong. Trong strictSymbols, từ chối truy cập có chỉ số đến mảng đó thay vì dùng 0 khi mô hình bỏ qua giá trị ban đầu. Quy tắc bảo thủ áp dụng cả khi kịch bản gán lại phần tử. Các mảng không được tham chiếu không cản trở đọc biến vô hướng khác. Mảng không có StartValue vẫn nhận init theo từng phần tử. Chưa giải mã danh sách giá trị hoặc quy ước của từng phiên bản Siemens.

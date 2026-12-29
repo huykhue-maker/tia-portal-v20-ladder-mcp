@@ -32,6 +32,21 @@ function* xmlDocuments(directory) {
   for (const file of xmlFiles(directory)) yield { name: path.relative(directory, file), file };
 }
 
+// Check the raw interface before parsing can discard a second StartValue.
+// A UDT default and an override belong to separate Member elements.
+function validateStarts(object) {
+  const sections = X.path(object, 'AttributeList/Interface/Sections');
+  if (!sections) return;
+  for (const member of X.descendants(sections, 'Member')) {
+    const starts = X.kids(member, 'StartValue');
+    if (!starts.length) continue;
+    if (starts.length > 1) throw new Error('multiple StartValue elements for ' + member.attrs.Name);
+    if (/^Bool$/i.test(member.attrs.Datatype) && S.boolStart(X.textOf(starts[0])) === undefined) {
+      throw new Error('invalid Bool StartValue for ' + member.attrs.Name);
+    }
+  }
+}
+
 function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [], label = directory }) {
   const reads = new Map();
   const dependencies = new Map();
@@ -49,6 +64,7 @@ function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [],
       if (!objects.length && tables.length) continue;
       if (objects.length > 1) throw new Error('Expected one block or UDT per XML document');
       const kind = objects[0]?.name;
+      if (kind) validateStarts(objects[0]);
       if (['SW.Blocks.GlobalDB', 'SW.Types.PlcStruct', 'SW.Blocks.InstanceDB'].includes(kind)) {
         const data = B.parseBlock(src, root);
         if (kind === 'SW.Types.PlcStruct') symbols.addUdt(data.name, data.interface);

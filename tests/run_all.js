@@ -137,6 +137,8 @@ async function main() {
   await test('Recheck nested DB indices across CALL scans', require('./call_db_index'));
   await test('Reject unsupported XML array defaults in strict projects', require('./db_array_start'));
   await test('Keep scalar DB defaults and explicit array values across watch modes', require('./db_watch'));
+  await test('Validate Bool starts before simulation', require('./bool_start'));
+  await test('Distinguish UDT overrides from duplicate starts', require('./udt_start'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));

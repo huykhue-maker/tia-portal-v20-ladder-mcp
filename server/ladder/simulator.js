@@ -87,9 +87,19 @@ function litValue(op) {
 }
 const isText = type => /^(W?String|W?Char)(?:\[|$)/i.test(type);
 
+function boolStart(value) {
+  const token = /^(?:BOOL#)?(TRUE|FALSE|1|0)$/i.exec(value);
+  return token ? /^(TRUE|1)$/i.test(token[1]) : undefined;
+}
+
 function startValue(member) {
   const type = C.dataType(member.type) || member.type;
   const value = String(member.startValue);
+  if (/^Bool$/i.test(type)) {
+    const initial = boolStart(value);
+    if (initial === undefined) throw new Error('invalid Bool StartValue');
+    return initial;
+  }
   if (isText(type)) {
     const text = /^(?:[A-Z]+#)?(['"])(.*)\1$/is.exec(value);
     return text ? text[2].replaceAll(text[1] + text[1], text[1]) : value;
@@ -1028,4 +1038,4 @@ function formatResults(r) {
   return out.join('\n');
 }
 
-module.exports = { Simulator, calls, buildProgram, runScenario, formatResults, parseTime, runScans, timeoutScans };
+module.exports = { boolStart, Simulator, calls, buildProgram, runScenario, formatResults, parseTime, runScans, timeoutScans };

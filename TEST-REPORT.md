@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R16 · BC · Giá trị đầu của biến Bool
+
+[Kiểm FB và GlobalDB](tests/bool_start.js) trên XML tự tạo V16 và V20 cho thấy BB đọc sai cả bốn ca BOOL#TRUE và nhận 32 mẫu sai hoặc trùng. BC đạt 32 đối chứng và chặn 32 mẫu sai. [Kiểm UDT](tests/udt_start.js) bật và tắt trace. BB nhận 16 khai báo trùng, kể cả trường hợp hai giá trị trái nhau. BC chặn cả 16, giữ tám đối chứng có giá trị mặc định và ghi đè hợp lệ, gồm false và 0.
+
+Linux Node 24.22.3, 87 nhóm đạt, không lỗi, bỏ qua một nhóm codec PLCSIM vì thiếu bridge biên dịch. Chưa kiểm trên thiết bị.
+
 ## R15 · BB · Giá trị ban đầu của DB
 
 [Hai mẫu XML tự tạo](tests/db_array_start.js) đặt phần tử đầu bằng TRUE, một mẫu dùng danh sách và một mẫu lồng StartValue trong Subelement. BA bỏ qua cả hai và cho phép kỳ vọng FALSE đạt sai 16 lần. BB chặn đủ 16 ca khi bật strictSymbols. 32 đối chứng đạt gồm đọc biến khác cùng DB và gán init từng phần tử trên mảng không có StartValue.

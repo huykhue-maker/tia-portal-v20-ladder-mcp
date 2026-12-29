@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R16 · BC
+
+Kế thừa [BB](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/9427947da1d2b1395cef71188b78c9a22380d299) đã đối chiếu với research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). BC kiểm StartValue trùng khi nạp dự án và đọc được BOOL#TRUE. Chạy `node tests/bool_start.js`, `node tests/udt_start.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 87 nhóm đạt, một nhóm bỏ qua, không lỗi.
+
+Tiếp theo kiểm hằng khởi tạo số nguyên vượt miền hoặc có tiền tố kiểu không khớp. Chưa kiểm với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R15 · BB
 
 Kế thừa [BA](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/48c618070d054bc8b82b590b74de0c7d2e468ddc) đã đối chiếu với research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). Với strictSymbols, BB dừng khi truy cập mảng có StartValue trong XML mà mô hình chưa hỗ trợ. Chạy `node tests/db_array_start.js`, `node tests/db_watch.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 85 nhóm đạt, một nhóm bỏ qua, không lỗi.
