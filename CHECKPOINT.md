@@ -92,3 +92,7 @@ Từ BR 45f93b8 đã xác minh trên GitHub, `node tests/bit_spelling.js` tái h
 ## BT · R36 · 29/12/2026
 
 Từ BS e9720bf đã xác minh trên GitHub, `node tests/conversion_spelling.js` tái hiện 504 ca sai trong 960 ca. BT đạt 960/960. Đạt 100 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## BU · R37 · 29/12/2026
+
+Từ BT 55e3761 đã xác minh trên GitHub, `node tests/conversion_input.js` tái hiện 576 ca đầu vào sai vẫn báo đạt. BU chặn đủ 576 ca và giữ đúng 240 đối chứng. Đạt 101 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

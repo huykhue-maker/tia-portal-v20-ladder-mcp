@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R37 · BU
+
+Kế thừa [BT](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/55e3761bd0517289344d499cb8394b046e51ebce) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BU kiểm kiểu nguồn của CONV và NORM_X. Chạy `node tests/conversion_input.js`, `node tests/conversion_spelling.js` và `npm run test:offline`. Tiếp theo kiểm hai cận SCALE_X theo kiểu đích. Với XML V20, `SCALE_X(0, 0.0, #X, #Q, Real, Int)` vẫn báo đạt khi cận trên X bằng 32768 và kỳ vọng Q bằng 0. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R36 · BT
 
 Kế thừa [BS](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e9720bfcc504fb661855f39b0df5a0e6507e26f4) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BT chuẩn hóa kiểu đích của nhóm chuyển đổi và kiểm kết quả nguyên 64 bit. Chạy `node tests/conversion_spelling.js`, `node tests/arithmetic_spelling.js` và `npm run test:offline`. Tiếp theo kiểm kiểu nguồn. Với XML V20 ghi SrcType Int, biến Real có giá trị 1,5 vẫn được CONV sang Real nhận và NORM_X từ 0 đến 3 trả 0,5. Chưa đối chiếu với Siemens.

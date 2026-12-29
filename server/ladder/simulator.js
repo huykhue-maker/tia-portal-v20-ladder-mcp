@@ -604,9 +604,12 @@ class Simulator {
             (info && info.dualType ? info.defDest : (a.srcType || (info && info.defSrc) || 'Real'));
           const destType = arithmeticType(declared);
           const integerDest = Object.hasOwn(START_RANGES, destType);
+          const srcType = arithmeticType(a.srcType);
+          const integerSrc = Object.hasOwn(START_RANGES, srcType);
           let r;
           if (a.fn === 'CONV') {
-            r = num(this.read(a.ins[0], f));
+            r = integerSrc ? this.integerInput(a.ins[0], f, srcType, a.fn, 'conversion')
+              : num(this.read(a.ins[0], f));
             if (integerDest) r = Math.round(r);
           } else if (a.fn === 'TRUNC') {
             r = Math.trunc(num(this.read(a.ins[0], f)));
@@ -617,7 +620,10 @@ class Simulator {
           } else if (a.fn === 'FLOOR') {
             r = Math.floor(num(this.read(a.ins[0], f)));
           } else if (a.fn === 'NORM_X') {
-            const mn = num(this.read(a.ins[0], f)), val = num(this.read(a.ins[1], f)), mx = num(this.read(a.ins[2], f));
+            // Normalize binds all three inputs to SrcType, even for a zero-width range.
+            const [mn, val, mx] = integerSrc
+              ? a.ins.map(op => this.integerInput(op, f, srcType, a.fn, 'conversion'))
+              : a.ins.map(op => num(this.read(op, f)));
             if (mx === mn) eno = false; else r = (val - mn) / (mx - mn);
           } else if (a.fn === 'SCALE_X') {
             const mn = num(this.read(a.ins[0], f)), val = num(this.read(a.ins[1], f)), mx = num(this.read(a.ins[2], f));

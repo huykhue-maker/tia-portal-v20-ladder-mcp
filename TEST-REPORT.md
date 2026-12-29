@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R37 · BU · Nguồn nguyên của CONV và NORM_X
+
+[Ca tổng hợp](tests/conversion_input.js) dùng XML V16 và V20, 12 kiểu nguyên và ba cách viết tên kiểu nguồn. Với SrcType Int và biến Real bằng 1,5, BT cho phép CONV sang Real và NORM_X từ 0 đến 3 trả 0,5. BT báo đạt nhầm 576 ca đầu vào sai. BU từ chối đúng cả 576 ca và giữ đủ 240 đối chứng hợp lệ, gồm biên miền, EN tắt, hai cận bằng nhau và nguồn Real hoặc LReal.
+
+Linux, Node 24.22.3. Đạt 101 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi và không báo sai 14 đối chứng. Hai suite inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Chưa thử với Siemens.
+
 ## R36 · BT · Kiểu đích của nhóm chuyển đổi
 
 [Ca tổng hợp](tests/conversion_spelling.js) dùng XML V16 và V20, sáu phép tính và ba cách viết tên kiểu đích. Với DestType INT, BS ghi 0,6 thay vì 1 cho CONV và SCALE_X từ 0 đến 1. Trên 960 ca, BS sai 108 ca làm tròn, 216 ca giữ giá trị trước tràn và không từ chối 180 ca kết quả nguyên 64 bit vượt miền. BT đạt đủ 432 ca làm tròn, 324 ca giữ giá trị, 180 ca từ chối và 24 đối chứng Real hoặc LReal.

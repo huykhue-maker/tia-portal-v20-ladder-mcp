@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BU · Kiểu nguồn khi chuyển đổi và chuẩn hóa
+
+Khi SrcType khai báo kiểu nguyên, mô phỏng kiểm giá trị đầu vào CONV và cả ba giá trị MIN, VALUE, MAX của NORM_X ở từng scan có EN bật. Báo lỗi nếu đầu vào có phần lẻ, ngoài miền kiểu nguồn hoặc là Bool. Với LInt, ULInt và LWord, chỉ nhận số nguyên trong miền an toàn của Number. Biến Real có giá trị nguyên trong miền vẫn được nhận. Hai cận bằng nhau chỉ làm hạ ENO sau khi kiểm đủ các đầu vào. Khi EN tắt, giữ giá trị đích và không kiểm đầu vào. Giữ cách tính cũ khi nguồn là Real hoặc LReal. Đây là quy tắc mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.
+
 ## BT · Kiểu đích khi chuyển đổi
 
 Mô phỏng chuẩn hóa kiểu đích trước khi làm tròn và kiểm tràn. CONV và SCALE_X dùng Math.round khi đích là số nguyên, kể cả LInt, ULInt và LWord. ROUND giữ quy tắc chọn số chẵn khi cách đều. TRUNC, CEIL và FLOOR giữ cách làm tròn riêng. Khi kết quả nguyên vượt miền 8, 16 hoặc 32 bit, ENO hạ và giá trị cũ được giữ. Với đích nguyên 64 bit, báo lỗi nếu kết quả ngoài miền số nguyên an toàn của Number hoặc âm ở kiểu không dấu. Các quy tắc này chỉ mô tả mô phỏng ngoại tuyến, chưa được xác nhận trên Siemens.
