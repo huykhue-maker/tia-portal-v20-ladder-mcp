@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BD · Khởi tạo số nguyên
+
+Mô hình ngoại tuyến chỉ nhận SInt, Int, DInt và ba kiểu tương ứng không dấu trong phép kiểm mới. Tiền tố nếu có phải khớp kiểu. Giá trị thập phân có thể có dấu. Dạng có cơ số 2, 8, 10 hoặc 16 được đọc là độ lớn không dấu rồi kiểm miền kiểu đích. Dấu gạch dưới chỉ phân cách chữ số.
+
 ## R16 · Khởi tạo Bool và giá trị ghi đè
 
 Khi nạp dự án ngoại tuyến, mỗi Member trong giao diện chỉ có tối đa một StartValue trực tiếp. Hai khai báo riêng của kiểu UDT và biến dùng kiểu đó có thể có giá trị khác nhau. Bool nhận TRUE, FALSE, 1, 0 với tiền tố BOOL# tùy chọn, không phân biệt hoa thường. Dạng không hỗ trợ gây lỗi kèm tệp và tên biến khi nạp dự án. Đây là quy ước của mô hình ngoại tuyến.

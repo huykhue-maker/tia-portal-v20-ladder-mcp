@@ -92,12 +92,27 @@ function boolStart(value) {
   return token ? /^(TRUE|1)$/i.test(token[1]) : undefined;
 }
 
+function integerStart(type, value) {
+  const token = /^(?:([A-Z]+)#)?([+-]?\d(?:_?\d)*|(?:2|8|10|16)#[A-F0-9](?:_?[A-F0-9])*)$/i.exec(value);
+  if (!token || (token[1] && token[1].toUpperCase() !== type.toUpperCase())) return undefined;
+  const [min, max] = RANGES[type];
+  let n;
+  try { n = litValue(O.lit(type, token[2].replace(/_/g, ''))); }
+  catch { return undefined; } // Invalid digit for the specified radix.
+  return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
+}
+
 function startValue(member) {
   const type = C.dataType(member.type) || member.type;
   const value = String(member.startValue);
   if (/^Bool$/i.test(type)) {
     const initial = boolStart(value);
     if (initial === undefined) throw new Error('invalid Bool StartValue');
+    return initial;
+  }
+  if (/^U?[SD]?Int$/i.test(type)) {
+    const initial = integerStart(type, value);
+    if (initial === undefined) throw new Error('invalid ' + type + ' StartValue');
     return initial;
   }
   if (isText(type)) {
@@ -1038,4 +1053,4 @@ function formatResults(r) {
   return out.join('\n');
 }
 
-module.exports = { boolStart, Simulator, calls, buildProgram, runScenario, formatResults, parseTime, runScans, timeoutScans };
+module.exports = { startValue, boolStart, Simulator, calls, buildProgram, runScenario, formatResults, parseTime, runScans, timeoutScans };

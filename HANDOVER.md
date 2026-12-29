@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R17 · BD
+
+Kế thừa [BC](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/f455608b6341f3108a440f9161848e2302361e28) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BD kiểm miền và tiền tố của sáu kiểu số nguyên khi nạp dự án. Chạy `node tests/int_start.js` và `npm run test:offline`. Tiếp theo kiểm Byte, Word và DWord. Chưa kiểm trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R16 · BC
 
 Kế thừa [BB](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/9427947da1d2b1395cef71188b78c9a22380d299) đã đối chiếu với research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). BC kiểm StartValue trùng khi nạp dự án và đọc được BOOL#TRUE. Chạy `node tests/bool_start.js`, `node tests/udt_start.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 87 nhóm đạt, một nhóm bỏ qua, không lỗi.
