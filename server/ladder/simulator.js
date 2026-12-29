@@ -241,6 +241,16 @@ class Simulator {
         else if (s.kind === 'B') { const sh = s.index * 8; cur = ((cur & ~(0xFF << sh)) | ((iv & 0xFF) << sh)) >>> 0; }
         else if (s.kind === 'W') { const sh = s.index * 16; cur = ((cur & ~(0xFFFF << sh)) | ((iv & 0xFFFF) << sh)) >>> 0; }
         else if (s.kind === 'D' && s.index === 0) cur = iv >>> 0;
+        // Reinterpret the whole word in its declared width after merging bits.
+        // Use the active block: a caller can have a different type under the same name.
+        if (this.strictProject) {
+          const type = this.program.blocks[f.name].resolveType(base);
+          switch (type?.toUpperCase()) {
+            case 'SINT': cur = (cur << 24) >> 24; break;
+            case 'INT': cur = (cur << 16) >> 16; break;
+            case 'DINT': cur |= 0; break;
+          }
+        }
         this.write(base, cur, f);
         return;
       }

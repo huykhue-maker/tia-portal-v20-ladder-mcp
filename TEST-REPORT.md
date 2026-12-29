@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R10 · AW · Giữ dấu sau khi ghi lát cắt
+
+[Ma trận kiểu số](tests/slice_signed.js) gồm 48 ca có dấu và 48 đối chứng không dấu trên XML V16 và V20 tự tạo. AV sai 40 ca có dấu. Ví dụ xoá bit 7 của SInt đang bằng −1 cho 4294967167 thay vì 127. AW đạt 96/96 khi so với kết quả tính bằng lũy thừa của hai và kiểm cả giá trị cuối. [Kiểm khối lồng](tests/slice_frame.js) ghi 128 vào byte cao của hai biến cùng tên. UInt ở khối gọi phải bằng 32768 và Int trong FC hoặc FB phải bằng −32768. AV cho cả hai bằng 32768. AW đạt cả hai cấu hình.
+
+Linux Node 24, 77 nhóm đạt, 0 lỗi, bỏ qua codec PLCSIM cần bridge biên dịch. Đây là kiểm mô hình ngoại tuyến, chưa xác nhận bằng Siemens.
+
 ## R9 · AV · Giới hạn cắt bit
 
 Ở AU, [thử trực tiếp Simulator](tests/slice_width.js) cho thấy 78 lần đọc ngoài 32 bit vẫn trả kết quả, 76 lần ghi thay đổi dữ liệu bên dưới và hai lần ghi D1 bị bỏ qua. JavaScript tính độ dịch theo modulo 32. AV chặn cả 78 lần đọc và 78 lần ghi trước khi sửa dữ liệu. 78 đối chứng trong 32 bit đạt, gồm cả biến cục bộ và toàn cục.

@@ -127,6 +127,8 @@ async function main() {
   await test('Compare CALL write regions against bit sets', require('./call_regions'));
   await test('Enforce 32-bit slice limits in dry simulation', require('./slice_width'));
   await test('Reject invalid and misplaced XML slice modifiers', require('./slice_xml'));
+  await test('Preserve signed and unsigned widths after slice writes', require('./slice_signed'));
+  await test('Use callee type for a sliced CALL output', require('./slice_frame'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));

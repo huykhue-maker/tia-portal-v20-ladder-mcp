@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R10 · AW
+
+Kế thừa [AV](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/525ad6f8b5bc5ed63f67add34f854c4d39f121b0), đã xác minh R8 rồi R9 trên research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AW giữ dấu của SInt, Int và DInt sau khi ghi lát cắt trong dự án strictSymbols. Chạy `node tests/slice_signed.js`, `node tests/slice_frame.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 77 nhóm đạt, một nhóm bỏ qua, không lỗi.
+
+Tiếp theo kiểm số có dấu trong mảng với chỉ số thay đổi từng scan, so sánh khi đọc toàn biến và khi đọc từng byte. Cần dữ liệu đối chứng Siemens trước khi kết luận về thiết bị.
+
 ## MCP TIA Portal · ASTRA 2 R9 · AV
 
 Kế thừa AU cục bộ bc66f96. Nhánh astra-r9. Mô phỏng dừng trước khi đọc hoặc ghi lát cắt vượt 32 bit. Bộ đọc XML từ chối chỉ định lát cắt sai, đặt sai thành phần hoặc gắn trên instance. Chạy `node tests/slice_width.js`, `node tests/slice_xml.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 75 nhóm đạt, một nhóm bỏ qua, không lỗi.

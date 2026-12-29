@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R10 · Kiểu số sau khi ghi slice
+
+Trong strictSymbols, ghép các bit rồi diễn giải lại toàn biến theo kiểu khai báo ở khối đang chạy. SInt, Int và DInt dùng bù hai ở 8, 16 và 32 bit. Đọc phần cắt B, W, D vẫn cho mẫu bit không dấu. Không thay đổi phép gán toàn biến hay suy đoán dấu cho mô phỏng thiếu thông tin kiểu.
+
 ## R9 · Giới hạn slice
 
 Mô phỏng chỉ truy cập X0–31, B0–3, W0–1 và D0. Kiểm kiểu strictSymbols có thể giới hạn thêm theo khai báo. Giữ cú pháp 64 bit để đọc và sinh XML cho biến thường. SliceAccessModifier phải phân tích được trên thành phần cuối và không dùng cho instance. Không coi việc đọc được XML là bằng chứng mô phỏng được toán hạng.
