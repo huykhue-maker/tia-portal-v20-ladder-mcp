@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R33 · BQ
+
+Kế thừa [BP](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c9842453302c7370ab1a9328f4f74f1c9e7821e3) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BQ kiểm đầu vào số nguyên ở ABS và cả ba chân LIMIT, kể cả khi tên kiểu viết hoa hoặc viết thường trong XML. Chạy `node tests/abs_limit_input.js`, `node tests/math_input.js` và `npm run test:offline`. Tiếp theo kiểm kiểu XML viết hoa ở ADD, SUB và MUL, cùng trường hợp SQR nhận biến có phần lẻ. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R32 · BP
 
 Kế thừa [BO](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/5424fee06b3b7f1c569411ff68724fffdf621d19) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BP kiểm các đầu vào số nguyên trong bảy phép tính và sửa phép chia LWord. Chạy `node tests/math_input.js`, `node tests/wide_math.js`, `node benchmarks/validation/mutations.js` và `npm run test:offline`. Tiếp theo kiểm ABS và LIMIT kiểu số nguyên khi đầu vào có phần lẻ hoặc ngoài miền. Chưa đối chiếu với Siemens.

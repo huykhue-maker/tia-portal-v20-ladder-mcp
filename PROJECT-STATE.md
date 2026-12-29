@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc BQ, 29-12-2026.** Mô phỏng kiểm dữ liệu nguyên trước khi lấy trị tuyệt đối hoặc giới hạn giá trị. Đạt 97 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc BP, 29-12-2026.** Mô phỏng kiểm từng đầu vào số nguyên trước khi tính, kể cả khi nhân với 0. Đạt 96 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc BO, 29-12-2026.** Kiểm từng đầu vào và giữ dấu của phép logic theo bit. Đạt 95 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

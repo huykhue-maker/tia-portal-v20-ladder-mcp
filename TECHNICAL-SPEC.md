@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BQ · ABS và LIMIT
+
+Với kiểu số nguyên, ABS kiểm đầu vào và LIMIT kiểm cả hai cận cùng giá trị cần giới hạn trước khi tính. Mỗi scan có EN bật phải nhận giá trị nguyên trong miền mô phỏng, kể cả cận không quyết định kết quả. Dùng kiểu khai báo ở lệnh trước kiểu đích khi kiểm đầu vào. Chấp nhận các cách viết Int, INT, int. Hằng Bool và Time không thay cho số nguyên. Khi EN tắt, bỏ qua đầu vào. Khi hai cận hợp lệ nhưng cận dưới lớn hơn cận trên, LIMIT vẫn hạ ENO và giữ kết quả cũ. Đây là quy ước ngoại tuyến, chưa xác nhận trên Siemens.
+
 ## BP · Đầu vào số học
 
 Khi ADD, SUB, MUL, DIV, MOD, MIN hoặc MAX dùng kiểu số nguyên đã khai báo ở lệnh hoặc đích, mỗi scan kích hoạt phải có đủ đầu vào là số nguyên trong miền kiểu đó. Hằng còn phải hợp lệ theo kiểu của chính nó. Mô phỏng báo lỗi trước khi tính nếu gặp Bool, giá trị thiếu, số có phần lẻ hoặc ngoài miền, kể cả khi một thừa số khác bằng 0. Giá trị biến Real bằng đúng số nguyên vẫn được chấp nhận nếu nằm trong miền. Các phép tính Real và LReal vẫn giữ phần lẻ.

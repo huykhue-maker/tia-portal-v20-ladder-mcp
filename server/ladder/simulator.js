@@ -559,8 +559,11 @@ class Simulator {
       case 'unary': {
         let eno = rlo;
         if (rlo) {
-          const x = num(this.read(a.src, f));
-          const type = a.type || this.types(a.dst) || 'Real';
+          const declared = a.type || this.types(a.dst) || 'Real';
+          const type = a.fn === 'ABS' ? C.dataType(declared) || declared : declared;
+          const x = a.fn === 'ABS' && Object.hasOwn(START_RANGES, type)
+            ? this.integerInput(a.src, f, type, a.fn, 'arithmetic')
+            : num(this.read(a.src, f));
           let r;
           switch (a.fn) {
             case 'SIN': r = Math.sin(x); break;
@@ -605,7 +608,11 @@ class Simulator {
             r = val * (mx - mn) + mn;
             if (INTEGER.has(destType)) r = Math.round(r);
           } else if (a.fn === 'LIMIT') {
-            const mn = num(this.read(a.ins[0], f)), val = num(this.read(a.ins[1], f)), mx = num(this.read(a.ins[2], f));
+            // LIMIT has one type for all three pins, independent of the output symbol.
+            const type = C.dataType(a.srcType || destType);
+            const [mn, val, mx] = Object.hasOwn(START_RANGES, type)
+              ? a.ins.map(op => this.integerInput(op, f, type, a.fn, 'arithmetic'))
+              : a.ins.map(op => num(this.read(op, f)));
             if (mn > mx) eno = false; else r = Math.min(Math.max(val, mn), mx);
           }
           if (eno) eno = this.storeNumber(a.out, r, destType, a.fn, f);
