@@ -100,6 +100,17 @@ const START_RANGES = {
   ULInt: [0, Number.MAX_SAFE_INTEGER],
   LWord: [0, Number.MAX_SAFE_INTEGER],
 };
+function unsignedWideShift(fn, type, input, count) {
+  if (!Number.isSafeInteger(input) || input < 0 || !Number.isSafeInteger(count) || count < 0) {
+    throw new Error('unsafe ' + type + ' shift operand');
+  }
+  if (count >= 64) return 0;
+  const x = BigInt(input), n = BigInt(count);
+  const result = Number(fn === 'SHL' ? BigInt.asUintN(64, x << n) : x >> n);
+  if (!Number.isSafeInteger(result)) throw new Error('unsafe ' + type + ' shift result');
+  return result;
+}
+
 function wideMath(fn, type, values) {
   const check = n => {
     if (!Number.isSafeInteger(n) || (type === 'ULInt' && n < 0)) {
@@ -476,9 +487,14 @@ class Simulator {
       case 'shift': {
         let eno = rlo;
         if (rlo) {
-          const x = Math.trunc(num(this.read(a.src, f))) >>> 0;
-          const n = Math.max(0, Math.trunc(num(this.read(a.count, f))));
+          const input = num(this.read(a.src, f)), count = num(this.read(a.count, f));
           const type = a.type || this.types(a.dst) || 'Word';
+          if (type === 'LWord' || type === 'ULInt') {
+            const result = unsignedWideShift(a.fn, type, input, count);
+            return this.next(a, this.storeNumber(a.dst, result, type, a.fn, f), f);
+          }
+          const x = Math.trunc(input) >>> 0;
+          const n = Math.max(0, Math.trunc(count));
           const width = (type === 'Byte' || type === 'USInt' || type === 'SInt') ? 8 : ((type === 'Word' || type === 'UInt' || type === 'Int') ? 16 : 32);
           const mask = width === 8 ? 0xFF : (width === 16 ? 0xFFFF : 0xFFFFFFFF);
           const r = n >= width ? 0 : (a.fn === 'SHL' ? (((x << n) & mask) >>> 0) : (((x & mask) >>> n) >>> 0));

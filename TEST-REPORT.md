@@ -1,5 +1,10 @@
 # Kết quả thực nghiệm
 
+## R22 · BI · Dịch bit 64 vị trí
+
+[Kiểm XML tự tạo](tests/wide_shift.js) cho LWord và ULInt. BH sai mười ca liên quan bit cao và không báo lỗi ở hai ca dịch 1 sang trái 53 vị trí. BI đạt cả 16 ca gồm 14 kết quả số và hai lỗi mong đợi. Có kiểm dịch 0, 32, 52, 53 và 64 vị trí, kể cả mất bit ngoài bề rộng 64.
+Ngoại tuyến đạt 91 nhóm, bỏ qua một nhóm cần cầu nối đã biên dịch, không lỗi.
+
 ## R21 · BH · Số học 64 bit
 
 [Kiểm XML tự tạo](tests/wide_math.js) trên LInt và ULInt. BG bỏ lọt sáu ca cộng, trừ và nhân vượt miền hỗ trợ. BH chặn cả sáu và hai ca nhân ba thừa số có kết quả trung gian vượt miền rồi nhân 0. Bảy đối chứng kiểm biên trên, thương nguyên, phần dư và phép chia số âm.

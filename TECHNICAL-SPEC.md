@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BI · Dịch bit LWord và ULInt
+
+SHL và SHR trên LWord và ULInt dùng BigInt tạm thời. SHL bỏ bit vượt bề rộng 64 trước khi kiểm miền an toàn. SHR chèn 0 từ bên trái. Dịch từ 64 vị trí cho 0. Đầu vào, số vị trí và kết quả phải là số nguyên không âm trong miền an toàn của Number. Chưa mở rộng cho LInt có dấu.
+
 ## BH · Số học LInt và ULInt
 
 ADD, SUB và MUL kiểm toán hạng và kết quả từng bước trong miền số nguyên an toàn. ULInt không nhận số âm. Mô phỏng dừng với lỗi nếu vượt miền hỗ trợ, kể cả khi nhân tiếp với 0. DIV và MOD dùng BigInt tạm thời để chia nguyên về phía 0 và lấy phần dư rồi chuyển lại thành Number. Chia cho 0 vẫn đặt ENO bằng 0.
