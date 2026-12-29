@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R7 · AS
+
+Kế thừa AR ở f7ae5e7, đã đối chiếu với nhánh research/mcp-autonomous-rd-v3 và PR nháp #5 trước khi sửa. Khi nạp dự án, kiểm hướng chân CALL với giao diện khối đích. Khi đọc mạng, dừng nếu CallInfo có nhiều Instance. Chạy `node tests/call_direction.js`, `node tests/call_instance.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 69 nhóm đạt, 1 bỏ qua vì thiếu bridge biên dịch, 0 lỗi.
+
+Tiếp theo kiểm tham số InOut có dây với hai lần ghi trong một scan. Cần XML đào tạo có quyền dùng để đối chiếu EN, ENO, inst và các chân bị lược bỏ. Giữ tám chu kỳ tham chiếu cho Windows có giấy phép Siemens. Chưa xác minh trên thiết bị.
+
 ## MCP TIA Portal · ASTRA 2 R6 · AR · 07:20 ngày 29/12/2026 giờ Việt Nam
 
 [Mã AR đã kiểm tra](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/09d3252a8fc045fb2ebec749f07b4adee055d9ca) trên nhánh và PR nháp ở AQ. Giữ các quy tắc CALL của AQ, thêm [bài TON](START-HERE.md). Từ gốc kho chạy `node examples/timer/explore.js ton.html`, mở tệp mới, thử thêm lượt 6 rồi bỏ xung Cancel. Trình tạo chỉ xuất bài khi mô hình và đáp án khớp. Chạy `node tests/ton_explore.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 67 nhóm đạt, 0 lỗi, 1 nhóm bỏ qua vì thiếu TiaBridge.exe. Chưa xác nhận trên Siemens. Tiếp tục ba việc và prompt ở AQ. Không dùng hai phiên bản XML làm hai nguồn xác nhận độc lập.

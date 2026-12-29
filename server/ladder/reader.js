@@ -118,7 +118,10 @@ function readFlgNet(flg, opts) {
       });
     } else if (el.name === 'Call') {
       if (X.kids(el, 'CallInfo').length !== 1) notes.push('expected one CallInfo at Call#' + uid);
-      const ci = X.kid(el, 'CallInfo'); const inst = ci && X.kid(ci, 'Instance');
+      const ci = X.kid(el, 'CallInfo');
+      const instances = ci ? X.kids(ci, 'Instance') : [];
+      if (instances.length > 1) notes.push('multiple Instance elements at Call#' + uid);
+      const inst = instances.length === 1 ? instances[0] : null;
       const params = ci ? X.kids(ci, 'Parameter').map(p => ({ name: p.attrs.Name, section: p.attrs.Section, type: p.attrs.Type })) : [];
       const callPins = C.callPins(params, (ci?.attrs.Name || '?') + '#' + uid, note => notes.push(note));
       parts.set(uid, {

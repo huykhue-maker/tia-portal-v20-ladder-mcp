@@ -4,6 +4,7 @@ const { parseSuiteJson } = require('./suite_json');
 const fs = require('fs');
 const path = require('path');
 const B = require('./block');
+const { callEntryFromInterface } = require('./learn');
 const A = require('./analyzer');
 const D = require('./dsl');
 const S = require('./simulator');
@@ -85,9 +86,19 @@ function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [],
       const where = name + ' NW' + nw + ': ';
       if (!callee) throw new Error(where + 'missing CALL target ' + target);
       if (callee.block.type !== call.blockType) throw new Error(where + 'CALL expects ' + call.blockType + ' but ' + target + ' is ' + callee.block.type);
-      const pins = new Set(['Input', 'Output', 'InOut', 'Return'].flatMap(section => (callee.interface[section] || []).map(m => m.name.toLowerCase())));
-      for (const pin of Object.keys(call.args)) {
-        if (!pins.has(pin.toLowerCase())) throw new Error(where + 'unknown parameter ' + target + '.' + pin);
+      // Check declarations even when a pin is left unwired.
+      const pins = new Map();
+      for (const member of callEntryFromInterface(callee.block.type, callee.interface).params) {
+        const key = member.name.toLowerCase();
+        if (pins.has(key)) throw new Error(where + 'ambiguous parameter ' + target + '.' + member.name);
+        pins.set(key, member.section);
+      }
+      for (const pin of call.params) {
+        const expected = pins.get(pin.name.toLowerCase());
+        if (!expected) throw new Error(where + 'unknown parameter ' + target + '.' + pin.name);
+        if (expected !== pin.section) {
+          throw new Error(where + 'CALL ' + target + '.' + pin.name + ' declares ' + pin.section + ', expected ' + expected);
+        }
       }
       visit(target);
     }

@@ -119,6 +119,8 @@ async function main() {
   await test('Reject lost timer pins and ambiguous timer or counter wires', require('./timer_pins'));
   await test('Reject conflicting named arguments and ambiguous CALL catalogs', require('./call_generation'));
   await test('Validate CALL pins against one unambiguous CallInfo', require('./call_pins'));
+  await test('Compare CALL sections with target interface', require('./call_direction'));
+  await test('Reject multiple instances in one CallInfo', require('./call_instance'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));

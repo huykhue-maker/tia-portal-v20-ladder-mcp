@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R7 · AS · Khi Lamp đúng dù khai báo sai
+
+Với Node 24.22.3 trên Linux, [bài đổi hướng](tests/call_direction.js) chạy FC và FB, XML V16 và V20 tự tạo, strictSymbols bật và tắt. Mỗi tổ hợp có hai chân và ba hướng sai cho mỗi chân. Ở AR, cả 48 biến thể vẫn cho Lamp đúng khi Start bật rồi tắt. Chạy lại bằng `node tests/call_direction.js /đường/dẫn/bản-AR` với thư mục server trích từ f7ae5e7. Kiểm thử cố ý báo lỗi trên AR. Ở AS cả 48 dừng trước mô phỏng, đủ 8 đối chứng khác hoa thường đạt.
+
+Lần sửa đầu còn nhận Ret_Val kiểu Void. Dùng chung danh sách tham số với trình tạo đã loại trường hợp đó. Kiểm thêm Return kiểu Bool, chân dự phòng chưa nối có và không có trong giao diện, tên trùng khác hoa thường. [Bài Instance](tests/call_instance.js) chặn 5 biến thể, kể cả đảo thứ tự và lặp cùng tên, giữ mạng bên cạnh đọc được. Bản gốc inspection chạy đủ sáu chu kỳ.
+
+Toàn bộ ngoại tuyến 69 đạt, 1 bỏ qua (codec PLCSIM cần bridge biên dịch), 0 lỗi. Các biến thể dùng chung mô hình, chưa có đối chứng Siemens.
+
 ## R6 · AR · TON 200 ms với sáu chu kỳ quét
 
 [Trình tạo](examples/timer/explore.js) dùng lại khối start-delay và biến thể mất Cancel. Có 84 kịch bản, gồm sáu độ dài chu kỳ nhân 14 lựa chọn xung. Mỗi kịch bản chạy 14 chu kỳ cho hai mạch và hai kiểu XML tự tạo V16, V20. Tổng 4.704 chu kỳ mô hình. Đối chiếu ET và Ready với công thức theo số lượt từ lần khởi động gần nhất, dừng tạo tệp nếu lệch. [Kiểm lại](tests/ton_explore.js) bằng độ dài dãy đầu vào bật, kể cả 30, 80 và 125 ms khi PT không chia hết cho chu kỳ.

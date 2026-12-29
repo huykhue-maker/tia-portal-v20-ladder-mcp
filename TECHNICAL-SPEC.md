@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R7 · Đối chiếu CALL trước mô phỏng
+
+Bộ đọc đánh dấu mạng không đầy đủ nếu một CallInfo có nhiều con Instance trực tiếp. Bộ nạp dự án so mọi Parameter đã khai báo, kể cả chân chưa nối, với callEntryFromInterface của khối đích. Tên không phân biệt hoa thường, Section phải khớp chính xác ở cả hai chế độ strictSymbols. Từ chối tên đích trùng, tên lạ và Return kiểu Void. Phép so này cần cả hai khối. Đọc riêng một tệp chưa xác nhận hướng chân. Chưa kiểm tương thích kiểu dữ liệu, đủ tham số bắt buộc hay mọi ràng buộc Instance của Siemens.
+
 ## R6 · Hợp đồng chân CALL
 
 Trong [FB_Inspection](examples/inspection/blocks/FB_Inspection.xml), CallInfo cung cấp tên và hướng của từng chân dữ liệu. Bộ đọc chỉ nhận đúng một CallInfo. Khai báo tham số cần tên duy nhất không phân biệt hoa thường và Section thuộc Input, Output, InOut hoặc Return. Mỗi NameCon liên quan phải trỏ đến chân đã khai báo hoặc en, eno. Mô hình dành riêng en và eno cho luồng điều khiển, inst cho instance DSL. Có thể từ chối mẫu thật chưa hỗ trợ. Không kết luận các tên này bị Siemens cấm.
