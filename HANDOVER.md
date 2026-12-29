@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R15 · BB
+
+Kế thừa [BA](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/48c618070d054bc8b82b590b74de0c7d2e468ddc) đã đối chiếu với research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). Với strictSymbols, BB dừng khi truy cập mảng có StartValue trong XML mà mô hình chưa hỗ trợ. Chạy `node tests/db_array_start.js`, `node tests/db_watch.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 85 nhóm đạt, một nhóm bỏ qua, không lỗi.
+
+Tiếp theo kiểm trường hợp StartValue lặp trên cùng biến và dữ liệu khởi tạo của UDT. Cần XML đào tạo có quyền dùng để đối chiếu cách khai báo phần tử trước khi mô phỏng trực tiếp. Chưa xác minh trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R14 · BA
 
 Kế thừa [AZ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/efd377e2f5a88c91f173b203ef771fd376f391ec), đã đối chiếu research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). BA từ chối chỉ số lấy từ biến chưa gán trong strictSymbols và giữ lát cắt trong cú pháp chỉ số. Chạy `node tests/index_slice.js`, `node tests/call_db_index.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 83 nhóm đạt, một nhóm bỏ qua, không lỗi.

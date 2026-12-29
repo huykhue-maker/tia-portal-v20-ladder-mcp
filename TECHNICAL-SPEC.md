@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R15 · Khởi tạo mảng
+
+Khi giải mã Member có kiểu Array, ghi nhận StartValue trực tiếp hoặc lồng bên trong. Trong strictSymbols, từ chối truy cập có chỉ số đến mảng đó thay vì dùng 0 khi mô hình bỏ qua giá trị ban đầu. Quy tắc bảo thủ áp dụng cả khi kịch bản gán lại phần tử. Các mảng không được tham chiếu không cản trở đọc biến vô hướng khác. Mảng không có StartValue vẫn nhận init theo từng phần tử. Chưa giải mã danh sách giá trị hoặc quy ước của từng phiên bản Siemens.
+
 ## R14 · Lát cắt dùng làm chỉ số
 
 DSL giữ hậu tố lát cắt trên toán hạng chỉ số cục bộ hoặc toàn cục, kể cả phần tử mảng lồng. Với strictSymbols, khi lấy chỉ số từ lát cắt, cơ sở phải có giá trị nguyên an toàn trước phép dịch bit. Lát cắt X cho kiểu Bool nên không dùng làm chỉ số nguyên. Cách đọc ngoài ngữ cảnh chỉ số giữ nguyên.

@@ -55,6 +55,7 @@ function createSymbols() {
     let node;
     let type;
     let indexed = false;
+    let unsupportedArrayStart = false;
     let inheritedStart;
     const names = [];
     for (const [i, name] of op.path.entries()) {
@@ -78,6 +79,9 @@ function createSymbols() {
       indexed = !!indices;
       if (indices) {
         if (!array) return { error: 'Cannot index ' + type };
+        if (node.hasArrayStart || node.startValue !== undefined || inheritedStart !== undefined) {
+          unsupportedArrayStart = true;
+        }
         let dims = dimensions.get(array[1]);
         if (!dims) {
           dims = array[1].split(',').map(dim => {
@@ -121,7 +125,7 @@ function createSymbols() {
       type = O.sliceType(op.slice);
       start = undefined;
     }
-    return { type, aggregate, start, op: global ? O.global(names, op.idx, op.slice) : op };
+    return { type, aggregate, start, unsupportedArrayStart, op: global ? O.global(names, op.idx, op.slice) : op };
   }
 
   function addTagRows(tags) {
@@ -149,7 +153,7 @@ function validateOperand(op, resolve, where) {
     }
   }
   const found = resolve(op);
-  const message = found.error || (!found.type ? 'Expected a variable' : null) ||
+  const message = found.error || (found.unsupportedArrayStart && 'Unsupported array initializer for') || (!found.type ? 'Expected a variable' : null) ||
     (found.aggregate ? 'Expected a scalar member' : null);
   if (message) throw new Error(where + ': ' + message + ' ' + O.text(op));
   return found.type;

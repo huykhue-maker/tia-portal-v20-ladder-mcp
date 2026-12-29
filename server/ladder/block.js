@@ -46,6 +46,10 @@ function walkMembers(parent, prefix, arr) {
     const member = { name, type: m.attrs.Datatype || '', comment: memberComment(m) };
     const startValue = X.kid(m, 'StartValue');
     if (startValue) member.startValue = X.textOf(startValue);
+    // A scalar member start cannot represent an initializer on an array element.
+    if (/^Array\s*\[/i.test(member.type.trim()) && X.descendants(m, 'StartValue').length) {
+      member.hasArrayStart = true;
+    }
     if (m.attrs.Remanence !== undefined) member.retain = m.attrs.Remanence === 'Retain';
     arr.push(member);
     walkMembers(m, name + '.', arr);

@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R15 · BB · Giá trị ban đầu của DB
+
+[Hai mẫu XML tự tạo](tests/db_array_start.js) đặt phần tử đầu bằng TRUE, một mẫu dùng danh sách và một mẫu lồng StartValue trong Subelement. BA bỏ qua cả hai và cho phép kỳ vọng FALSE đạt sai 16 lần. BB chặn đủ 16 ca khi bật strictSymbols. 32 đối chứng đạt gồm đọc biến khác cùng DB và gán init từng phần tử trên mảng không có StartValue.
+
+[Kiểm watch](tests/db_watch.js) trên BA và BB dùng V16 và V20 tự tạo, bật và tắt trace, có và không có danh sách watch. Tám lượt chạy qua 32 chu kỳ giữ số 0 làm chỉ số, giữ giá trị 19 đến khi ghi đè, rồi giữ giá trị mới. Tám ca bỏ khởi tạo chỉ số đều bị chặn. Linux Node 24, 85 nhóm đạt, không lỗi, một nhóm codec PLCSIM bỏ qua vì thiếu bridge biên dịch. Chưa thử thiết bị thật.
+
 ## R14 · BA · Tránh đọc nhầm phần tử 0
 
 Trên AZ, đặt A[0] bằng true nhưng không gán Packed. Mạng `NO(#A[#Packed.%B1]) => COIL(#Q)` trong XML tự tạo cho Q bằng true, báo đạt sai do ép giá trị thiếu về 0. BA trả lỗi chỉ số chưa khởi tạo và cho phép đọc lại DSL với hậu tố B1. [Kiểm lát cắt](tests/index_slice.js) thử biến cục bộ, mảng lồng và DB, với đầu vào 255, 256, 512 hoặc thiếu giá trị. Kiểm cả trường hợp chỉ số Bool.
