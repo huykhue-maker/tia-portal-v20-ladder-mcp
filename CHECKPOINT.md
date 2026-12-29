@@ -84,3 +84,7 @@ Từ BP c984245 đã xác minh trên GitHub, `node tests/abs_limit_input.js` tá
 ## BR · R34 · 29/12/2026
 
 Từ BQ ff0d7a7 đã xác minh trên GitHub, `node tests/arithmetic_spelling.js` tái hiện 150 ca đạt nhầm và 20 đối chứng sai. BR chặn đủ 150 ca và giữ đúng 46 đối chứng. Đạt 98 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## BS · R35 · 29/12/2026
+
+Từ BR 45f93b8 đã xác minh trên GitHub, `node tests/bit_spelling.js` tái hiện 240 ca hợp lệ bị từ chối. BS giữ đúng 240 ca và chặn 480 ca sai. Đạt 99 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

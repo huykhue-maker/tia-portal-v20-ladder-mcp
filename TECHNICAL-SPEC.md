@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BS · Kiểu XML của phép logic và dịch bit
+
+W_AND, W_OR, W_XOR, SHL và SHR chuẩn hóa tên kiểu trước khi kiểm đầu vào và chọn phép tính. Word, WORD và word cùng dùng dữ liệu 16 bit không dấu. Không thay đổi giới hạn giá trị, cách dịch có dấu hoặc yêu cầu N là UInt. Mô phỏng 64 bit vẫn chỉ nhận số nguyên trong miền an toàn của Number. Chưa đối chiếu với Siemens.
+
 ## BR · Kiểu số học XML và SQR
 
 ADD, SUB, MUL, DIV, MOD, MIN, MAX và SQR dùng cùng quy tắc cho tên kiểu XML viết hoa hoặc thường. Ví dụ DIV(7, 2) kiểu INT cho 3 như Int. SQR nguyên kiểm đầu vào mỗi scan được kích hoạt. Nếu bình phương vượt miền 8, 16 hoặc 32 bit thì hạ ENO và giữ giá trị cũ. Với LInt, ULInt và LWord, kết quả ngoài miền số nguyên an toàn của Number gây lỗi để tránh lưu giá trị làm tròn. Real và LReal giữ phần lẻ. Đây là quy ước mô phỏng, chưa xác nhận trên Siemens.

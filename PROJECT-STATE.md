@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc BS, 29-12-2026.** Mô phỏng giữ đúng độ rộng và dấu khi tên kiểu XML của phép logic và dịch bit thay đổi cách viết hoa. Đạt 99 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc BR, 29-12-2026.** Mô phỏng nhận kiểu số học XML viết hoa hoặc thường, kiểm dữ liệu nguyên trước khi bình phương. Đạt 98 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc BQ, 29-12-2026.** Mô phỏng kiểm dữ liệu nguyên trước khi lấy trị tuyệt đối hoặc giới hạn giá trị. Đạt 97 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

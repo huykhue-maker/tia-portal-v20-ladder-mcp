@@ -499,7 +499,7 @@ class Simulator {
         if (rlo) {
           const inputs = C.mathInputs(a);
           if (a.fn === 'W_AND' || a.fn === 'W_OR' || a.fn === 'W_XOR') {
-            const type = a.type || this.types(a.dst) || 'Word';
+            const type = arithmeticType(a.type || this.types(a.dst) || 'Word');
             const values = inputs.map(op => this.integerInput(op, f, type, a.fn, 'logic'));
             const r = wordLogic(a.fn, type, values);
             return this.next(a, this.storeNumber(a.dst, r, type, a.fn, f), f);
@@ -531,7 +531,7 @@ class Simulator {
       case 'shift': {
         let eno = rlo;
         if (rlo) {
-          const type = a.type || this.types(a.dst) || 'Word';
+          const type = arithmeticType(a.type || this.types(a.dst) || 'Word');
           const input = this.integerInput(a.src, f, type, a.fn, 'shift');
           // gen.js binds N as UInt. Check it before JS can coerce a Bool,
           // truncate a fraction or use zero for a missing operand.

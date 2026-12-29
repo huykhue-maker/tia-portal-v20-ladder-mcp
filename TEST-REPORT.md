@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R35 · BS · Kiểu XML của phép logic và dịch bit
+
+[Ca tổng hợp](tests/bit_spelling.js) dùng XML V16 và V20, 12 kiểu nguyên, năm phép tính, hai cách viết hoa và thường. BR từ chối 240/240 ca hợp lệ vì không nhận ra kiểu. BS nhận đúng cả 240 ca, kể cả bit 31 không dấu, bit 40 và phép dịch phải số âm. Kiểm thêm 480 ca với đầu vào có phần lẻ hoặc vượt miền ở scan thứ hai, cả 480 đều bị từ chối đúng vì sai dữ liệu đầu vào.
+
+Linux, Node 24.22.3. Đạt 99 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi và không báo sai 14 đối chứng. Hai suite inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Chưa thử trên Siemens.
+
 ## R34 · BR · Tên kiểu XML và bình phương
 
 [Ca tổng hợp](tests/arithmetic_spelling.js) dùng XML V16 và V20. BQ báo đạt nhầm 150 ca cần từ chối và sai 20 trong 46 đối chứng. Ví dụ, khi ghi INT thay cho Int, ADD(1, X) nhận X bằng 1,5 và DIV(7, 2) cho 3,5. SQR kiểu Int cắt bình phương của 1,5 còn 2. BR từ chối đủ 150 ca, gồm cả bình phương 64 bit vượt miền an toàn, và giữ đúng 46 đối chứng.
