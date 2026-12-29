@@ -1,5 +1,22 @@
 # Kết quả thực nghiệm
 
+## R6 · CALL · AN → AO → AP · 29/12/2026
+
+Linux, Node 24.22.3, XML tự tạo. [Ca đọc](tests/call_pins.js) dùng cùng Start bật rồi tắt, kiểm Lamp cả hai chu kỳ trên FC và FB, mỗi loại ở V16 và V20. Có thể chạy `node tests/call_pins.js /đường/dẫn/bản-AN` với bản trích Git 84ecf9f để thấy kiểm thử thất bại như dự kiến.
+
+| Thay đổi duy nhất | Số ca | AN | AO và AP |
+|---|---:|---|---|
+| Thêm Readyy vào lần lượt ba dây |12|12 đạt sai|12 chặn|
+| Thêm Parameter EN hoặc eNo |8|8 đạt sai|8 chặn|
+| Thêm Parameter sEnSe trùng Sense |4|4 không đạt, thiếu chẩn đoán tại bộ đọc|4 chặn|
+| Sai tên Section hoặc thêm CallInfo thứ hai |8|8 đạt sai|8 chặn|
+| Bỏ tên Parameter |4|4 lỗi đọc toLowerCase|4 chặn có chẩn đoán|
+| Gốc, đổi hoa thường, ENO để hở rõ ràng |12|12 đạt|12 đạt|
+
+Tổng 28/36 mạng có vấn đề vẫn đạt trên AN. AO chặn cả 36, kiểm mạng không thể sửa và project dừng trước mô phỏng. [Chiều sinh](tests/call_generation.js) trên AO chấp nhận 16 ca xung đột. AP từ chối 4 DSL trùng đối số và 12 ca catalog hoặc instance FC ở hai profile. Hai lệnh khác nhau có thể dùng lại cùng tên chân.
+
+AP chạy `npm run test:offline` đạt 66 nhóm, bỏ qua một codec PLCSIM vì thiếu bridge, không lỗi. `node benchmarks/lad/run.js reference` đạt 6/6. `node server/test-project.js examples/inspection/suite.json --format json` đạt, hai mạng CALL trong FB_Inspection vẫn cho phép sửa. Đây là bằng chứng về mô hình nội bộ, chưa xác nhận khả năng nhập Siemens hoặc hành vi thiết bị.
+
 ## R5 · AN · Bài đếm CTU
 
 [Trình tạo](examples/counter/practice.js) liệt kê 64 chuỗi Tick sáu bit. Giữ 42 chuỗi có ít nhất hai cụm mức 1, thêm một chu kỳ Clear ở mỗi đầu với Tick bằng 0. Dùng cùng XML FB_Batch của bài sáu chu kỳ, chu kỳ 50 ms, ngưỡng 2. Đối chiếu Value, Batch.Q và Done cuối mỗi chu kỳ trước khi ghi HTML. 336 chu kỳ, 1.008 phép so trong mô hình nội bộ. [Kiểm thử](tests/counter_practice.js) đếm số cặp 01 trên từng tiền tố để kiểm lại bảng. Không thử cạnh lên trùng reset, tràn bộ đếm hoặc xác nhận trên Siemens.

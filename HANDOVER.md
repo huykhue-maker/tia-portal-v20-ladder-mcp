@@ -1,5 +1,15 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R6 · AQ · 07:19 ngày 29/12/2026 giờ Việt Nam
+
+[Nhánh research/mcp-autonomous-rd-v3](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/tree/research/mcp-autonomous-rd-v3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5) · [Mã AP đã đối chiếu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/272eebd4843f8252575d91ef85e4dd1332d0d56e). Đối chiếu HEAD chứa bàn giao bằng git ls-remote trước khi sửa. Chưa hợp nhất.
+
+Mục tiêu là giữ nguyên ý nghĩa chân CALL khi đọc, chạy và sinh XML. [Bộ đọc](server/ladder/reader.js) và [trình sinh](server/ladder/gen.js) dùng chung callPins trong catalog. Trình phân tích DSL kiểm tên trùng trước khi gán. Không tự sửa mạng mơ hồ. [Bài thực hành](START-HERE.md) dùng Node 24 từ gốc kho, không cài thêm gói. Chạy `node tests/call_pins.js`, `node tests/call_generation.js` và `npm run test:offline`. [Kết quả AP](TEST-REPORT.md) 66 nhóm đạt, 1 nhóm codec bỏ qua vì thiếu bridge, 0 lỗi. Chưa kiểm bằng Siemens.
+
+Ba việc tiếp theo · (1) Kiểm nhiều Instance trong một CallInfo và tham số có cùng tên nhưng khác hướng so với block đích. (2) Đối chiếu quy tắc bảo thủ EN, ENO, inst với XML đào tạo có quyền dùng. (3) Chạy tám chu kỳ tham chiếu khi có Windows và giấy phép. Không lặp khảo sát V16 hoặc suy diễn từ mẫu tự tạo.
+
+Prompt tiếp tục · Đọc HANDOVER.md và TECHNICAL-SPEC.md. Đối chiếu SHA trên nhánh và PR. Chọn một trường hợp CALL chưa biểu diễn được, giữ đối chứng hợp lệ, kiểm ngoại tuyến rồi ghi rõ giới hạn.
+
 ## MCP TIA Portal · ASTRA 2 R5 · AN · 23:08 ngày 28/12/2026 giờ Việt Nam
 
 [Mã AN đã đối chiếu](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e91348a72d6125971f441106b33d783e4046137d) trên cùng nhánh và PR nháp bên dưới. Mục tiêu bổ sung là tự dự đoán Value và Done khi cảm biến giữ mức cao. Chạy `node examples/counter/practice.js counter.html` rồi mở HTML mới. [Hướng dẫn](START-HERE.md) · [Kết quả](TEST-REPORT.md). Trình tạo dùng runProject trên XML ngoại tuyến và dừng khi đáp án lệch. 42 đề, 336 chu kỳ. `npm run test:offline` đạt 64 nhóm, bỏ qua một codec, không lỗi. Giữ ba việc kế tiếp ở AM. Chỉ mở rộng bài đếm sang reset đồng thời với cạnh lên khi có đối chứng độc lập.

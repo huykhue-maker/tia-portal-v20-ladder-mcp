@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R6 · Hợp đồng chân CALL
+
+Trong [FB_Inspection](examples/inspection/blocks/FB_Inspection.xml), CallInfo cung cấp tên và hướng của từng chân dữ liệu. Bộ đọc chỉ nhận đúng một CallInfo. Khai báo tham số cần tên duy nhất không phân biệt hoa thường và Section thuộc Input, Output, InOut hoặc Return. Mỗi NameCon liên quan phải trỏ đến chân đã khai báo hoặc en, eno. Mô hình dành riêng en và eno cho luồng điều khiển, inst cho instance DSL. Có thể từ chối mẫu thật chưa hỗ trợ. Không kết luận các tên này bị Siemens cấm.
+
+DSL từ chối tên đối số lặp trong cùng danh sách, kể cả thay đổi hoa thường. Sinh FC không nhận inst. Bộ kiểm này chưa chứng minh CallInfo khớp mọi khía cạnh của block đích và không thay kiểm tra từng đầu ra.
+
 ## Điều kiện đọc FlgNet từ AI
 
 Kiểm chân TON, TOF, TP và TONR theo [catalog](server/ladder/catalog.js), không phân biệt hoa thường. Bộ đọc yêu cầu mỗi Wire có ít nhất hai đầu. Nếu có OpenCon thì chỉ chấp nhận một cặp NameCon và OpenCon, sau đó vẫn kiểm các điều kiện riêng của lệnh. Đây là giới hạn biểu diễn của mô hình ngoại tuyến. Có thể chặn cả mẫu hợp lệ chưa hỗ trợ. Nếu cả Wire của đầu ra tùy chọn bị xóa, bộ đọc không biết ý định ban đầu. Cần so bản chuẩn và kiểm chính đầu ra đó.

@@ -1,5 +1,11 @@
 # Bắt đầu trên laptop
 
+## R6 · Tại sao một mạng kiểm đúng đèn vẫn có thể sai?
+
+Tại gốc kho, dùng Node 24 chạy `node tests/call_pins.js`. Trong bài này Start bật rồi tắt, khối CopyBit sao chép Sense sang Ready và ghi Lamp. Hãy dự đoán việc thêm chân Readyy lên cùng dây mà không bỏ Ready có làm đèn đổi trạng thái không. Bản AN vẫn báo đạt vì chỉ đọc các tham số đã khai báo. R6 chặn ngay lúc đọc. Khi gặp “unsupported CALL pin”, so NameCon với các Parameter của đúng CallInfo theo UId. Tránh xóa dây chỉ để bài kiểm chạy được.
+
+Chạy `node tests/call_generation.js`. Thử đọc `CALL("A", Q=#Left, Q=#Right)`. Trước AP, chỉ còn Q=#Right sau khi phân tích. Hãy xác nhận biến đích với người thiết kế. Nếu cần hai biến, biểu diễn bước sao chép rõ ràng và kiểm riêng cả hai đầu ra.
+
 ## Tự dự đoán tám chu kỳ CTU
 
 Từ gốc kho với Node 24, chạy `node examples/counter/practice.js counter.html` với tên mới. Mở tệp bằng trình duyệt hỗ trợ JavaScript. Nhập Value và Done cuối mỗi chu kỳ, chọn Kiểm bài rồi thử Đề tiếp. Nếu đếm thừa lúc Tick giữ mức 1, so hai hàng kề nhau trước khi mở gợi ý. Dùng `node tests/counter_practice.js` để kiểm đáp án. Không cần bridge hoặc kết nối PLC.
