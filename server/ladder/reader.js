@@ -15,7 +15,12 @@ function readComponents(comps, notes, fcReturn) {
     path.push(c.attrs.Name);
     const accs = X.kids(c, 'Access');
     if (accs.length) idx[i] = accs.map(a => readOperand(a, notes, fcReturn));
-    if (c.attrs.SliceAccessModifier) slice = c.attrs.SliceAccessModifier.toUpperCase();
+    if (Object.hasOwn(c.attrs, 'SliceAccessModifier')) {
+      const parsed = O.parseSlice(c.attrs.SliceAccessModifier);
+      if (!parsed) notes.push('invalid slice modifier on ' + c.attrs.Name);
+      if (i !== comps.length - 1) notes.push('slice on non-final component ' + c.attrs.Name);
+      else slice = parsed?.text;
+    }
   });
   return { path, idx, slice };
 }
@@ -51,7 +56,8 @@ function readOperand(el, notes, fcReturn) {
 function instOperand(inst, notes) {
   const comps = X.kids(inst, 'Component');
   if (!comps.length) return { k: 'raw', value: '<instance>' };
-  const { path, idx } = readComponents(comps, notes || []);
+  const { path, idx, slice } = readComponents(comps, notes || []);
+  if (slice) notes.push('unsupported slice on instance ' + path.join('.'));
   return inst.attrs.Scope === 'LocalVariable' ? O.local(path, idx) : O.global(path, idx);
 }
 

@@ -125,6 +125,8 @@ async function main() {
   await test('Reject overlapping CALL destinations', require('./call_alias'));
   await test('Resolve indexed CALL destinations before copy-back', require('./call_indexed'));
   await test('Compare CALL write regions against bit sets', require('./call_regions'));
+  await test('Enforce 32-bit slice limits in dry simulation', require('./slice_width'));
+  await test('Reject invalid and misplaced XML slice modifiers', require('./slice_xml'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));

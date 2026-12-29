@@ -14,6 +14,15 @@ const RANGES = {
   SInt: [-128, 127], Int: [-32768, 32767], DInt: [-2147483648, 2147483647], USInt: [0, 255], UInt: [0, 65535], UDInt: [0, 4294967295],
   Byte: [0, 255], Word: [0, 65535], DWord: [0, 4294967295],
 };
+// JavaScript shifts wrap modulo 32. Never redirect a high slice to low bits.
+function simulationSlice(op) {
+  const slice = O.parseSlice(op.slice);
+  if (!slice || (slice.index + 1) * { X: 1, B: 8, W: 16, D: 32 }[slice.kind] > 32) {
+    throw new Error('Outside simulator 32-bit slice range: ' + O.text(op));
+  }
+  return slice;
+}
+
 const INTEGER = new Set(Object.keys(RANGES));
 const MAX_SCANS = 100_000;
 const MAX_TIMELINE_EVENTS = 10_000;
@@ -192,7 +201,7 @@ class Simulator {
   read(op, f) {
     if (op.k === 'lit') return litValue(op);
     if (op.slice) {
-      const s = O.parseSlice(op.slice);
+      const s = simulationSlice(op);
       if (s) {
         const base = op.k === 'local' ? O.local(op.path, op.idx) : O.global(op.path, op.idx);
         const raw = (Math.trunc(num(this.read(base, f))) >>> 0);
@@ -223,7 +232,7 @@ class Simulator {
   write(op, v, f) {
     if (op.k === 'lit') return;
     if (op.slice) {
-      const s = O.parseSlice(op.slice);
+      const s = simulationSlice(op);
       if (s) {
         const base = op.k === 'local' ? O.local(op.path, op.idx) : O.global(op.path, op.idx);
         let cur = (Math.trunc(num(this.read(base, f))) >>> 0);

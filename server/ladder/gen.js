@@ -113,6 +113,7 @@ class Gen {
     this.union(this.ident(uid, mode === 'write' ? 'dst' : 'src'), pinKey);
   }
   instanceNode(op) {
+    if (op.slice) throw new GenError('unsupported slice on instance ' + O.text(op), 'E_INSTANCE');
     return E('Instance', { Scope: op.k === 'local' ? 'LocalVariable' : 'GlobalVariable', UId: this.nid() },
       this.componentNodes(op));
   }

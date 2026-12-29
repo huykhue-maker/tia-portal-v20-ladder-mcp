@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R9 · AV
+
+Kế thừa AU cục bộ bc66f96. Nhánh astra-r9. Mô phỏng dừng trước khi đọc hoặc ghi lát cắt vượt 32 bit. Bộ đọc XML từ chối chỉ định lát cắt sai, đặt sai thành phần hoặc gắn trên instance. Chạy `node tests/slice_width.js`, `node tests/slice_xml.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 75 nhóm đạt, một nhóm bỏ qua, không lỗi.
+
+Tiếp theo kiểm cờ dấu khi ghi bit cao lên Int và DInt, đồng thời đối chiếu tag với địa chỉ tuyệt đối khi có dữ liệu hợp lệ. Chưa thử Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R8 · AU
 
 Kế thừa [AT](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/58e4886d08a296f12b61b1f1bc35204c41514b4a). Sau push R7 đã đối chiếu nhánh research/mcp-autonomous-rd-v3 với [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AU ở nhánh cục bộ astra-r8.

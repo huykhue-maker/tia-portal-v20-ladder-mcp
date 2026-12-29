@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R9 · Giới hạn slice
+
+Mô phỏng chỉ truy cập X0–31, B0–3, W0–1 và D0. Kiểm kiểu strictSymbols có thể giới hạn thêm theo khai báo. Giữ cú pháp 64 bit để đọc và sinh XML cho biến thường. SliceAccessModifier phải phân tích được trên thành phần cuối và không dùng cho instance. Không coi việc đọc được XML là bằng chứng mô phỏng được toán hạng.
+
 ## R8 · Nhiều chân ghi trong một CALL
 
 Khi sinh XML hoặc nạp dự án, so các đích Output, InOut và Return trong từng lời gọi. Mỗi tên toán hạng được so không phân biệt hoa thường. Đích nguyên biến chiếm toàn miền của biến. Slice dùng khoảng bit nửa mở, địa chỉ tuyệt đối dùng vùng và độ lệch bit. Chỉ số động còn được tính sau khi chạy khối con, trước khi ghi trả bất kỳ chân nào. Hai đích giao nhau gây lỗi. Hai CALL riêng vẫn thực hiện theo thứ tự mạng. Một Input có thể đọc cùng đích với một Output.

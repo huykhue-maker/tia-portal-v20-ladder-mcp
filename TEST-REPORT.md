@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R9 · AV · Giới hạn cắt bit
+
+Ở AU, [thử trực tiếp Simulator](tests/slice_width.js) cho thấy 78 lần đọc ngoài 32 bit vẫn trả kết quả, 76 lần ghi thay đổi dữ liệu bên dưới và hai lần ghi D1 bị bỏ qua. JavaScript tính độ dịch theo modulo 32. AV chặn cả 78 lần đọc và 78 lần ghi trước khi sửa dữ liệu. 78 đối chứng trong 32 bit đạt, gồm cả biến cục bộ và toàn cục.
+
+[Kiểm XML](tests/slice_xml.js) trên hai định dạng tự tạo V16 và V20 chặn 18 mạng sai, giữ bốn mạng hợp lệ và từ chối hai yêu cầu tạo TON có lát cắt trên instance. Ví dụ AU biến TON(#Clock.%X0, PT=T#1s) thành TON(#Clock, PT=T#1s) sau khi đọc lại. Đây là giới hạn mô hình ngoại tuyến, chưa có đối chứng Siemens. Toàn bộ 75 nhóm đạt, một nhóm codec PLCSIM bỏ qua do thiếu bridge biên dịch, không lỗi.
+
 ## R8 · AU · Thứ tự ghi trả của CALL
 
 Trên AT, 24 cặp XML cùng đích đổi chân thắng khi chỉ đảo thứ tự Parameter. [Thử lại](tests/call_alias.js) với FC/FB, Output và InOut, V16/V20 tự tạo, strictSymbols bật/tắt, cả biến thể khác hoa thường. AU từ chối 96/96 mẫu mơ hồ, giữ 72/72 đối chứng gồm hai biến khác nhau, dùng chung Input với Output và hai lời gọi riêng. Có thể chạy với đối số là thư mục trích AT để thấy kiểm thử thất bại. [Trình tạo](tests/call_generation.js) chặn thêm sáu biến thể Output, InOut và Return.
