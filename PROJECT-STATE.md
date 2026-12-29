@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc BN, 29-12-2026.** Kiểm đầu vào IN của SHL và SHR trước khi dịch. Đạt 94 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc BM, 29-12-2026.** Kiểm miền số vị trí dịch trên 12 kiểu dữ liệu ở hai profile XML. Đạt 93 nhóm ngoại tuyến, một nhóm bỏ qua. Chưa thử trên Siemens. [Bàn giao hiện tại](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc AG, 28-12-2026.** Rà XML và dây nối, kiểm đủ đích MOVE, đọc Q của bộ đếm đơn trong mô phỏng, giữ so sánh BOOL chính xác ở strictSymbols và từ chối khóa JSON trùng. Giữ đúng mã dạng chuỗi, kiểm trạng thái đầu ra sau lệnh ghi và tạo bài thực hành 6 chu kỳ. [Mốc AF đã xác minh](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/580281748f44996bbc3b89acece4671a9dfa4cb3) · [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). [Đầu nhánh gồm bàn giao](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commits/research/mcp-autonomous-rd-v3). Chưa merge hoặc phát hành. Package vẫn là 1.4.0, MIT. V3 là tên vòng nghiên cứu.

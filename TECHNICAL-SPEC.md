@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BN · Kiểm tra đầu vào phép dịch
+
+Với mỗi lần thực thi SHL hoặc SHR, IN phải là số nguyên trong miền kiểu dịch đã chọn. Hằng dùng cú pháp số nguyên và phải nằm trong miền kiểu của hằng. Với biến, mô phỏng kiểm giá trị tại scan đang chạy. Không tự đổi Bool thành 0 hoặc 1, cắt phần lẻ hay bỏ các bit cao của IN để cho vừa miền. Ca lỗi dừng trước khi ghi kết quả, kể cả với N bằng 0. Giới hạn mô phỏng 64 bit vẫn là các số nguyên JavaScript biểu diễn an toàn. Quy tắc giữ các bit thấp của kết quả SHL hợp lệ không đổi.
+
 ## BM · Số vị trí dịch
 
 Khi SHL hoặc SHR được kích hoạt, mô phỏng kiểm giá trị N ở từng scan theo miền UInt từ 0 đến 65.535, cùng quy ước với chân N trong [bộ sinh XML](server/ladder/gen.js). Hằng UInt phải hợp lệ theo cú pháp số nguyên. Giá trị biến phải là số nguyên trong miền trên. Khi N sai, ca báo lỗi trước khi ghi đầu ra. Số vị trí hợp lệ vượt bề rộng vẫn theo quy ước dịch có dấu hoặc không dấu của các mốc trước. Chưa xác nhận bằng phần mềm Siemens.

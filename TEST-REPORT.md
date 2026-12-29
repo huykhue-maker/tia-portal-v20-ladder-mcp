@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R30 · BN · Miền của IN khi dịch
+
+[Ca tổng hợp](tests/shift_input.js) sử dụng 12 kiểu, XML V16 và V20, cả SHL lẫn SHR với N bằng 0. BM báo đạt nhầm 240 trong 288 ca sai khi so với giá trị đã ép kiểu. Ví dụ SHR(1.5, 0) trên SInt cho 1. BN chặn đủ 288 ca gồm TRUE, T#1ms, 1.5, hai giá trị vượt biên và biến chuyển từ 1 sang 1.5 ở scan thứ hai. Cả 192 đối chứng với hai đầu miền, hằng hệ 16 và biến đổi từ 1 sang 2 đều đạt. Với kiểu 64 bit, hai đầu miền là giới hạn biểu diễn an toàn của mô phỏng.
+
+Linux và Node 24.22.3. Đạt 94 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. Đối chiếu với 25247c5, phép kiểm cửa sổ scan định vị đúng cả 14 lỗi và không báo sai 14 đối chứng. Đạt 10/10 phép dò trên mã hiện tại. Chưa kiểm với Siemens.
+
 ## R29 · BM · Miền số vị trí dịch
 
 [Kiểm XML tự tạo](tests/shift_count.js) dùng V16 và V20, 12 kiểu đích và hai lệnh SHL, SHR. Trong 240 ca sai, BL báo đạt nhầm 204 ca khi dùng chính kết quả ép kiểu làm kỳ vọng. Ví dụ SHL(4, 1.5) với Int cho 8. BM chặn đủ 240 ca gồm −1, 1.5, TRUE, 65.536 và biến đổi từ 1 sang 1.5 ở scan thứ hai. Cả 144 đối chứng hợp lệ với 0, 65.535 và biến bằng 1 đều đạt.

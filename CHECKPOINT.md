@@ -64,3 +64,7 @@ Từ AE, `node tests/counter_q.js` so hai profile XML, bộ đếm lên và xu�
 ## BM · R29 · 29/12/2026
 
 Từ BL 14ff9a3 đã xác minh trên GitHub, `node tests/shift_count.js` tái hiện 204 ca đạt nhầm. Đã sửa và kiểm 240 ca lỗi, 144 đối chứng và 93 nhóm ngoại tuyến đạt, một nhóm bỏ qua. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md) trước khi tiếp tục.
+
+## BN · R30 · 29/12/2026
+
+Từ BM e0961f4 đã xác minh trên GitHub, `node tests/shift_input.js` tái hiện 240 ca đạt nhầm. BN chặn 288 ca sai và giữ 192 đối chứng, đạt 94 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

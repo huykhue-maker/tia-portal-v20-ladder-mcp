@@ -117,9 +117,6 @@ function unsignedWideLogic(fn, type, values) {
 
 function wideShift(fn, type, input, count) {
   const signed = type === 'LInt';
-  if (!Number.isSafeInteger(input) || (!signed && input < 0)) {
-    throw new Error('unsafe ' + type + ' shift operand');
-  }
   // Arithmetic right shift repeats the sign bit, even after 64 positions.
   if (count >= 64) return fn === 'SHR' && input < 0 ? -1 : 0;
   const x = BigInt(input), n = BigInt(count);
@@ -507,7 +504,20 @@ class Simulator {
       case 'shift': {
         let eno = rlo;
         if (rlo) {
-          const input = num(this.read(a.src, f));
+          const type = a.type || this.types(a.dst) || 'Word';
+          if (!Object.hasOwn(START_RANGES, type)) throw new Error('unsupported shift input type ' + type);
+          // Validate IN before any numeric coercion or narrowing, even when N is zero.
+          let input;
+          if (a.src.k === 'lit') {
+            const sourceType = a.src.type === 'auto' ? type : C.dataType(a.src.type);
+            if (Object.hasOwn(START_RANGES, sourceType)) input = integerStart(sourceType, String(a.src.value));
+          } else {
+            input = this.read(a.src, f);
+          }
+          const [min, max] = START_RANGES[type];
+          if (!Number.isSafeInteger(input) || input < min || input > max) {
+            throw new Error('invalid ' + a.fn + ' shift input: expected ' + type + ' in simulator range');
+          }
           // gen.js binds N as UInt. Check it before JS can coerce a Bool,
           // truncate a fraction or use zero for a missing operand.
           const n = a.count.k === 'lit' && /^UInt$/i.test(a.count.type)
@@ -515,12 +525,11 @@ class Simulator {
           if (!Number.isInteger(n) || n < 0 || n > RANGES.UInt[1]) {
             throw new Error('invalid ' + a.fn + ' shift count: expected UInt');
           }
-          const type = a.type || this.types(a.dst) || 'Word';
           if (type === 'LWord' || type === 'ULInt' || type === 'LInt') {
             const result = wideShift(a.fn, type, input, n);
             return this.next(a, this.storeNumber(a.dst, result, type, a.fn, f), f);
           }
-          const x = Math.trunc(input) >>> 0;
+          const x = input >>> 0;
           const width = (type === 'Byte' || type === 'USInt' || type === 'SInt') ? 8 : ((type === 'Word' || type === 'UInt' || type === 'Int') ? 16 : 32);
           if (type === 'SInt' || type === 'Int' || type === 'DInt') {
             // Restore the sign after narrowing. Cap SHR so JS never wraps
