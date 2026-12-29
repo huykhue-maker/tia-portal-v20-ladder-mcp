@@ -86,6 +86,9 @@ function createSymbols() {
           if (index.k !== 'lit') continue;
           const value = O.indexLiteral(index);
           if (!Number.isSafeInteger(value)) return { error: 'Array index must be an integer' };
+          if (!acceptsValue(index.type, value)) {
+            return { error: 'Array index ' + value + ' outside ' + index.type + ' range' };
+          }
           if (value < Number(dim[1]) || value > Number(dim[2])) {
             return { error: 'Array index ' + value + ' outside ' + dim[1] + '..' + dim[2] };
           }

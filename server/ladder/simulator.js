@@ -116,6 +116,7 @@ class Simulator {
     this.warnings = new Set(); this.types = opts.types || (() => null);
     this.operands = new Map();
     this.bindings = new WeakMap();
+    this.callPlans = new WeakMap();
     this.prev = new Map(); this.timeline = [];
     this.trace = opts.trace !== false;
     this.strictProject = opts.strictProject === true;
@@ -142,7 +143,7 @@ class Simulator {
         if (f.validateIndex && !Number.isSafeInteger(value)) {
           throw new Error(where + ': expected an initialized integer index ' + O.text(d) + ' in ' + O.text(op));
         }
-        return O.lit('DInt', String(Math.trunc(num(value))));
+        return O.lit('auto', String(Math.trunc(num(value))));
       });
     }
     const resolved = op.k === 'local' ? O.local(op.path, resolvedIdx, op.slice) : O.global(op.path, resolvedIdx, op.slice);
@@ -666,6 +667,29 @@ class Simulator {
     if (a.params.QD) this.write(a.params.QD.op, c.qd, f);
     return this.next(a, a.name === 'CTD' ? c.qd : c.qu, f);
   }
+  // The decoded interface stays fixed for this simulator. Never cache values,
+  // frames or the resolved addresses of indexed operands across scans.
+  callPlan(action, callee) {
+    let plan = this.callPlans.get(action);
+    if (plan) return plan;
+    const byName = names => new Map(names.map(name => [name.toLowerCase(), name]));
+    const inputs = byName([...(callee.inputs || []), ...(callee.inouts || [])]);
+    const outputs = byName([...(callee.outputs || []), ...(callee.inouts || [])]);
+    plan = { reads: [], writes: [], indexed: false, checked: false };
+    for (const [name, arg] of Object.entries(action.args)) {
+      const key = name.toLowerCase();
+      const pin = outputs.get(key);
+      if (!pin || inputs.has(key)) {
+        plan.reads.push({ key: O.text(O.local([inputs.get(key) || name])), arg });
+      }
+      if (pin && arg.v === 'op') {
+        plan.writes.push({ pin, key: O.text(O.local([pin])), op: arg.op });
+        if (arg.op.idx) plan.indexed = true;
+      }
+    }
+    this.callPlans.set(action, plan);
+    return plan;
+  }
   call(a, rlo, f) {
     if (!rlo) return this.next(a, false, f);
     const callee = this.program.blocks[a.name];
@@ -678,23 +702,19 @@ class Simulator {
     } else child = this.createFrame(callee);
     this.executedBlocks.add(callee.name);
     this.resetTemps(callee, child);
-    for (const k of Object.keys(a.args)) {
-      const key = k.toLowerCase();
-      if ((callee.outputs || []).some(pin => pin.toLowerCase() === key)) continue;
-      const pin = [...(callee.inputs || []), ...(callee.inouts || [])].find(name => name.toLowerCase() === key) || k;
-      child.locals.set(O.text(O.local([pin])), this.paramVal(a.args[k], f));
-    }
+    const plan = this.callPlan(a, callee);
+    for (const { key, arg } of plan.reads) child.locals.set(key, this.paramVal(arg, f));
     this.runFlows(callee.flows, child);
-    // Resolve every destination before copying back. A sibling output may
-    // itself be an array index, so resolving during writes is order-dependent.
-    const writes = [];
-    for (const [k, arg] of Object.entries(a.args)) {
-      const pin = [...(callee.outputs || []), ...(callee.inouts || [])].find(name => name.toLowerCase() === k.toLowerCase());
-      if (arg.v === 'op' && pin) writes.push({ pin, op: this.resolveOperand(arg.op, f) });
+    // Snapshot all destinations before a sibling output can change an index.
+    const writes = plan.indexed
+      ? plan.writes.map(w => ({ ...w, op: this.resolveOperand(w.op, f) }))
+      : plan.writes;
+    if (plan.indexed || !plan.checked) {
+      const site = this.currentNetwork;
+      checkCallWrites(a.name, writes, site ? site.block + ' NW' + site.network + ' scan ' + (this.scans + 1) + ': ' : '');
+      plan.checked = true;
     }
-    const site = this.currentNetwork;
-    checkCallWrites(a.name, writes, site ? site.block + ' NW' + site.network + ' scan ' + (this.scans + 1) + ': ' : '');
-    for (const { pin, op } of writes) this.write(op, child.locals.get(O.text(O.local([pin]))), f);
+    for (const { key, op } of writes) this.write(op, child.locals.get(key), f);
     return this.next(a, true, f);
   }
   runFlows(flows, f) {

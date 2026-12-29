@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R12 · AY
+
+Kế thừa [AX](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/b7e0a6fde7e5c77d31c3504affcd330a5ce01137) đã đối chiếu với nhánh research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AY giảm chi phí tra chân CALL qua nhiều chu kỳ, kiểm miền kiểu của chỉ số mảng. Chạy `node benchmarks/scan/call.js`, `node tests/index_range.js`, `node tests/call_indexed.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 80 nhóm đạt, một nhóm bỏ qua, không lỗi.
+
+Tiếp theo kiểm XML qua DSL rồi sinh lại với hằng chỉ số khác cơ số 10 và đo CALL với nhiều chỉ số động. Chưa xác nhận Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R11 · AX
 
 Kế thừa [AW](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e9a4e4790fcaf8f8ae53769f6e57bd249927856a), đã đối chiếu research/mcp-autonomous-rd-v3 với [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AX kiểm toàn bộ hằng chỉ số mảng khi nạp dự án strictSymbols. Chạy `node tests/index_literals.js`, `node tests/slice_array.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 79 nhóm đạt, một nhóm bỏ qua, không lỗi.

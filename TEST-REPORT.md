@@ -1,5 +1,17 @@
 # Kết quả thực nghiệm
 
+## R12 · AY · Chi phí CALL và miền kiểu chỉ số
+
+[Bài đo](benchmarks/scan/call.js) chạy runProject với một FC sao chép các đầu vào Bool, đổi mẫu sau 1.000 chu kỳ và kiểm tất cả đầu ra sau mỗi nửa. Tổng 2.000 chu kỳ, strictSymbols bật, trace tắt. Linux Node 24.22.3, trung vị năm lượt sau hai lượt làm nóng. Chạy cùng tệp với tham số là thư mục chứa server trích từ AX, sau đó chạy không tham số cho AY.
+
+| Cặp vào và ra | AX (ms) | AY (ms) |
+|---|---:|---:|
+| 1 | 7,15 | 6,34 |
+| 8 | 36,77 | 14,56 |
+| 32 | 249,24 | 32,92 |
+
+Thời gian phụ thuộc tải máy. Bài đo không dự báo chu kỳ PLC. [Kiểm đích động](tests/call_indexed.js) đảo hai địa chỉ sau chu kỳ đầu và bắt lỗi chồng ở chu kỳ ba. [Kiểm hằng](tests/index_range.js) giữ 40 đối chứng, chặn 44 ca sai từng qua AX kể cả khi MOVE tắt. Không loại nhầm UDInt 4294967295. Tổng 80 nhóm đạt, 0 lỗi, bỏ qua codec PLCSIM cần bridge biên dịch.
+
 ## R11 · AX · Kiểm chỉ số trước khi chạy
 
 Ở AW, khi MOVE không được cấp điện, 2#102 vẫn qua kiểm tĩnh vì parseInt chỉ đọc tiền tố hợp lệ. [Kiểm hằng XML](tests/index_literals.js) ở AX bật và tắt MOVE. Mỗi chế độ chặn chín chuỗi sai, ba kiểu sai và một giá trị ngoài cận. Sáu đối chứng mỗi chế độ đạt, gồm 1_0 và 2#10_10 cùng trỏ đến phần tử 10 khi bật.

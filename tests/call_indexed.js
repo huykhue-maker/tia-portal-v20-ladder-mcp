@@ -29,6 +29,21 @@ function test() {
       } else assert.equal(c.status, 'passed', c.message);
     }
   }
+  // Reuse one CALL across scans. A plan may retain pin metadata but never
+  // the first scan's addresses or the outcome of the overlap check.
+  const swap = [
+    { run: 1, set: { '#I': -1, '#J': 1 }, expect: { '#A[-1]': true, '#A[1]': false } },
+    { run: 1, set: { '#I': 1, '#J': -1 }, expect: { '#A[-1]': false, '#A[1]': true } },
+  ];
+  const collision = { run: 1, set: { '#I': 0, '#J': 0 }, expect: { '#A[0]': false } };
+  const repeated = runProject('suite.json', { candidate: { documents }, manifest: {
+    entry: 'Line', strictSymbols: true, cases: [
+      { name: 'swap', steps: swap }, { name: 'later collision', steps: [...swap, collision] },
+    ],
+  } });
+  assert.equal(repeated.cases[0].status, 'passed');
+  assert.equal(repeated.cases[1].status, 'error');
+  assert.match(repeated.cases[1].message, /Line NW1 scan 3: overlapping CALL writes/);
   // A sibling pin changes I from 0 to 1. Both parameter orders must write A[0].
   const outputs = [{ name: 'NextIndex', type: 'Int' }, { name: 'Mark', type: 'Bool' }];
   for (const order of [outputs, [...outputs].reverse()]) {

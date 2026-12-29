@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R12 · Tra chân CALL và kiểm kiểu chỉ số
+
+Mỗi Simulator lập bảng ánh xạ tên chân cho từng lệnh CALL khi chạy lần đầu. Bảng tồn tại trong phiên mô phỏng, giả định giao diện đã giải mã không đổi. Vẫn đọc lại đầu vào, lấy đúng vùng nhớ của lần gọi và tính lại các đích có chỉ số trước khi ghi trả. Đích tĩnh chỉ cần kiểm chồng lấn một lần trong cùng phiên.
+
+Trong strictSymbols, hằng chỉ số phải thuộc miền kiểu đã khai báo và nằm trong cận mảng. Địa chỉ đã tính dùng kiểu nội bộ auto để không ép UDInt về DInt. Vẫn áp dụng giới hạn số nguyên an toàn của JavaScript.
+
 ## R11 · Hằng chỉ số mảng
 
 Trong dự án strictSymbols, dùng chung indexLiteral khi kiểm tĩnh và tính địa chỉ. Chấp nhận số thập phân có dấu hoặc số không dấu có tiền tố 2#, 8#, 10#, 16#. Mỗi dấu gạch dưới phải nằm giữa hai chữ số hợp lệ. Kiểm số nguyên an toàn của JavaScript và cận mảng riêng. Chưa kiểm miền giá trị theo độ rộng từng kiểu hằng. Quy tắc này không mở rộng cú pháp nhập chỉ số của DSL.
