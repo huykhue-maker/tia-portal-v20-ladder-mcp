@@ -60,3 +60,7 @@ Từ AD, `node tests/wiring.js` kiểm V16/V20, hai cấu trúc song song và n�
 Từ AE, `node tests/counter_q.js` so hai profile XML, bộ đếm lên và xuống, loại nối trực tiếp và qua cuộn. Đạt 8 đối chứng, 8 biến thể Q, chặn 26 biến thể sai hoặc mơ hồ. Không cấp quyền sửa cho kiểu nối Q. Tạo [bài học sáu chu kỳ](START-HERE.md) với dữ liệu tổng hợp. Đã kiểm 61 nhóm ngoại tuyến, 1 bỏ qua, 0 lỗi. [Bằng chứng và phạm vi](RESEARCH.md).
 - AH · 28/12/2026. Từ AG fc8ad56, node tests/timer_pins.js tái hiện 18/18 ca sai tên chân Q, ET hoặc R lọt qua suite chỉ kiểm network còn tốt. Chặn đủ 18, giữ 16 đối chứng, kiểm lại counter_q. Dùng XML tự tạo V16/V20, chưa xác nhận sản phẩm Siemens.
 - AI · 28/12/2026. AH 84ca325 xác nhận trên GitHub. Chặn thêm dây thiếu đầu nối hoặc có OpenCon mơ hồ. Đối chứng 50/50, chặn 74/74, hồi quy 62/1/0. Không tự suy nguồn hay đổi mô hình thời gian. Xem TEST-REPORT.md.
+
+## BM · R29 · 29/12/2026
+
+Từ BL 14ff9a3 đã xác minh trên GitHub, `node tests/shift_count.js` tái hiện 204 ca đạt nhầm. Đã sửa và kiểm 240 ca lỗi, 144 đối chứng và 93 nhóm ngoại tuyến đạt, một nhóm bỏ qua. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md) trước khi tiếp tục.

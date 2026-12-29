@@ -117,7 +117,7 @@ function unsignedWideLogic(fn, type, values) {
 
 function wideShift(fn, type, input, count) {
   const signed = type === 'LInt';
-  if (!Number.isSafeInteger(input) || (!signed && input < 0) || !Number.isSafeInteger(count) || count < 0) {
+  if (!Number.isSafeInteger(input) || (!signed && input < 0)) {
     throw new Error('unsafe ' + type + ' shift operand');
   }
   // Arithmetic right shift repeats the sign bit, even after 64 positions.
@@ -507,14 +507,20 @@ class Simulator {
       case 'shift': {
         let eno = rlo;
         if (rlo) {
-          const input = num(this.read(a.src, f)), count = num(this.read(a.count, f));
+          const input = num(this.read(a.src, f));
+          // gen.js binds N as UInt. Check it before JS can coerce a Bool,
+          // truncate a fraction or use zero for a missing operand.
+          const n = a.count.k === 'lit' && /^UInt$/i.test(a.count.type)
+            ? integerStart('UInt', String(a.count.value)) : this.read(a.count, f);
+          if (!Number.isInteger(n) || n < 0 || n > RANGES.UInt[1]) {
+            throw new Error('invalid ' + a.fn + ' shift count: expected UInt');
+          }
           const type = a.type || this.types(a.dst) || 'Word';
           if (type === 'LWord' || type === 'ULInt' || type === 'LInt') {
-            const result = wideShift(a.fn, type, input, count);
+            const result = wideShift(a.fn, type, input, n);
             return this.next(a, this.storeNumber(a.dst, result, type, a.fn, f), f);
           }
           const x = Math.trunc(input) >>> 0;
-          const n = Math.max(0, Math.trunc(count));
           const width = (type === 'Byte' || type === 'USInt' || type === 'SInt') ? 8 : ((type === 'Word' || type === 'UInt' || type === 'Int') ? 16 : 32);
           if (type === 'SInt' || type === 'Int' || type === 'DInt') {
             // Restore the sign after narrowing. Cap SHR so JS never wraps

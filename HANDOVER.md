@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R29 · BM
+
+Kế thừa [BL](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/14ff9a3651701acc39f60bdd47f1edaf16d0314b) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Mô phỏng kiểm miền UInt của N khi chạy SHL và SHR, kể cả khi N thay đổi giữa các scan. Chạy `node tests/shift_count.js`, `node tests/wide_shift.js` và `npm run test:offline`. Tiếp theo kiểm dữ liệu đầu vào IN có phần lẻ hoặc ngoài miền kiểu đích trước khi dịch. Chưa kiểm trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R26 · BL
 
 Kế thừa [BK](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/898ba2c7ab596f9bbc99000155e14401af0d6fe3) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BL sửa dịch số nguyên có dấu 8, 16 và 32 bit. Chạy `node tests/wide_shift.js` và `npm run test:offline`. Tiếp theo kiểm số vị trí dịch âm và không nguyên. Chưa kiểm trên Siemens.

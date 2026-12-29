@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R29 · BM · Miền số vị trí dịch
+
+[Kiểm XML tự tạo](tests/shift_count.js) dùng V16 và V20, 12 kiểu đích và hai lệnh SHL, SHR. Trong 240 ca sai, BL báo đạt nhầm 204 ca khi dùng chính kết quả ép kiểu làm kỳ vọng. Ví dụ SHL(4, 1.5) với Int cho 8. BM chặn đủ 240 ca gồm −1, 1.5, TRUE, 65.536 và biến đổi từ 1 sang 1.5 ở scan thứ hai. Cả 144 đối chứng hợp lệ với 0, 65.535 và biến bằng 1 đều đạt.
+
+Node 24.22.3 trên Linux. Ngoại tuyến đạt 93 nhóm, bỏ qua một nhóm thiếu TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm theo cửa sổ scan phát hiện đúng vị trí đầu tiên của cả 14 biến thể lỗi và không báo sai 14 bản đúng. Mười phép dò mô hình đạt trên mã hiện tại. Chưa có đối chứng Siemens.
+
 ## R26 · BL · Dịch có dấu
 
 [Kiểm XML tự tạo](tests/wide_shift.js) bổ sung 24 ca SInt, Int và DInt cùng chín đối chứng không dấu. BK sai 18 ca, gồm dịch phải số âm và dịch trái vào bit dấu. BL đạt cả 33 ca mới và 31 ca 64 bit đã có.

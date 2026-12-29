@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BM · Số vị trí dịch
+
+Khi SHL hoặc SHR được kích hoạt, mô phỏng kiểm giá trị N ở từng scan theo miền UInt từ 0 đến 65.535, cùng quy ước với chân N trong [bộ sinh XML](server/ladder/gen.js). Hằng UInt phải hợp lệ theo cú pháp số nguyên. Giá trị biến phải là số nguyên trong miền trên. Khi N sai, ca báo lỗi trước khi ghi đầu ra. Số vị trí hợp lệ vượt bề rộng vẫn theo quy ước dịch có dấu hoặc không dấu của các mốc trước. Chưa xác nhận bằng phần mềm Siemens.
+
 ## BL · Dịch SInt, Int và DInt
 
 Mô hình ngoại tuyến mở rộng quy ước của BK xuống 8, 16 và 32 bit. SHR lặp bit dấu kể cả khi số vị trí bằng hoặc vượt bề rộng. SHL chỉ giữ các bit trong bề rộng đích, đọc kết quả theo bù hai. Dịch trái 1 đến vị trí bit dấu cho giá trị âm nhỏ nhất của kiểu tương ứng. Chưa đối chiếu trên thiết bị Siemens.
