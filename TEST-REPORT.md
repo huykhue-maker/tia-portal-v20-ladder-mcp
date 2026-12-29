@@ -6,7 +6,9 @@ Với Node 24.22.3 trên Linux, [bài đổi hướng](tests/call_direction.js) 
 
 Lần sửa đầu còn nhận Ret_Val kiểu Void. Dùng chung danh sách tham số với trình tạo đã loại trường hợp đó. Kiểm thêm Return kiểu Bool, chân dự phòng chưa nối có và không có trong giao diện, tên trùng khác hoa thường. [Bài Instance](tests/call_instance.js) chặn 5 biến thể, kể cả đảo thứ tự và lặp cùng tên, giữ mạng bên cạnh đọc được. Bản gốc inspection chạy đủ sáu chu kỳ.
 
-Toàn bộ ngoại tuyến 69 đạt, 1 bỏ qua (codec PLCSIM cần bridge biên dịch), 0 lỗi. Các biến thể dùng chung mô hình, chưa có đối chứng Siemens.
+Ở AT, [bài InOut](tests/call_inout.js) đảo một bit hai lần trong cùng chu kỳ. Chỉ kiểm giá trị cuối có thể bỏ sót cả hai lần gọi. Vì vậy mạng giữa chép giá trị sau lần đảo đầu sang Between. Với cả hai giá trị ban đầu ở bốn cấu hình FC/FB và V16/V20, Between đảo và Value trở về giá trị ban đầu. Cả 12 biến thể chỉ đổi hướng ở lần gọi thứ hai đều báo đúng mạng 3.
+
+Toàn bộ ngoại tuyến 70 đạt, 1 bỏ qua (codec PLCSIM cần bridge biên dịch), 0 lỗi. Các biến thể dùng chung mô hình, chưa có đối chứng Siemens.
 
 ## R6 · AR · TON 200 ms với sáu chu kỳ quét
 

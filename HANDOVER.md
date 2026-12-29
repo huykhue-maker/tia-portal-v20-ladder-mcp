@@ -1,10 +1,10 @@
 # Tiếp quản nhánh nghiên cứu
 
-## MCP TIA Portal · ASTRA 2 R7 · AS
+## MCP TIA Portal · ASTRA 2 R7 · AT
 
-Kế thừa AR ở f7ae5e7, đã đối chiếu với nhánh research/mcp-autonomous-rd-v3 và PR nháp #5 trước khi sửa. Khi nạp dự án, kiểm hướng chân CALL với giao diện khối đích. Khi đọc mạng, dừng nếu CallInfo có nhiều Instance. Chạy `node tests/call_direction.js`, `node tests/call_instance.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 69 nhóm đạt, 1 bỏ qua vì thiếu bridge biên dịch, 0 lỗi.
+Kế thừa AR ở f7ae5e7, đã đối chiếu với nhánh research/mcp-autonomous-rd-v3 và PR nháp #5 trước khi sửa. Khi nạp dự án, kiểm hướng chân CALL với giao diện khối đích. Khi đọc mạng, dừng nếu CallInfo có nhiều Instance. Chạy `node tests/call_direction.js`, `node tests/call_instance.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 70 nhóm đạt, 1 bỏ qua vì thiếu bridge biên dịch, 0 lỗi.
 
-Tiếp theo kiểm tham số InOut có dây với hai lần ghi trong một scan. Cần XML đào tạo có quyền dùng để đối chiếu EN, ENO, inst và các chân bị lược bỏ. Giữ tám chu kỳ tham chiếu cho Windows có giấy phép Siemens. Chưa xác minh trên thiết bị.
+Đã kiểm InOut hai lần ghi trong một scan ở AT. Tiếp theo kiểm việc hai chân cùng nối một biến và thứ tự ghi trả. Cần XML đào tạo có quyền dùng để đối chiếu EN, ENO, inst và các chân bị lược bỏ. Giữ tám chu kỳ tham chiếu cho Windows có giấy phép Siemens. Chưa xác minh trên thiết bị.
 
 ## MCP TIA Portal · ASTRA 2 R6 · AR · 07:20 ngày 29/12/2026 giờ Việt Nam
 
