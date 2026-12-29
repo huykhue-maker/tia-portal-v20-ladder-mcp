@@ -117,20 +117,21 @@ function readFlgNet(flg, opts) {
         inst: inst ? instOperand(inst, notes) : null,
       });
     } else if (el.name === 'Call') {
+      if (X.kids(el, 'CallInfo').length !== 1) notes.push('expected one CallInfo at Call#' + uid);
       const ci = X.kid(el, 'CallInfo'); const inst = ci && X.kid(ci, 'Instance');
+      const params = ci ? X.kids(ci, 'Parameter').map(p => ({ name: p.attrs.Name, section: p.attrs.Section, type: p.attrs.Type })) : [];
+      const callPins = C.callPins(params, (ci?.attrs.Name || '?') + '#' + uid, note => notes.push(note));
       parts.set(uid, {
         uid, kind: 'call', name: ci ? ci.attrs.Name : '?', blockType: ci ? ci.attrs.BlockType : 'FC', inst: inst ? instOperand(inst, notes) : null,
-        params: ci ? X.kids(ci, 'Parameter').map(p => ({ name: p.attrs.Name, section: p.attrs.Section, type: p.attrs.Type })) : [],
+        callPins, params: params.filter(p => p.name),
       });
     } else notes.push('unsupported Parts element ' + el.name);
   }
   const isOut = (part, pin) => {
     if (!part) return false;
     if (part.kind === 'call') {
-      const key = pin.toLowerCase();
-      if (key === 'en') return false; if (key === 'eno') return true;
-      const p = part.params.find(x => x.name.toLowerCase() === key);
-      return p ? (p.section === 'Output' || p.section === 'Return') : C.isOutputPin(pin);
+      const section = part.callPins.get(pin.toLowerCase());
+      return section === 'Output' || section === 'Return';
     }
     return C.isOutputPin(pin, part.name);
   };
@@ -192,6 +193,9 @@ function readFlgNet(flg, opts) {
       if (part.kind === 'part' && ['Contact', 'Coil', 'SCoil', 'RCoil'].includes(part.name)
           && !['in', 'out', 'operand'].includes(pin)) {
         notes.push('unsupported pin ' + part.name + '#' + m.uid + '.' + m.pin);
+      }
+      if (part.kind === 'call' && !part.callPins.has(pin)) {
+        notes.push('unsupported CALL pin ' + part.name + '#' + m.uid + '.' + m.pin);
       }
       const key = m.uid + ':' + pin;
       if (pinNet.has(key)) notes.push('duplicate pin ' + key);

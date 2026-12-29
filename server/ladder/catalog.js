@@ -311,7 +311,24 @@ function versionFor(partName, learned) {
   return DEFAULT_VERSION[partName];
 }
 
+// This offline model owns EN and ENO. A user argument sharing one of
+// those pins cannot be distinguished from the control path by netOf().
+function callPins(params, label, report) {
+  const pins = new Map([['en', 'Input'], ['eno', 'Output']]);
+  for (const p of params) {
+    if (!p.name) { report('missing CALL parameter name ' + label); continue; }
+    const key = p.name.toLowerCase();
+    if (pins.has(key)) report('ambiguous CALL parameter ' + label + '.' + p.name);
+    else pins.set(key, p.section);
+    if (!['Input', 'Output', 'InOut', 'Return'].includes(p.section)) {
+      report('unsupported CALL section ' + label + '.' + p.name + ' (' + p.section + ')');
+    }
+  }
+  return pins;
+}
+
 module.exports = {
+  callPins,
   REL, REL_FROM_PART, REL_SYM,
   MATH, MATH_FROM_PART, MATH_SYM, BITWISE_ALIASES, VARIADIC_MATH, SHIFT, SHIFT_FROM_PART, mathInputs, dataType,
   RANGE, RANGE_FROM_PART, RANGE_PINS, LATCHES, LATCH_FROM_PART,
