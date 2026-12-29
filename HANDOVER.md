@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R20 · BG
+
+Kế thừa [BF](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/a983d28dcc2b4e4d55610f076ca6514f4f5ee4ec) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BG chặn hằng 64 bit ngoài miền số nguyên an toàn khi đọc toán hạng trong mô phỏng. Chạy `node tests/wide_literals.js` và `npm run test:offline`. Tiếp theo kiểm kết quả phép tính vượt miền an toàn. Chưa kiểm trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R19 · BF
 
 Kế thừa [BE](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/430d42a0d47ccaa6050ad9b6a80b78e1dee33619) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BF chặn StartValue 64 bit ngoài miền số nguyên an toàn. Chạy `node tests/int_start.js` và `npm run test:offline`. Tiếp theo kiểm các hằng trong mạng LAD có nguy cơ bị làm tròn tương tự. Chưa kiểm trên Siemens.

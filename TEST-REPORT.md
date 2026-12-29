@@ -1,5 +1,10 @@
 # Kết quả thực nghiệm
 
+## R20 · BG · Hằng 64 bit trên mạng LAD
+
+[Kiểm MOVE](tests/wide_literals.js) trên XML tự tạo cho ba kiểu LInt, ULInt và LWord. BF không báo lỗi đọc ở cả chín ca vượt miền an toàn, kể cả 9007199254740993 có thể bị làm tròn xuống 9007199254740992. BG báo lỗi cả chín và giữ sáu đối chứng thập phân và hệ 16 tại biên trên an toàn.
+Ngoại tuyến đạt 89 nhóm, bỏ qua một nhóm cần cầu nối đã biên dịch, không lỗi.
+
 ## R19 · BF · Số nguyên 64 bit
 
 BE đọc LINT#9007199254740993 thành 9007199254740992. [Kiểm FB](tests/int_start.js) bằng XML tự tạo cho thấy BE nhận 24 mẫu ngoài phạm vi hỗ trợ của mô hình. BF chặn cả 24 trên LInt, ULInt và LWord, gồm hằng thập phân và hệ 16 vượt miền an toàn. Mười đối chứng đạt, gồm hai biên mỗi kiểu và dạng LW rút gọn.

@@ -139,6 +139,7 @@ async function main() {
   await test('Keep scalar DB defaults and explicit array values across watch modes', require('./db_watch'));
   await test('Validate Bool starts before simulation', require('./bool_start'));
   await test('Validate integer starts before simulation', require('./int_start'));
+  await test('Reject unsafe wide integer literals in MOVE', require('./wide_literals'));
   await test('Distinguish UDT overrides from duplicate starts', require('./udt_start'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));

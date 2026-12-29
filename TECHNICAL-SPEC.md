@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BG · Hằng trên mạng LAD
+
+Khi trình mô phỏng đọc toán hạng hằng kiểu LInt, ULInt hoặc LWord, áp dụng cùng quy tắc miền an toàn như giá trị khởi tạo BF. Kịch bản báo lỗi nếu hằng không biểu diễn được an toàn. Kiểm tra diễn ra khi đọc, chưa bao phủ nhánh không chạy hoặc kết quả tính toán.
+
 ## BF · Giới hạn mô phỏng khởi tạo 64 bit
 
 Chỉ nhận StartValue trong miền số nguyên an toàn của JavaScript, từ −9007199254740991 đến 9007199254740991 cho LInt và từ 0 đến 9007199254740991 cho ULInt và LWord. Mô hình cho phép tiền tố LW cho LWord. Giới hạn này chỉ áp dụng cho khởi tạo trong mô phỏng, không mô tả miền số thực tế của PLC hay bảo đảm độ chính xác của phép tính tiếp theo.

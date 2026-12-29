@@ -236,7 +236,14 @@ class Simulator {
   mapOf(op, f) { return op.k === 'local' ? f.locals : this.globals; }
   storeOf(op, f) { return op.k === 'local' ? { timers: f.timers, counters: f.counters } : { timers: this.gTimers, counters: this.gCounters }; }
   read(op, f, asIndex = false) {
-    if (op.k === 'lit') return litValue(op);
+    if (op.k === 'lit') {
+      if (/^(?:U?LInt|LWord)$/i.test(op.type)) {
+        const value = integerStart(C.dataType(op.type), String(op.value));
+        if (value === undefined) throw new Error('invalid ' + op.type + ' integer literal');
+        return value;
+      }
+      return litValue(op);
+    }
     if (op.slice) {
       const s = simulationSlice(op);
       if (s) {
