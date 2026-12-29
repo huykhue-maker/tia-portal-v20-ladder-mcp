@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## R14 · Lát cắt dùng làm chỉ số
+
+DSL giữ hậu tố lát cắt trên toán hạng chỉ số cục bộ hoặc toàn cục, kể cả phần tử mảng lồng. Với strictSymbols, khi lấy chỉ số từ lát cắt, cơ sở phải có giá trị nguyên an toàn trước phép dịch bit. Lát cắt X cho kiểu Bool nên không dùng làm chỉ số nguyên. Cách đọc ngoài ngữ cảnh chỉ số giữ nguyên.
+
 ## R13 · Chỉ số trong DSL và địa chỉ ghi trả
 
 DSL chấp nhận chỉ số nguyên an toàn theo cùng quy tắc chữ số với kiểm tĩnh, giữ nguyên cách viết. Suy ra DInt nếu vừa miền, tiếp đến UDInt nếu phù hợp, còn lại LInt. Khi kiểu hằng chỉ số của biến trong XML khác kiểu suy ra, giữ mạng ở chế độ chỉ đọc để tránh đổi kiểu khi sinh lại.

@@ -133,6 +133,8 @@ async function main() {
   await test('Validate entire strict index literals before simulation', require('./index_literals'));
   await test('Check index constants against their declared integer type', require('./index_range'));
   await test('Round-trip radix and grouped DInt indices without losing XML types', require('./index_roundtrip'));
+  await test('Preserve sliced array indices and reject unset bases', require('./index_slice'));
+  await test('Recheck nested DB indices across CALL scans', require('./call_db_index'));
   await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
   await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
   await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));

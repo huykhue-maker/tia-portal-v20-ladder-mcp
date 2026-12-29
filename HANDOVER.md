@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R14 · BA
+
+Kế thừa [AZ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/efd377e2f5a88c91f173b203ef771fd376f391ec), đã đối chiếu research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). BA từ chối chỉ số lấy từ biến chưa gán trong strictSymbols và giữ lát cắt trong cú pháp chỉ số. Chạy `node tests/index_slice.js`, `node tests/call_db_index.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 83 nhóm đạt, một nhóm bỏ qua, không lỗi.
+
+Tiếp theo kiểm khởi tạo từng phần tử trong DB có giá trị mặc định, đối chiếu kết quả khi có và không có watch. Chưa kiểm bằng Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R13 · AZ
 
 Kế thừa [AY](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/6f6a6c7ef0c00d8888e01c713c0464d09983bd05), đã đối chiếu research/mcp-autonomous-rd-v3 và [PR nháp #5](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/pull/5). AZ giữ cách viết chỉ số DInt như 16#A khi sinh lại XML và giảm chi phí CALL với mảng. Chạy `node tests/index_roundtrip.js`, `node tests/index_range.js`, `node benchmarks/scan/indexed.js` và `npm run test:offline`. [Kết quả](TEST-REPORT.md) 81 nhóm đạt, một nhóm bỏ qua, không lỗi.

@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R14 · BA · Tránh đọc nhầm phần tử 0
+
+Trên AZ, đặt A[0] bằng true nhưng không gán Packed. Mạng `NO(#A[#Packed.%B1]) => COIL(#Q)` trong XML tự tạo cho Q bằng true, báo đạt sai do ép giá trị thiếu về 0. BA trả lỗi chỉ số chưa khởi tạo và cho phép đọc lại DSL với hậu tố B1. [Kiểm lát cắt](tests/index_slice.js) thử biến cục bộ, mảng lồng và DB, với đầu vào 255, 256, 512 hoặc thiếu giá trị. Kiểm cả trường hợp chỉ số Bool.
+
+[Kiểm CALL](tests/call_db_index.js) dùng hai định dạng XML tự tạo V16 và V20, bật và tắt trace, thay đổi hoa thường tên DB. Cả AZ và BA đạt bốn đối chứng, chặn 12 ca lỗi ở chu kỳ thứ tư do trùng đích hoặc vượt cận trong hay ngoài. Toàn bộ 83 nhóm đạt, không lỗi, bỏ qua codec PLCSIM cần bridge biên dịch. Chưa có đối chứng Siemens.
+
 ## R13 · AZ · Chỉ số mảng và ghi trả CALL
 
 [Kiểm XML](tests/index_roundtrip.js) tái hiện AY chỉ đọc với 16#A. AZ sinh lại sáu cách viết của 10 trên V16 và V20 tự tạo, kiểm đầu ra bật và tắt ở cả hai chế độ strictSymbols. Giữ chế độ chỉ đọc cho các bản UInt có thể đổi kiểu. Bản sửa đầu giới hạn DInt làm hỏng đối chứng UDInt. Sau sửa, [40 đối chứng đạt và 44 ca ngoài miền bị chặn](tests/index_range.js).

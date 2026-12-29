@@ -47,24 +47,14 @@ function tokenize(src) {
       i += token.length;
       return op;
     }
-    if (src[i] === '#') {
-      i++;
+    const isLocal = src[i] === '#';
+    if (isLocal || src[i] === '"' || (i < n && ID_START.test(src[i]))) {
+      if (isLocal) i++;
       const p = [readName(pos0)]; const idx = {};
       readSubscript(p, idx, pos0);
       readMembers(p, idx, pos0);
-      return local(p, idx);
-    }
-    if (src[i] === '"') {
-      const p = [readName(pos0)]; const idx = {};
-      readSubscript(p, idx, pos0);
-      readMembers(p, idx, pos0);
-      return global(p, idx);
-    }
-    if (ID_START.test(src[i] || '')) {
-      const p = [readName(pos0)]; const idx = {};
-      readSubscript(p, idx, pos0);
-      readMembers(p, idx, pos0);
-      return global(p, idx);
+      const slice = readSlice(pos0);
+      return isLocal ? local(p, idx, slice) : global(p, idx, slice);
     }
     throw new DslError('invalid array index expression', src, i);
   }

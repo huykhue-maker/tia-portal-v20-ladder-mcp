@@ -139,7 +139,7 @@ class Simulator {
       : f.name + ' @' + this.time + 'ms';
     for (const [compIdx, dims] of Object.entries(op.idx)) {
       resolvedIdx[compIdx] = dims.map(d => {
-        const value = d.k === 'lit' && (f.validateIndex || /^(DInt|UDInt|LInt)$/.test(d.type)) ? O.indexLiteral(d) : this.read(d, f);
+        const value = d.k === 'lit' && (f.validateIndex || /^(DInt|UDInt|LInt)$/.test(d.type)) ? O.indexLiteral(d) : this.read(d, f, !!f.validateIndex);
         if (f.validateIndex && !Number.isSafeInteger(value)) {
           throw new Error(where + ': expected an initialized integer index ' + O.text(d) + ' in ' + O.text(op));
         }
@@ -199,13 +199,16 @@ class Simulator {
 
   mapOf(op, f) { return op.k === 'local' ? f.locals : this.globals; }
   storeOf(op, f) { return op.k === 'local' ? { timers: f.timers, counters: f.counters } : { timers: this.gTimers, counters: this.gCounters }; }
-  read(op, f) {
+  read(op, f, asIndex = false) {
     if (op.k === 'lit') return litValue(op);
     if (op.slice) {
       const s = simulationSlice(op);
       if (s) {
         const base = op.k === 'local' ? O.local(op.path, op.idx) : O.global(op.path, op.idx);
-        const raw = (Math.trunc(num(this.read(base, f))) >>> 0);
+        const value = this.read(base, f);
+        // Preserve missing index data until resolveOperand can report its location.
+        if (asIndex && !Number.isSafeInteger(value)) return undefined;
+        const raw = Math.trunc(num(value)) >>> 0;
         if (s.kind === 'X') return ((raw >>> s.index) & 1) !== 0;
         if (s.kind === 'B') return (raw >>> (s.index * 8)) & 0xFF;
         if (s.kind === 'W') return (raw >>> (s.index * 16)) & 0xFFFF;
