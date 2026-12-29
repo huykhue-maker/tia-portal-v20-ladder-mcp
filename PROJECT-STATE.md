@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc BV, 29-12-2026.** Mô phỏng kiểm cả MIN và MAX theo kiểu đích nguyên của SCALE_X, ngay cả khi VALUE bằng 0 hoặc 1. Đạt 102 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc BU, 29-12-2026.** Mô phỏng kiểm nguồn nguyên của CONV và NORM_X trước khi tính. Đạt 101 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc BT, 29-12-2026.** Mô phỏng đọc đúng kiểu đích khi đổi cách viết hoa trong XML, giữ quy tắc làm tròn và kiểm tràn. Đạt 100 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

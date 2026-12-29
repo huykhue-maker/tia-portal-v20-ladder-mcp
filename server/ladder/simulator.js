@@ -626,8 +626,14 @@ class Simulator {
               : a.ins.map(op => num(this.read(op, f)));
             if (mx === mn) eno = false; else r = (val - mn) / (mx - mn);
           } else if (a.fn === 'SCALE_X') {
-            const mn = num(this.read(a.ins[0], f)), val = num(this.read(a.ins[1], f)), mx = num(this.read(a.ins[2], f));
-            r = val * (mx - mn) + mn;
+            // Only MIN and MAX share DestType. VALUE remains a real ratio.
+            const [mn, val, mx] = a.ins.map((op, pin) => integerDest && pin !== 1
+              ? this.integerInput(op, f, destType, a.fn, 'conversion')
+              : num(this.read(op, f)));
+            // Two safe LInt bounds can have a span that loses a low bit.
+            const span = mx - mn;
+            r = destType === 'LInt' && !Number.isSafeInteger(span)
+              ? (1 - val) * mn + val * mx : val * span + mn;
             if (integerDest) r = Math.round(r);
           } else if (a.fn === 'LIMIT') {
             // LIMIT has one type for all three pins, independent of the output symbol.

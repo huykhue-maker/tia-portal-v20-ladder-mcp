@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BV · Hai cận của SCALE_X
+
+Khi EN bật và DestType là kiểu nguyên, mô phỏng kiểm cả MIN và MAX trước khi nội suy. Báo lỗi nếu cận là Bool, có phần lẻ, vượt miền kiểu đích hoặc vượt miền nguyên an toàn của Number. VALUE vẫn nhận tỷ lệ lẻ với nguồn Real. Khi EN tắt, bỏ qua phép kiểm và giữ giá trị đích.
+
+Nếu hiệu hai cận LInt vượt miền nguyên an toàn, mô phỏng tính `(1 - VALUE) * MIN + VALUE * MAX` trước khi làm tròn để tránh mất chữ số khi trừ hai cận. Phép tính vẫn dùng Number nên có thể có sai số dấu phẩy động. Chưa xác nhận trên Siemens.
+
 ## BU · Kiểu nguồn khi chuyển đổi và chuẩn hóa
 
 Khi SrcType khai báo kiểu nguyên, mô phỏng kiểm giá trị đầu vào CONV và cả ba giá trị MIN, VALUE, MAX của NORM_X ở từng scan có EN bật. Báo lỗi nếu đầu vào có phần lẻ, ngoài miền kiểu nguồn hoặc là Bool. Với LInt, ULInt và LWord, chỉ nhận số nguyên trong miền an toàn của Number. Biến Real có giá trị nguyên trong miền vẫn được nhận. Hai cận bằng nhau chỉ làm hạ ENO sau khi kiểm đủ các đầu vào. Khi EN tắt, giữ giá trị đích và không kiểm đầu vào. Giữ cách tính cũ khi nguồn là Real hoặc LReal. Đây là quy tắc mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.

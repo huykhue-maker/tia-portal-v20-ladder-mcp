@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R38 · BV · Hai cận nguyên của SCALE_X
+
+[Ca tổng hợp](tests/scale_bounds.js) dùng XML V16 và V20, ba cách viết tên kiểu đích và 12 kiểu nguyên. BU báo đạt nhầm 432 ca, gồm MAX bằng 32768 với đích Int và VALUE bằng 0. Với hai cận LInt là −9007199254740991 và 2, BU trả 1 ở đầu trên và −4503599627370495 ở điểm giữa thay vì 2 và −4503599627370494. BV chặn cả 432 ca sai và đạt đủ 168 đối chứng, gồm 12 ca LInt trước đó bị lệch một đơn vị.
+
+Linux, Node 24.22.3. Đạt 102 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi và không báo sai 14 đối chứng. Hai suite inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Chưa thử với Siemens.
+
 ## R37 · BU · Nguồn nguyên của CONV và NORM_X
 
 [Ca tổng hợp](tests/conversion_input.js) dùng XML V16 và V20, 12 kiểu nguyên và ba cách viết tên kiểu nguồn. Với SrcType Int và biến Real bằng 1,5, BT cho phép CONV sang Real và NORM_X từ 0 đến 3 trả 0,5. BT báo đạt nhầm 576 ca đầu vào sai. BU từ chối đúng cả 576 ca và giữ đủ 240 đối chứng hợp lệ, gồm biên miền, EN tắt, hai cận bằng nhau và nguồn Real hoặc LReal.
