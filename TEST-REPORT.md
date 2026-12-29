@@ -1,5 +1,10 @@
 # Kết quả thực nghiệm
 
+## R24 · BK · Dịch LInt
+
+[Kiểm XML tự tạo](tests/wide_shift.js) bổ sung 15 ca LInt gồm bảy ca số âm. BJ sai 12 ca, trong đó SHR(−7, 1) mất dấu và SHL(1, 32) trả 0. BK đạt 15 ca mới và 16 ca LWord, ULInt trước đó. Mỗi kiểu có một ca phải báo lỗi khi dịch 1 sang trái 53 vị trí.
+Ngoại tuyến đạt 92 nhóm, bỏ qua một nhóm cần cầu nối đã biên dịch, không lỗi.
+
 ## R23 · BJ · Logic trên LWord và ULInt
 
 [Kiểm XML tự tạo](tests/wide_logic.js) cho W_AND, W_OR và W_XOR với hai hoặc ba đầu vào. BI sai tám ca cần giữ bit 32 hoặc 52. BJ đạt cả 12 ca, gồm bốn đối chứng cho XOR hai giá trị bằng nhau và OR hai giá trị nhỏ.

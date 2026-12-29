@@ -115,13 +115,16 @@ function unsignedWideLogic(fn, type, values) {
   }
 }
 
-function unsignedWideShift(fn, type, input, count) {
-  if (!Number.isSafeInteger(input) || input < 0 || !Number.isSafeInteger(count) || count < 0) {
+function wideShift(fn, type, input, count) {
+  const signed = type === 'LInt';
+  if (!Number.isSafeInteger(input) || (!signed && input < 0) || !Number.isSafeInteger(count) || count < 0) {
     throw new Error('unsafe ' + type + ' shift operand');
   }
-  if (count >= 64) return 0;
+  // Arithmetic right shift repeats the sign bit, even after 64 positions.
+  if (count >= 64) return fn === 'SHR' && input < 0 ? -1 : 0;
   const x = BigInt(input), n = BigInt(count);
-  const result = Number(fn === 'SHL' ? BigInt.asUintN(64, x << n) : x >> n);
+  const narrow = signed ? BigInt.asIntN : BigInt.asUintN;
+  const result = Number(fn === 'SHL' ? narrow(64, x << n) : x >> n);
   if (!Number.isSafeInteger(result)) throw new Error('unsafe ' + type + ' shift result');
   return result;
 }
@@ -506,8 +509,8 @@ class Simulator {
         if (rlo) {
           const input = num(this.read(a.src, f)), count = num(this.read(a.count, f));
           const type = a.type || this.types(a.dst) || 'Word';
-          if (type === 'LWord' || type === 'ULInt') {
-            const result = unsignedWideShift(a.fn, type, input, count);
+          if (type === 'LWord' || type === 'ULInt' || type === 'LInt') {
+            const result = wideShift(a.fn, type, input, count);
             return this.next(a, this.storeNumber(a.dst, result, type, a.fn, f), f);
           }
           const x = Math.trunc(input) >>> 0;

@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BK · Dịch LInt có dấu
+
+Mô hình ngoại tuyến dùng dịch phải số học cho LInt. SHR chèn bit dấu, kể cả khi dịch từ 64 vị trí trở lên thì số âm cho −1. SHL bỏ các bit vượt bề rộng 64 rồi diễn giải theo bù hai có dấu. Dữ liệu đầu vào và kết quả phải thuộc miền số nguyên an toàn của Number. Quy ước này chưa được đối chiếu trên thiết bị Siemens.
+
 ## BJ · Logic trên LWord và ULInt
 
 W_AND, W_OR và W_XOR trên LWord và ULInt dùng BigInt tạm thời cho mọi toán hạng, tránh ép xuống 32 bit. Mô hình chỉ nhận số nguyên không âm trong miền an toàn của Number. Các phép này không tạo thêm bit cao hơn bit cao nhất đang có nên kết quả vẫn biểu diễn chính xác trong miền đó.
