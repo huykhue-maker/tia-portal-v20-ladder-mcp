@@ -17,7 +17,7 @@ const changes = [
   ['previous image', 'timing', sim, '!(strictProject && pendingScan) && matches()', 'matches()'],
   ['overrun timeout', 'timing', sim, 'i < maxScans', 'i <= maxScans'],
   ['unchecked index', 'arrays', sim, 'f.validateIndex?.(resolved, where);', ''],
-  ['shortened upper bound', 'arrays', 'ladder/project_symbols.js', 'value > Number(dim[2])', 'value >= Number(dim[2])'],
+  ['shortened upper bound', 'arrays', 'ladder/project_symbols.js', 'value > upper', 'value >= upper'],
   ['skip compact watch', 'arrays', sim, 'if (!this.trace || this.timelineTruncated)', 'if (this.timelineTruncated)'],
   ['ignore OR cardinality', 'xml', reader, 'Number(card) !== count', 'false'],
   ['allow duplicate ID', 'xml', reader, 'if (parts.has(uid))', 'if (false)'],

@@ -5,7 +5,7 @@ const { runProject } = require('../server/ladder/project');
 
 function test() {
   let missed = 0;
-  for (const type of ['LInt', 'ULInt']) {
+  for (const type of ['LInt', 'ULInt', 'LWord']) {
     const run = (fn, args, expected) => {
       const xml = createBlockXml({ name: 'Line', type: 'FB',
         interface: { Output: [{ name: 'Q', type }] },

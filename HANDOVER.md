@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R32 · BP
+
+Kế thừa [BO](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/5424fee06b3b7f1c569411ff68724fffdf621d19) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BP kiểm các đầu vào số nguyên trong bảy phép tính và sửa phép chia LWord. Chạy `node tests/math_input.js`, `node tests/wide_math.js`, `node benchmarks/validation/mutations.js` và `npm run test:offline`. Tiếp theo kiểm ABS và LIMIT kiểu số nguyên khi đầu vào có phần lẻ hoặc ngoài miền. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R31 · BO
 
 Kế thừa [BN](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/dfcbc3e21c62006360114b578e34bca3113793bf) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. W_AND, W_OR và W_XOR kiểm từng đầu vào và giữ dấu kết quả. Chạy `node tests/logic_input.js`, `node tests/wide_logic.js`, `node tests/shift_input.js` và `npm run test:offline`. Tiếp theo kiểm đầu vào của ADD, SUB và MUL khi biến có phần lẻ nhưng kiểu lệnh là số nguyên. Chưa đối chiếu với Siemens.

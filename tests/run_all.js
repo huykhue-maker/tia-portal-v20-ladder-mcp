@@ -140,6 +140,7 @@ async function main() {
   await test('Validate Bool starts before simulation', require('./bool_start'));
   await test('Validate integer starts before simulation', require('./int_start'));
   await test('Reject unsafe wide integer literals in MOVE', require('./wide_literals'));
+  await test('Validate typed integer arithmetic inputs on every scan', require('./math_input'));
   await test('Guard wide integer math and truncate division', require('./wide_math'));
   await test('Preserve width and sign in integer shifts', require('./wide_shift'));
   await test('Reject invalid UInt shift counts before coercion', require('./shift_count'));

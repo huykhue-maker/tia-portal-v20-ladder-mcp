@@ -130,7 +130,7 @@ function wideShift(fn, type, input, count) {
 
 function wideMath(fn, type, values) {
   const check = n => {
-    if (!Number.isSafeInteger(n) || (type === 'ULInt' && n < 0)) {
+    if (!Number.isSafeInteger(n) || (type !== 'LInt' && n < 0)) {
       throw new Error('unsafe ' + type + ' result or operand in ' + fn);
     }
     return n;
@@ -499,11 +499,14 @@ class Simulator {
             const r = wordLogic(a.fn, type, values);
             return this.next(a, this.storeNumber(a.dst, r, type, a.fn, f), f);
           }
-          const values = inputs.map(op => num(this.read(op, f)));
+          const declared = a.type || this.types(a.dst);
+          const values = Object.hasOwn(START_RANGES, declared)
+            ? inputs.map(op => this.integerInput(op, f, declared, a.fn, 'arithmetic'))
+            : inputs.map(op => num(this.read(op, f)));
           const [x, y] = values;
-          const type = a.type || this.types(a.dst) || (values.every(Number.isInteger) ? 'Int' : 'Real');
+          const type = declared || (values.every(Number.isInteger) ? 'Int' : 'Real');
           let r;
-          if ((type === 'LInt' || type === 'ULInt') && /^(ADD|SUB|MUL|DIV|MOD)$/.test(a.fn)) {
+          if ((type === 'LInt' || type === 'ULInt' || type === 'LWord') && /^(ADD|SUB|MUL|DIV|MOD)$/.test(a.fn)) {
             if ((a.fn === 'DIV' || a.fn === 'MOD') && y === 0) eno = false;
             else r = wideMath(a.fn, type, values);
           } else switch (a.fn) {

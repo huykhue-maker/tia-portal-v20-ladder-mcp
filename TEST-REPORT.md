@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R32 · BP · Số học trên dữ liệu nguyên
+
+[Ca tổng hợp](tests/math_input.js) dùng XML V16 và V20, 12 kiểu số nguyên và bảy phép tính. BO báo đạt nhầm 250 trong 288 ca dữ liệu sai. Ví dụ, sau khi X đổi từ 1 sang 1,5, ADD(1, X) kiểu Int vẫn ghi 2. Trong 172 đối chứng hợp lệ, BO sai hai ca chia LWord vì trả 3,5 cho 7 chia 2. BP chặn đủ 288 ca và giữ đúng 172 đối chứng, gồm bốn ca Real và LReal. [Thử riêng 64 bit](tests/wide_math.js) kiểm thêm tràn trung gian và kết quả âm trên LWord.
+
+Linux và Node 24.22.3. Đạt 96 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi, không báo sai 14 đối chứng và đạt 10/10 phép dò. Hai suite inspection và typed-inspection đều đạt 3/3. Kiểm tra độc lập đạt 45/45. Đã cập nhật vị trí thay cận trên của chỉ số mảng trong [bộ thử đột biến](benchmarks/validation/mutations.js), chạy đạt năm nhóm gốc và phát hiện đủ 15/15 thay đổi. Chưa thử với Siemens.
+
 ## R31 · BO · Logic theo bit
 
 [Ca tổng hợp](tests/logic_input.js) dùng XML V16 và V20, 12 kiểu và ba phép W_AND, W_OR, W_XOR. BN báo đạt nhầm 368 trong 482 ca không hợp lệ, ví dụ W_OR(0, TRUE) cho 1. BN còn sai 30 trong 288 đối chứng hợp lệ, gồm W_OR(0, −1) trên SInt. BO chặn đủ 482 ca sai và giữ 288 đối chứng. Đã kiểm ba vị trí toán hạng, giá trị đổi giữa scan, đầu vào không ảnh hưởng kết quả và W_XOR trên LInt cho kết quả −2^53 ngoài miền mô phỏng.

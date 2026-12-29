@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BP · Đầu vào số học
+
+Khi ADD, SUB, MUL, DIV, MOD, MIN hoặc MAX dùng kiểu số nguyên đã khai báo ở lệnh hoặc đích, mỗi scan kích hoạt phải có đủ đầu vào là số nguyên trong miền kiểu đó. Hằng còn phải hợp lệ theo kiểu của chính nó. Mô phỏng báo lỗi trước khi tính nếu gặp Bool, giá trị thiếu, số có phần lẻ hoặc ngoài miền, kể cả khi một thừa số khác bằng 0. Giá trị biến Real bằng đúng số nguyên vẫn được chấp nhận nếu nằm trong miền. Các phép tính Real và LReal vẫn giữ phần lẻ.
+
+Mô phỏng LWord theo miền không dấu an toàn của Number như ULInt. Khi chia hai số nguyên, bỏ phần lẻ của thương. Giữ quy tắc ENO bằng 0 khi chia cho 0 với đầu vào hợp lệ. Đây là quy ước thử ngoại tuyến, chưa xác nhận các tổ hợp kiểu và lệnh trên Siemens.
+
 ## BO · Logic theo bit
 
 Trước W_AND, W_OR và W_XOR, mô phỏng kiểm từng đầu vào ở mỗi scan được kích hoạt, kể cả khi các bit của nó không ảnh hưởng kết quả. Hằng phải là số nguyên hợp lệ. Giá trị phải thuộc miền kiểu của phép tính. Với số có dấu, kết quả giữ bit dấu. Với DWord và UDInt, đọc bit 31 theo quy ước không dấu. Mô hình dùng BigInt tạm thời cho logic 64 bit và báo lỗi khi đầu vào hoặc kết quả vượt miền số nguyên an toàn của Number. Đây là quy ước mô phỏng, chưa xác nhận các kiểu được hỗ trợ trên thiết bị thật.
