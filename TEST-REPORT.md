@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R36 · BT · Kiểu đích của nhóm chuyển đổi
+
+[Ca tổng hợp](tests/conversion_spelling.js) dùng XML V16 và V20, sáu phép tính và ba cách viết tên kiểu đích. Với DestType INT, BS ghi 0,6 thay vì 1 cho CONV và SCALE_X từ 0 đến 1. Trên 960 ca, BS sai 108 ca làm tròn, 216 ca giữ giá trị trước tràn và không từ chối 180 ca kết quả nguyên 64 bit vượt miền. BT đạt đủ 432 ca làm tròn, 324 ca giữ giá trị, 180 ca từ chối và 24 đối chứng Real hoặc LReal.
+
+Linux, Node 24.22.3. Đạt 100 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi và không báo sai 14 đối chứng. Hai suite inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Chưa thử trên Siemens.
+
 ## R35 · BS · Kiểu XML của phép logic và dịch bit
 
 [Ca tổng hợp](tests/bit_spelling.js) dùng XML V16 và V20, 12 kiểu nguyên, năm phép tính, hai cách viết hoa và thường. BR từ chối 240/240 ca hợp lệ vì không nhận ra kiểu. BS nhận đúng cả 240 ca, kể cả bit 31 không dấu, bit 40 và phép dịch phải số âm. Kiểm thêm 480 ca với đầu vào có phần lẻ hoặc vượt miền ở scan thứ hai, cả 480 đều bị từ chối đúng vì sai dữ liệu đầu vào.

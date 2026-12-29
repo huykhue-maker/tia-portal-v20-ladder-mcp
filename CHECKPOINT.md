@@ -88,3 +88,7 @@ Từ BQ ff0d7a7 đã xác minh trên GitHub, `node tests/arithmetic_spelling.js`
 ## BS · R35 · 29/12/2026
 
 Từ BR 45f93b8 đã xác minh trên GitHub, `node tests/bit_spelling.js` tái hiện 240 ca hợp lệ bị từ chối. BS giữ đúng 240 ca và chặn 480 ca sai. Đạt 99 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## BT · R36 · 29/12/2026
+
+Từ BS e9720bf đã xác minh trên GitHub, `node tests/conversion_spelling.js` tái hiện 504 ca sai trong 960 ca. BT đạt 960/960. Đạt 100 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

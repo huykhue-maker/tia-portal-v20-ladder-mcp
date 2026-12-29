@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R36 · BT
+
+Kế thừa [BS](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e9720bfcc504fb661855f39b0df5a0e6507e26f4) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BT chuẩn hóa kiểu đích của nhóm chuyển đổi và kiểm kết quả nguyên 64 bit. Chạy `node tests/conversion_spelling.js`, `node tests/arithmetic_spelling.js` và `npm run test:offline`. Tiếp theo kiểm kiểu nguồn. Với XML V20 ghi SrcType Int, biến Real có giá trị 1,5 vẫn được CONV sang Real nhận và NORM_X từ 0 đến 3 trả 0,5. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R35 · BS
 
 Kế thừa [BR](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/45f93b8880c4fe51b48389574d4cda9d85e5b9e5) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BS nhận tên kiểu XML viết hoa hoặc thường cho W_AND, W_OR, W_XOR, SHL và SHR. Chạy `node tests/bit_spelling.js`, `node tests/logic_input.js`, `node tests/shift_input.js` và `npm run test:offline`. Tiếp theo kiểm kiểu đích của nhóm chuyển đổi. Với XML V20 dùng DestType INT thay cho Int, CONV và SCALE_X từ 0 đến 1 vẫn ghi 0,6 thay vì 1 khi đầu vào Real là 0,6. Chưa kiểm trên Siemens.

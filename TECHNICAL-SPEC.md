@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BT · Kiểu đích khi chuyển đổi
+
+Mô phỏng chuẩn hóa kiểu đích trước khi làm tròn và kiểm tràn. CONV và SCALE_X dùng Math.round khi đích là số nguyên, kể cả LInt, ULInt và LWord. ROUND giữ quy tắc chọn số chẵn khi cách đều. TRUNC, CEIL và FLOOR giữ cách làm tròn riêng. Khi kết quả nguyên vượt miền 8, 16 hoặc 32 bit, ENO hạ và giá trị cũ được giữ. Với đích nguyên 64 bit, báo lỗi nếu kết quả ngoài miền số nguyên an toàn của Number hoặc âm ở kiểu không dấu. Các quy tắc này chỉ mô tả mô phỏng ngoại tuyến, chưa được xác nhận trên Siemens.
+
 ## BS · Kiểu XML của phép logic và dịch bit
 
 W_AND, W_OR, W_XOR, SHL và SHR chuẩn hóa tên kiểu trước khi kiểm đầu vào và chọn phép tính. Word, WORD và word cùng dùng dữ liệu 16 bit không dấu. Không thay đổi giới hạn giá trị, cách dịch có dấu hoặc yêu cầu N là UInt. Mô phỏng 64 bit vẫn chỉ nhận số nguyên trong miền an toàn của Number. Chưa đối chiếu với Siemens.

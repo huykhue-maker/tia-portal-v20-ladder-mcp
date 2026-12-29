@@ -600,11 +600,14 @@ class Simulator {
         let eno = rlo;
         if (rlo) {
           const info = C.CONV_OPS[a.fn];
-          const destType = a.destType || this.types(a.out) || (info && info.dualType ? info.defDest : (a.srcType || (info && info.defSrc) || 'Real'));
+          const declared = a.destType || this.types(a.out) ||
+            (info && info.dualType ? info.defDest : (a.srcType || (info && info.defSrc) || 'Real'));
+          const destType = arithmeticType(declared);
+          const integerDest = Object.hasOwn(START_RANGES, destType);
           let r;
           if (a.fn === 'CONV') {
             r = num(this.read(a.ins[0], f));
-            if (INTEGER.has(destType)) r = Math.round(r);
+            if (integerDest) r = Math.round(r);
           } else if (a.fn === 'TRUNC') {
             r = Math.trunc(num(this.read(a.ins[0], f)));
           } else if (a.fn === 'ROUND') {
@@ -619,7 +622,7 @@ class Simulator {
           } else if (a.fn === 'SCALE_X') {
             const mn = num(this.read(a.ins[0], f)), val = num(this.read(a.ins[1], f)), mx = num(this.read(a.ins[2], f));
             r = val * (mx - mn) + mn;
-            if (INTEGER.has(destType)) r = Math.round(r);
+            if (integerDest) r = Math.round(r);
           } else if (a.fn === 'LIMIT') {
             // LIMIT has one type for all three pins, independent of the output symbol.
             const type = C.dataType(a.srcType || destType);
@@ -627,6 +630,12 @@ class Simulator {
               ? a.ins.map(op => this.integerInput(op, f, type, a.fn, 'arithmetic'))
               : a.ins.map(op => num(this.read(op, f)));
             if (mn > mx) eno = false; else r = Math.min(Math.max(val, mn), mx);
+          }
+          // Narrow integer overflows use storeNumber's ENO path. Wide results
+          // must be representable without losing integer precision.
+          if (eno && integerDest && !INTEGER.has(destType) &&
+              (!Number.isSafeInteger(r) || (destType !== 'LInt' && r < 0))) {
+            throw new Error('unsafe ' + destType + ' result in ' + a.fn);
           }
           if (eno) eno = this.storeNumber(a.out, r, destType, a.fn, f);
         }
