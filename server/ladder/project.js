@@ -41,7 +41,7 @@ function validateStarts(object) {
     const starts = X.kids(member, 'StartValue');
     if (!starts.length) continue;
     if (starts.length > 1) throw new Error('multiple StartValue elements for ' + member.attrs.Name);
-    if (/^(Bool|U?[SD]?Int)$/i.test(member.attrs.Datatype)) {
+    if (/^(Bool|U?[SD]?Int|Byte|D?Word)$/i.test(member.attrs.Datatype)) {
       try { S.startValue({ type: member.attrs.Datatype, startValue: X.textOf(starts[0]) }); }
       catch (err) { throw new Error(err.message + ' for ' + member.attrs.Name); }
     }

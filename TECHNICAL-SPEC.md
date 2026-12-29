@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BE · Khởi tạo chuỗi bit
+
+Byte, Word và DWord dùng quy tắc đọc số của BD với miền không dấu lần lượt 8, 16 và 32 bit. Mô hình nhận tiền tố kiểu đầy đủ hoặc B, W và DW tương ứng. Ví dụ DW#16#FFFF_FFFF cho 4294967295. Chưa áp dụng cho LWord.
+
 ## BD · Khởi tạo số nguyên
 
 Mô hình ngoại tuyến chỉ nhận SInt, Int, DInt và ba kiểu tương ứng không dấu trong phép kiểm mới. Tiền tố nếu có phải khớp kiểu. Giá trị thập phân có thể có dấu. Dạng có cơ số 2, 8, 10 hoặc 16 được đọc là độ lớn không dấu rồi kiểm miền kiểu đích. Dấu gạch dưới chỉ phân cách chữ số.

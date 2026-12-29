@@ -94,7 +94,10 @@ function boolStart(value) {
 
 function integerStart(type, value) {
   const token = /^(?:([A-Z]+)#)?([+-]?\d(?:_?\d)*|(?:2|8|10|16)#[A-F0-9](?:_?[A-F0-9])*)$/i.exec(value);
-  if (!token || (token[1] && token[1].toUpperCase() !== type.toUpperCase())) return undefined;
+  if (!token) return undefined;
+  const prefix = token[1]?.toUpperCase();
+  const alias = { Byte: 'B', Word: 'W', DWord: 'DW' }[type];
+  if (prefix && prefix !== type.toUpperCase() && prefix !== alias) return undefined;
   const [min, max] = RANGES[type];
   let n;
   try { n = litValue(O.lit(type, token[2].replace(/_/g, ''))); }
@@ -110,7 +113,7 @@ function startValue(member) {
     if (initial === undefined) throw new Error('invalid Bool StartValue');
     return initial;
   }
-  if (/^U?[SD]?Int$/i.test(type)) {
+  if (Object.hasOwn(RANGES, type)) {
     const initial = integerStart(type, value);
     if (initial === undefined) throw new Error('invalid ' + type + ' StartValue');
     return initial;

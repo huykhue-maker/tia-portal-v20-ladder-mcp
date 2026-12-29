@@ -1,5 +1,10 @@
 # Kết quả thực nghiệm
 
+## R18 · BE · Byte, Word và DWord
+
+[Kiểm FB](tests/int_start.js) bằng XML tự tạo. BD nhận 18 ca sai trên ba kiểu mới. BE chặn 18 ca đó và sáu ca bổ sung tràn hệ 16 hoặc sai tiền tố rút gọn. Giữ 12 đối chứng gồm hai biên, hằng hệ 16 và dạng rút gọn tại biên trên. Sáu kiểu số nguyên BD vẫn qua kiểm thử.
+Ngoại tuyến đạt 88 nhóm, bỏ qua một nhóm cần cầu nối đã biên dịch, không lỗi.
+
 ## R17 · BD · Số nguyên
 
 [Kiểm FB](tests/int_start.js) với XML tự tạo. BC nhận cả 36 ca sai gồm hai phía vượt miền, sai tiền tố, số lẻ, TRUE và chuỗi rỗng trên sáu kiểu. BD chặn 36 ca khi nạp và giữ 18 đối chứng gồm hai biên và hằng hệ 16 có tiền tố.

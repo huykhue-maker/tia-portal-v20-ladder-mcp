@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R18 · BE
+
+Kế thừa [BD](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/11bd8ee7be01bf10ae85a1adc14da05b8c49d595) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BE kiểm miền và tiền tố của Byte, Word và DWord khi nạp dự án. Chạy `node tests/int_start.js` và `npm run test:offline`. Tiếp theo kiểm độ chính xác của hằng 64 bit vượt miền an toàn JavaScript. Chưa kiểm trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R17 · BD
 
 Kế thừa [BC](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/f455608b6341f3108a440f9161848e2302361e28) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BD kiểm miền và tiền tố của sáu kiểu số nguyên khi nạp dự án. Chạy `node tests/int_start.js` và `npm run test:offline`. Tiếp theo kiểm Byte, Word và DWord. Chưa kiểm trên Siemens.
