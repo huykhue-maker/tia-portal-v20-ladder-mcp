@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R49 · CG · Đích cuộn dây nối sau chốt
+
+[Bộ thử](tests/coil_destination.js) tạo XML V16 và V20, nối từng chốt SR và RS vào COIL, NCOIL, SET và RESET. Khi chỉ kiểm bit nhớ và theo dõi đích qua watch, CF nhận sai 448 ca gồm 192 biến Real, Int hoặc String, 64 lát byte, 64 bit X chưa có Word gốc lúc ghi và 128 hằng. CG bác đủ 448 ca.
+
+Cả 328 đối chứng đạt. Trong đó 320 ca thử năm vòng quét với Bool, bit X của Word và Int, hoặc chế độ không nghiêm ngặt. Tám ca còn lại cấp Word ở vòng quét thứ hai, ngay trước khi SET hoặc RESET tác động. Tổng 776 ca. Hai bộ [bit nhớ](tests/latch_memory.js) và [đích Q riêng](tests/latch_output.js) vẫn đạt.
+
+Kiểm độc lập không dùng chốt trên V16 và V20. Cả 2.048 ca sáu vòng quét đều đạt với bốn loại cuộn dây, bit X0 đến X15 của Word và Int, bốn mẫu bit và hai mức tín hiệu đầu. CG bác thêm 80 ca dùng trực tiếp Real, LReal, DInt, String hoặc Byte làm đích.
+
+Linux, Node 24.22.3. Đạt 111 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm tra README đạt. LAD đạt 6/6, rà soát độc lập đạt 45/45 và phát hiện 15/15 đột biến trên năm đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R48 · CF · Đích Q nối riêng vào SR và RS
 
 [Bộ thử](tests/latch_output.js) tạo XML V16 và V20 với bốn cặp tín hiệu đầu vào. Khi chỉ kiểm bit nhớ và theo dõi Q qua watch, CE nhận sai 112 ca gồm 48 biến Real, Int hoặc String, 16 lát byte, 16 bit X thiếu Word gốc và 32 hằng. CF bác đủ 112 ca. Cả 80 đối chứng năm vòng quét đều đạt, gồm Bool chưa khởi tạo, đường nối tiếp không có Q riêng, bit X của Word và Int cùng chế độ không nghiêm ngặt. Tổng 192 ca. Hai bộ thử [bit nhớ](tests/latch_memory.js) và [chân phụ](tests/latch_secondary.js) vẫn đạt.

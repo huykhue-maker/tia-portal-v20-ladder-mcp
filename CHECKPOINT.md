@@ -140,3 +140,7 @@ Từ CD 8be228b đã xác minh trên GitHub, `node tests/latch_memory.js` tái h
 ## CF · R48 · 30/12/2026
 
 Từ CE cc002b7 đã xác minh trên GitHub, `node tests/latch_output.js` tái hiện 112 ca nhận sai đích Q của SR hoặc RS. CF đạt 192/192 ca, 110 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CG · R49 · 30/12/2026
+
+Từ CF 2a8803d đã xác minh trên GitHub, `node tests/coil_destination.js` tái hiện 448 ca nhận sai đích cuộn dây. CG đạt 776/776 ca, 111 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -467,11 +467,11 @@ class Simulator {
     throw new Error('invalid ' + strictPin + ': expected an initialized Bool');
   }
 
-  checkLatchBit(op, f, pin, writing) {
+  checkBitDestination(op, f, pin, readCurrent) {
     if (op.k === 'lit') throw new Error('invalid ' + pin + ': expected writable Bool');
     // A retained bit needs a value. Writing a slice also reads its backing
     // word, but the first whole Bool write can initialize the destination.
-    if (!writing || op.slice) this.conditionBit(op, f, pin);
+    if (readCurrent) this.conditionBit(op, f, pin);
     else if (!/^Bool$/i.test(this.program.blocks[f.name].resolveType(op))) {
       throw new Error('invalid ' + pin + ': expected writable Bool');
     }
@@ -522,6 +522,12 @@ class Simulator {
     switch (a.t) {
       case 'coil': {
         const k = a.kind;
+        if (this.strictProject) {
+          // An idle SET/RESET still needs a Bool destination, but doesn't
+          // touch the backing word of a slice until a write actually occurs.
+          const writing = k === 'COIL' || k === 'NCOIL' || rlo;
+          this.checkBitDestination(a.op, f, k + ' destination', writing && a.op.slice);
+        }
         if (k === 'COIL') this.write(a.op, rlo, f);
         else if (k === 'NCOIL') this.write(a.op, !rlo, f);
         else if (k === 'SET') { if (rlo) this.write(a.op, true, f); }
@@ -548,9 +554,9 @@ class Simulator {
         const secondary = a.secondary ? this.paramBool(a.secondary, f, a.fn + ' ' + C.LATCHES[a.fn].secondary) : false;
         const writeBit = secondary || rlo;
         if (this.strictProject) {
-          this.checkLatchBit(a.op, f, a.fn + ' memory', writeBit);
+          this.checkBitDestination(a.op, f, a.fn + ' memory', !writeBit || a.op.slice);
           // A wired Q is written on every scan, even when memory is retained.
-          if (a.out) this.checkLatchBit(a.out, f, a.fn + ' Q', true);
+          if (a.out) this.checkBitDestination(a.out, f, a.fn + ' Q', a.out.slice);
         }
         if (writeBit) this.write(a.op, a.fn === 'SR' ? !secondary : secondary, f);
         const q = !!num(this.read(a.op, f));

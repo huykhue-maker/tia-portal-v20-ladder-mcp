@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R49 · CG
+
+Kế thừa [CF](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/2a8803de90111b02e4c79130e09d6e32aac79744) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CG kiểm kiểu đích của COIL, NCOIL, SET và RESET trong mô phỏng strictSymbols. Chạy `node tests/coil_destination.js`, `node tests/latch_output.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm tiếp điểm đầu mạng. Thử `NO(#En) => COIL(#Q)` trên XML V16 và V20, thay NO bằng NC và COIL bằng NCOIL để có bốn tổ hợp. Dùng Q kiểu Bool. Với En kiểu Int hoặc Real nhận 0 và 1, hoặc kiểu String nhận chuỗi tương ứng, strictSymbols vẫn cho qua cả 48 ca khi kiểm Q theo giá trị chuyển sang Bool. Cả 16 đối chứng En kiểu Bool đạt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R48 · CF
 
 Kế thừa [CE](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/cc002b788535befe05eb64142c017ed5dfd28b84) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CF kiểm đích Q nối riêng vào chốt SR và RS trong mô phỏng strictSymbols. Chạy `node tests/latch_output.js`, `node tests/latch_memory.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

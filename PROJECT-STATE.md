@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CG, 30-12-2026.** Mô phỏng strictSymbols kiểm đích của bốn loại cuộn dây, kể cả khi kịch bản chỉ theo dõi đích qua watch. Đạt 111 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CF, 30-12-2026.** Mô phỏng strictSymbols kiểm biến đích Q nối riêng vào SR và RS, kể cả khi giữ bit nhớ. Đạt 110 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc CE, 30-12-2026.** Mô phỏng strictSymbols kiểm bit nhớ của SR và RS. Đạt 109 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

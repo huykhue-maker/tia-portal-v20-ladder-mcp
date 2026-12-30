@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CG · Đích cuộn dây
+
+Trong mô phỏng dự án bật strictSymbols, COIL, NCOIL, SET và RESET yêu cầu đích Bool có thể ghi. Loại hằng, biến số nguyên, số thực, chuỗi và lát byte dùng thay bit. Việc chỉ theo dõi đích qua watch không bỏ qua kiểm tra. COIL và NCOIL ghi mỗi vòng quét. SET và RESET vẫn kiểm kiểu đích khi tín hiệu tắt, nhưng chỉ ghi khi tín hiệu bật.
+
+Lần ghi đầu có thể khởi tạo cả biến Bool. Khi ghi một bit X, cần giá trị nguyên của biến gốc để bảo toàn các bit còn lại. Nếu SET hoặc RESET chưa tác động, có thể cấp giá trị gốc ở vòng quét sau, trước khi ghi. Chế độ không bật strictSymbols giữ cách xử lý cũ. Phạm vi này chưa kiểm kiểu tiếp điểm đầu mạng và chưa được xác nhận trên Siemens.
+
 ## CF · Đích Q của chốt SR và RS
 
 Trong dự án strictSymbols, nếu chốt có đích Q riêng thì kiểm đích trước khi cập nhật bit nhớ. Q nhận kết quả mỗi vòng quét, kể cả khi cả hai chân tắt và chốt giữ trạng thái. Vì vậy có thể ghi lần đầu vào một biến Bool chưa khởi tạo. Khi ghi một bit X phải có giá trị nguyên của biến gốc để bảo toàn các bit khác. Từ chối hằng, lát byte, biến số và chuỗi dùng trực tiếp làm Q dù kịch bản chỉ theo dõi Q qua watch.
