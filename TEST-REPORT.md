@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R48 · CF · Đích Q nối riêng vào SR và RS
+
+[Bộ thử](tests/latch_output.js) tạo XML V16 và V20 với bốn cặp tín hiệu đầu vào. Khi chỉ kiểm bit nhớ và theo dõi Q qua watch, CE nhận sai 112 ca gồm 48 biến Real, Int hoặc String, 16 lát byte, 16 bit X thiếu Word gốc và 32 hằng. CF bác đủ 112 ca. Cả 80 đối chứng năm vòng quét đều đạt, gồm Bool chưa khởi tạo, đường nối tiếp không có Q riêng, bit X của Word và Int cùng chế độ không nghiêm ngặt. Tổng 192 ca. Hai bộ thử [bit nhớ](tests/latch_memory.js) và [chân phụ](tests/latch_secondary.js) vẫn đạt.
+
+Kiểm độc lập đạt 4.096 ca sáu vòng quét khi nối Q vào một trong 16 bit X của Word hoặc Int. Thử bốn mẫu bit của biến gốc và cả hai trạng thái ban đầu của bit nhớ. CF bác thêm 160 ca dùng cả biến Real, LReal, DInt, String hoặc Byte làm Q khi chỉ theo dõi Q qua watch.
+
+Linux, Node 24.22.3. Đạt 110 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm tra README đạt. LAD đạt 6/6, rà soát độc lập đạt 45/45, phát hiện 15/15 đột biến trên năm đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R47 · CE · Bit nhớ của SR và RS
 
 [Bộ thử](tests/latch_memory.js) tạo XML V16 và V20. CD nhận sai 148 ca gồm 80 biến sai kiểu, 16 lát byte, 16 bit X thiếu Word gốc, 32 hằng và 4 lần giữ trạng thái chưa khởi tạo. CE bác đủ 148 ca và giữ đúng 28 đối chứng, gồm khởi tạo Bool bằng lần ghi đầu, ưu tiên chân phụ, giữ trạng thái, cập nhật từng bit của Word và Int, cùng chế độ không nghiêm ngặt. Tổng 176 ca. Bộ thử [chân phụ](tests/latch_secondary.js) vẫn đạt 212/212.

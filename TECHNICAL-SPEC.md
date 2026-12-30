@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CF · Đích Q của chốt SR và RS
+
+Trong dự án strictSymbols, nếu chốt có đích Q riêng thì kiểm đích trước khi cập nhật bit nhớ. Q nhận kết quả mỗi vòng quét, kể cả khi cả hai chân tắt và chốt giữ trạng thái. Vì vậy có thể ghi lần đầu vào một biến Bool chưa khởi tạo. Khi ghi một bit X phải có giá trị nguyên của biến gốc để bảo toàn các bit khác. Từ chối hằng, lát byte, biến số và chuỗi dùng trực tiếp làm Q dù kịch bản chỉ theo dõi Q qua watch.
+
+Nếu bỏ đích Q riêng, chốt vẫn chuyển tín hiệu cho phần tử nối tiếp. CF chưa kiểm kiểu đích của cuộn dây nối sau chốt. Chế độ không bật strictSymbols giữ cách mô phỏng cũ. Chưa xác nhận trên Siemens.
+
 ## CE · Bit nhớ của chốt SR và RS
 
 Trong dự án strictSymbols, chốt cần biến nhớ Bool có thể ghi. Không dùng hằng, biến số, chuỗi hoặc cả byte làm bit nhớ. Khi cả hai chân tắt, kiểm giá trị đang giữ trước khi đọc Q. Khi có tín hiệu ghi, chốt có thể khởi tạo trực tiếp biến Bool chưa có giá trị. Thứ tự ưu tiên của chân phụ giữ nguyên.

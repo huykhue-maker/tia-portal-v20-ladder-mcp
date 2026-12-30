@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R48 · CF
+
+Kế thừa [CE](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/cc002b788535befe05eb64142c017ed5dfd28b84) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CF kiểm đích Q nối riêng vào chốt SR và RS trong mô phỏng strictSymbols. Chạy `node tests/latch_output.js`, `node tests/latch_memory.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm đích của cuộn dây. Thử `NO(#En) => SR(#Bit, R1=#X) => COIL(#Q)` và RS với S1 trên XML V16, V20. Bit kiểu Bool ban đầu tắt. Lần lượt thử bốn cặp Bool cho En và X, chỉ kiểm Bit và theo dõi Q qua watch. Với Q kiểu Int, Real hoặc String, CF vẫn cho qua cả 48 ca vì đích thuộc COIL. Cả 16 đối chứng Bool có kiểm Q đều đạt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R47 · CE
 
 Kế thừa [CD](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/8be228b2e05aec63287bbb0a3e965e012d51576a) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CE kiểm bit nhớ của SR và RS trong mô phỏng strictSymbols. Chạy `node tests/latch_memory.js`, `node tests/latch_secondary.js` và `npm run test:offline`.

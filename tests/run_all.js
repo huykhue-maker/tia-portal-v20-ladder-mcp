@@ -147,6 +147,7 @@ async function main() {
   await test('Validate contacts and edge memory inside strict SEL gates', require('./selection_contacts'));
   await test('Validate secondary pins of strict SR and RS latches', require('./latch_secondary'));
   await test('Validate writable memory and retention of strict SR and RS latches', require('./latch_memory'));
+  await test('Validate wired Q on strict SR and RS latches', require('./latch_output'));
   await test('Validate unary math input types and wide results', require('./unary_input'));
   await test('Honor integer arithmetic XML casing and validate SQR', require('./arithmetic_spelling'));
   await test('Honor XML type casing for word logic and shifts', require('./bit_spelling'));

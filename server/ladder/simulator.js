@@ -467,6 +467,16 @@ class Simulator {
     throw new Error('invalid ' + strictPin + ': expected an initialized Bool');
   }
 
+  checkLatchBit(op, f, pin, writing) {
+    if (op.k === 'lit') throw new Error('invalid ' + pin + ': expected writable Bool');
+    // A retained bit needs a value. Writing a slice also reads its backing
+    // word, but the first whole Bool write can initialize the destination.
+    if (!writing || op.slice) this.conditionBit(op, f, pin);
+    else if (!/^Bool$/i.test(this.program.blocks[f.name].resolveType(op))) {
+      throw new Error('invalid ' + pin + ': expected writable Bool');
+    }
+  }
+
   // ---------------------------------------------------------------- execution
   flow(fl, inSig, f) {
     const rlo = fl.cond ? this.cond(fl.cond, inSig, f) : inSig;
@@ -538,14 +548,9 @@ class Simulator {
         const secondary = a.secondary ? this.paramBool(a.secondary, f, a.fn + ' ' + C.LATCHES[a.fn].secondary) : false;
         const writeBit = secondary || rlo;
         if (this.strictProject) {
-          const pin = a.fn + ' memory';
-          if (a.op.k === 'lit') throw new Error('invalid ' + pin + ': expected writable Bool');
-          // Retention reads the prior bit. Slice writes also need the backing
-          // word to preserve its other bits. A whole Bool can start with a write.
-          if (!writeBit || a.op.slice) this.conditionBit(a.op, f, pin);
-          else if (!/^Bool$/i.test(this.program.blocks[f.name].resolveType(a.op))) {
-            throw new Error('invalid ' + pin + ': expected writable Bool');
-          }
+          this.checkLatchBit(a.op, f, a.fn + ' memory', writeBit);
+          // A wired Q is written on every scan, even when memory is retained.
+          if (a.out) this.checkLatchBit(a.out, f, a.fn + ' Q', true);
         }
         if (writeBit) this.write(a.op, a.fn === 'SR' ? !secondary : secondary, f);
         const q = !!num(this.read(a.op, f));
