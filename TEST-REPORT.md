@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R41 · BY · Kiểu nguồn và căn bậc hai nguyên
+
+[Bộ thử](tests/unary_input.js) dùng XML V16 và V20. Với X kiểu Real bằng 2,25, BX cho SQRT bằng 1 khi SrcType là Int và 1,5 khi là INT hoặc int. BY từ chối cả ba. Trên chín phép toán, 12 kiểu nguyên và ba cách viết tên kiểu, BY từ chối đúng 2.592 đầu vào sai và 30 kết quả 64 bit không an toàn, giữ đủ 792 đối chứng. Tổng 3.414 ca. Với n bằng 80.000.000, ba bước n² − 1, n², n² + 1 cho căn nguyên lần lượt là n − 1, n và n.
+
+Đối chiếu ngoài bộ thử bằng bất đẳng thức BigInt `q² ≤ x < (q + 1)²`. Chọn 40 căn từ khoảng 67 tới 95 triệu và bảy đầu vào quanh mỗi bình phương, lệch từ −3 tới +3. Kiểm ba kiểu nguyên 64 bit, ba cách viết tên kiểu, V16 và V20, mỗi ca hai vòng quét bật rồi tắt EN. Bản BY trước khi hiệu chỉnh căn sai 684 trong 5.040 ca. Sau hiệu chỉnh đạt đủ 5.040 ca.
+
+Linux, Node 24.22.3. Đạt 103 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi và không báo sai 14 đối chứng. Hai bộ inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Đã đo phản hồi MCP với mốc 2b4ab6c theo benchmarks/validation. Chưa thử với Siemens.
+
 ## R40 · BX · Kiểm nguồn trước khi làm tròn
 
 Kiểm bổ sung ngoài bộ hồi quy đạt 2.064 ca. Với từng phép làm tròn, chạy 129 giá trị từ −16 đến 16 bước 0,25 trên XML V16 và V20, nguồn Real và LReal, đích DInt. Mỗi ca bật EN ở vòng quét đầu rồi tắt EN và đổi đầu vào thành 42 ở vòng sau để kiểm tra đầu ra giữ nguyên.

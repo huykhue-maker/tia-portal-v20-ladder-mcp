@@ -108,3 +108,7 @@ Từ BV c3c59b8 đã xác minh trên GitHub, `node tests/conversion_input.js` t�
 ## BX · R40 · 30/12/2026
 
 Từ BW 2155666 đã xác minh trên GitHub, `node tests/conversion_input.js` tái hiện 1.152 ca nhận sai đầu vào ở bốn phép làm tròn. BX đạt 3.192/3.192 ca kiểm nguồn. Đạt 102 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## BY · R41 · 30/12/2026
+
+Từ BX ec162b2 đã xác minh trên GitHub, `node tests/unary_input.js` phát hiện SQRT nhận đầu vào sai kiểu nguyên. BY đạt 3.414/3.414 ca, kiểm riêng căn bậc hai đạt 5.040/5.040 ca. Đạt 103 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

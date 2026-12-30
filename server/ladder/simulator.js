@@ -570,10 +570,8 @@ class Simulator {
       case 'unary': {
         let eno = rlo;
         if (rlo) {
-          const declared = a.type || this.types(a.dst) || 'Real';
-          const typed = a.fn === 'ABS' || a.fn === 'SQR';
-          const type = typed ? arithmeticType(declared) : declared;
-          const integerUnary = typed && Object.hasOwn(START_RANGES, type);
+          const type = arithmeticType(a.type || this.types(a.dst) || 'Real');
+          const integerUnary = Object.hasOwn(START_RANGES, type);
           const x = integerUnary
             ? this.integerInput(a.src, f, type, a.fn, 'arithmetic')
             : num(this.read(a.src, f));
@@ -585,18 +583,24 @@ class Simulator {
             case 'ASIN': if (x < -1 || x > 1) eno = false; else r = Math.asin(x); break;
             case 'ACOS': if (x < -1 || x > 1) eno = false; else r = Math.acos(x); break;
             case 'ATAN': r = Math.atan(x); break;
-            case 'SQRT': if (x < 0) eno = false; else r = Math.sqrt(x); break;
-            case 'SQR':
-              r = x * x;
-              // Narrow overflows use storeNumber's ENO path. Wide results must be exact.
-              if (integerUnary && !INTEGER.has(type) && !Number.isSafeInteger(r)) {
-                throw new Error('unsafe ' + type + ' result in SQR');
-              }
+            case 'SQRT':
+              if (x < 0) { eno = false; break; }
+              r = Math.sqrt(x);
+              // A floating root just below an integer may round up to it.
+              if (integerUnary && Number.isInteger(r) && r * r > x) r--;
               break;
+            case 'SQR': r = x * x; break;
             case 'ABS': r = Math.abs(x); break;
             case 'EXP': r = Math.exp(x); break;
             case 'LN': if (x <= 0) eno = false; else r = Math.log(x); break;
             default: eno = false;
+          }
+          if (eno && integerUnary && !INTEGER.has(type)) {
+            // Match storeNumber's truncation for narrow integers, then guard the wide result.
+            r = Math.trunc(r);
+            if (!Number.isSafeInteger(r) || (type !== 'LInt' && r < 0)) {
+              throw new Error('unsafe ' + type + ' result in ' + a.fn);
+            }
           }
           if (eno) eno = this.storeNumber(a.dst, r, type, a.fn, f);
         }

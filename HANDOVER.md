@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R41 · BY
+
+Kế thừa [BX](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/ec162b2168e51b9096e528270445c04bd945db00) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BY kiểm nguồn nguyên của chín phép toán một đầu vào, sửa SQRT sát số chính phương lớn. Chạy `node tests/unary_input.js`, `node tests/arithmetic_spelling.js` và `npm run test:offline`. Tiếp theo kiểm nguồn nguyên của phép so sánh và kiểm khoảng. Trên XML V16 và V20, X kiểu Real bằng 1,5 vẫn làm `GT(#X, 1, Int)`, `IN_RANGE(1, #X, 2, Int)` và `OUT_RANGE(0, #X, 1, Int)` trả true dù SrcType là Int. Giữ đối chứng so sánh chuỗi và số thực. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R40 · BX
 
 Kế thừa [BW](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/21556663e93f1f2630a7986e437e94118841e043) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BX kiểm kiểu nguồn của TRUNC, ROUND, CEIL và FLOOR trước khi làm tròn. Chạy `node tests/conversion_input.js`, `node tests/conversion_spelling.js` và `npm run test:offline`. Tiếp theo kiểm tính nhất quán của SQRT. Trên XML V16 và V20, `SQRT(#X, #Q, Int)` với X và Q kiểu Real, X bằng 2,25 cho Q bằng 1 khi SrcType ghi Int nhưng cho 1,5 khi ghi INT hoặc int. Chưa đối chiếu với Siemens.

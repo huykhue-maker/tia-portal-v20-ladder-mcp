@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BY · Phép toán một đầu vào
+
+Khi EN bật, SQRT, EXP, LN, SIN, COS, TAN, ASIN, ACOS và ATAN dùng cùng quy tắc kiểm đầu vào nguyên như ABS và SQR. Đọc SrcType không phân biệt hoa thường. Từ chối Bool, số có phần lẻ và số vượt miền đã khai báo hoặc miền nguyên an toàn của Number. Giữ phép tính số thực cho Real và LReal.
+
+Với kiểu nguyên, cắt phần lẻ của kết quả về phía 0. Khi SQRT trả số nguyên có bình phương lớn hơn đầu vào, giảm kết quả đi một để bù sai số làm tròn của Number. Tràn ở kiểu 8, 16 hoặc 32 bit hạ ENO. Với LInt, ULInt và LWord, báo lỗi nếu kết quả sau khi cắt không phải số nguyên an toàn hoặc âm với kiểu không dấu. Khi EN tắt hoặc căn bậc hai có đối số âm hợp lệ, giữ giá trị đích. Đây là quy ước của mô phỏng ngoại tuyến. Chưa xác nhận tổ hợp kiểu và phép toán nào được Siemens hỗ trợ.
+
 ## BX · Kiểu nguồn của bốn phép làm tròn
 
 Khi EN bật và SrcType là kiểu nguyên, mô phỏng kiểm đầu vào TRUNC, ROUND, CEIL và FLOOR ở mỗi scan trước khi làm tròn. Báo lỗi khi đầu vào là Bool, có phần lẻ, ngoài miền kiểu nguồn hoặc ngoài miền nguyên an toàn của Number. Khi EN tắt, bỏ qua phép kiểm và giữ giá trị đích. Với nguồn Real và LReal, TRUNC vẫn cắt phần lẻ, ROUND chọn số chẵn khi cách đều, CEIL làm tròn lên và FLOOR làm tròn xuống. Đây là quy tắc mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.
