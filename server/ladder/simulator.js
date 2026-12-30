@@ -390,20 +390,24 @@ class Simulator {
   }
 
   // ---------------------------------------------------------------- conditions
-  cond(n, rlo, f) {
+  cond(n, rlo, f, strictGate = false) {
     switch (n.t) {
       case 'true': return rlo;
-      case 'contact': { const v = !!num(this.read(n.op, f)); return rlo && (n.neg ? !v : v); }
+      case 'contact': {
+        const v = this.conditionBit(n.op, f, strictGate);
+        return rlo && (n.neg ? !v : v);
+      }
       case 'not': return !rlo;
       case 'rtrig': case 'ftrig': {
         // Edge memory is a BOOL operand. Honor DB/UDT starts and update the
         // actual backing word when the bit is a slice, like an edge contact.
-        const old = !!num(this.read(n.mem, f));
+        const old = this.edgeMemory(n.mem, f, strictGate);
         this.write(n.mem, rlo, f);
         return n.t === 'rtrig' ? (rlo && !old) : (!rlo && old);
       }
       case 'edgeContact': {
-        const on = !!num(this.read(n.op, f)), previous = !!num(this.read(n.mem, f));
+        const on = this.conditionBit(n.op, f, strictGate);
+        const previous = this.edgeMemory(n.mem, f, strictGate);
         this.write(n.mem, on, f);
         return rlo && (n.rising ? on && !previous : !on && previous);
       }
@@ -431,8 +435,8 @@ class Simulator {
         const a = num(left), b = num(right);
         return ({ EQ: a === b, NE: a !== b, GT: a > b, LT: a < b, GE: a >= b, LE: a <= b })[n.rel];
       }
-      case 'and': { let r = rlo; for (const it of n.items) r = this.cond(it, r, f); return r; }
-      case 'or': { let any = false; for (const it of n.items) any = this.cond(it, rlo, f) || any; return any; }
+      case 'and': { let r = rlo; for (const it of n.items) r = this.cond(it, r, f, strictGate); return r; }
+      case 'or': { let any = false; for (const it of n.items) any = this.cond(it, rlo, f, strictGate) || any; return any; }
       default: this.warnings.add('cannot simulate condition ' + n.t); return false;
     }
   }
@@ -440,8 +444,20 @@ class Simulator {
   paramVal(P, f) { return P.v === 'op' ? this.read(P.op, f) : this.cond(P.cond, true, f); }
 
   selectionGate(gate, f) {
-    if (!this.strictProject || gate.v !== 'op') return this.paramBool(gate, f);
-    const op = gate.op;
+    // Carry the SEL rule through the expression in one pass so edge memory
+    // is updated exactly once. Comparisons still use their own operand types.
+    return gate.v === 'op' ? this.conditionBit(gate.op, f, this.strictProject)
+      : this.cond(gate.cond, true, f, this.strictProject);
+  }
+
+  edgeMemory(op, f, strictGate) {
+    // Writes to literals are ignored, which would replay the same edge every scan.
+    if (strictGate && op.k === 'lit') throw new Error('invalid SEL gate G: expected writable edge memory');
+    return this.conditionBit(op, f, strictGate);
+  }
+
+  conditionBit(op, f, strictGate) {
+    if (!strictGate) return !!num(this.read(op, f));
     if (op.k === 'lit') {
       // litValue would silently turn malformed Bool literals into false.
       const value = boolStart(op.value);

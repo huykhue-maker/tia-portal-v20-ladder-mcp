@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R45 · CC
+
+Kế thừa [CB](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/6bcdc0442ebe8ba1853bc80b484b7ddd3cd904f9) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CC kiểm tiếp điểm và bộ nhớ sườn trong biểu thức cấp cho G của SEL khi bật strictSymbols và EN. Chạy `node tests/selection_contacts.js`, `node tests/selection_gate.js`, `node benchmarks/validation/mutations.js` và `npm run test:offline`.
+
+Tiếp theo kiểm chân phụ R1 của SR và S1 của RS. Khi bật strictSymbols, với En bật và Bit ban đầu tắt, `NO(#En) => SR(#Bit, R1=#X, Q=#Q)` vẫn ghi false còn `NO(#En) => RS(#Bit, S1=#X, Q=#Q)` ghi true nếu X kiểu Real nhận 1,5, −1 hoặc 2. Đã tái hiện 24 ca trên XML V16 và V20, gồm cả dạng thay #X bằng NO(#X). Giữ thứ tự ưu tiên của hai chốt và kiểm chân phụ khi chân chính tắt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R44 · CB
 
 Kế thừa [CA](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c8508a42a86ace5fbcba8aeed5cf91c312995717) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CB kiểm tra toán hạng nối trực tiếp vào chân G của SEL khi bật strictSymbols và EN. Chạy `node tests/selection_gate.js`, `node tests/selection_input.js` và `npm run test:offline`.

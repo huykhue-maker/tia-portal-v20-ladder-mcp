@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R45 · CC · Biểu thức cấp cho G của SEL
+
+[Bộ thử](tests/selection_contacts.js) tạo XML V16 và V20. CB nhận sai 82 ca, gồm 50 tiếp điểm Real, 12 tiếp điểm thiếu dữ liệu Bool hoặc thiếu giá trị gốc của bit X, 12 ca sai kiểu ở tiếp điểm sườn hoặc bộ nhớ sườn và tám ca dùng hằng làm bộ nhớ. Ví dụ với `RTRIG(FALSE)`, lệnh không thể lưu trạng thái bật, nên ở vòng quét thứ hai vẫn chọn IN1. CC bác đủ 82 ca và giữ đúng 54 đối chứng. Tổng 136 ca. Hai bộ thử [G trực tiếp](tests/selection_gate.js) và [dữ liệu được chọn](tests/selection_input.js) vẫn đạt 72/72 và 816/816.
+
+Kiểm độc lập với NO, NC và hai biểu thức lồng nhau, năm kiểu Real, LReal, Int, DInt và Bool, thay đổi strictSymbols và EN trên XML V16 và V20. Bác 192 tiếp điểm sai kiểu khi bật cả hai, giữ đúng 704 đối chứng.
+
+Linux, Node 24.22.3. Đạt 107 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. Đã đối chiếu cửa sổ scan với 25247c5 và đo phản hồi MCP với 2b4ab6c. Kiểm độc lập đạt 45/45. Cập nhật vị trí đột biến mất lịch sử sườn theo hàm đọc bộ nhớ mới. Năm nhóm gốc đều đạt và phát hiện 15/15 thay đổi. Chưa thử trên Siemens.
+
 ## R44 · CB · Kiểm chân G của SEL
 
 [Bộ thử](tests/selection_gate.js) tạo XML V16 và V20. CA nhận sai 40 ca gồm 30 biến sai kiểu, sáu hằng sai, hai biến Bool chưa khởi tạo và hai bit lấy từ Word chưa khởi tạo. CB bác đủ 40 ca, giữ đúng 32 đối chứng. Đối chứng gồm đổi G giữa các vòng quét, EN tắt, hằng hợp lệ, bit X, biểu thức logic, phép so sánh và chế độ tắt strictSymbols. Tổng 72 ca. [Kiểm đầu vào được chọn](tests/selection_input.js) vẫn đạt 816/816.

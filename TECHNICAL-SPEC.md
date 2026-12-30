@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CC · Tiếp điểm trong biểu thức cấp cho G của SEL
+
+Khi strictSymbols và EN cùng bật, áp dụng quy tắc Bool của CB cho từng tiếp điểm NO, NC, PCONTACT, NCONTACT trong biểu thức cấp cho G. Kiểm cả nhánh nối tiếp và song song, kể cả khi tiếp điểm khác đã quyết định kết quả. Bộ nhớ sườn của PCONTACT, NCONTACT, RTRIG và FTRIG cần một bit đã khởi tạo. Từ chối hằng ở vị trí bộ nhớ vì không thể lưu trạng thái giữa hai vòng quét. Tính biểu thức một lần để mỗi lệnh bắt sườn chỉ cập nhật bộ nhớ một lần.
+
+Phép so sánh vẫn kiểm dữ liệu theo kiểu toán hạng của chính nó. Khi EN tắt, SEL giữ OUT và không đọc G. Giữ cách xử lý cũ khi tắt strictSymbols và với tiếp điểm ngoài biểu thức cấp cho G của SEL. Chưa thử trên Siemens.
+
 ## CB · Chân G nối trực tiếp của SEL
 
 Khi strictSymbols và EN cùng bật, kiểm G trước khi đọc đầu vào được chọn. Biến cấp trực tiếp cho G phải có kiểu Bool và giá trị true, false, 0 hoặc 1. Có thể lấy một bit X từ vùng nhớ đã khởi tạo. Nếu thiếu giá trị gốc thì báo lỗi. Hằng Bool hoặc hằng tự suy kiểu nhận TRUE, FALSE, 0 và 1, kể cả dạng có tiền tố BOOL#. G bằng false chọn IN0, true chọn IN1.

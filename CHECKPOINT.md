@@ -124,3 +124,7 @@ Từ BZ 79f073e đã xác minh trên GitHub, `node tests/selection_input.js` tá
 ## CB · R44 · 30/12/2026
 
 Từ CA c8508a4 đã xác minh trên GitHub, `node tests/selection_gate.js` tái hiện 40 ca nhận sai chân G của SEL. CB đạt 72/72 ca, 106 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CC · R45 · 30/12/2026
+
+Từ CB 6bcdc04 đã xác minh trên GitHub, `node tests/selection_contacts.js` tái hiện 82 ca nhận sai trong biểu thức cấp cho G của SEL. CC đạt 136/136 ca, 107 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
