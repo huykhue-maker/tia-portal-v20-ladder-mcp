@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R46 · CD
+
+Kế thừa [CC](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/fd131708785b141e34b223d6861707e6208547d4) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CD kiểm chân phụ R1 của SR và S1 của RS khi bật strictSymbols, kể cả khi chân chính tắt. Chạy `node tests/latch_secondary.js`, `node tests/selection_contacts.js`, `node benchmarks/validation/mutations.js` và `npm run test:offline`.
+
+Tiếp theo kiểm chính bit nhớ của chốt. Với `NO(#En) => SR(#Bit, R1=#X, Q=#Q)` hoặc RS với S1, đặt X kiểu Bool bằng false. Nếu Bit kiểu Real khởi tạo 1,5, Int bằng 2 hoặc String bằng "1", mô phỏng strictSymbols vẫn báo Q bật khi En tắt và cho phép ghi khi En bật. Đã tái hiện 24 ca trên XML V16 và V20. Giữ đối chứng với Bool, bit X trong Word và trạng thái giữa các vòng quét. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R45 · CC
 
 Kế thừa [CB](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/6bcdc0442ebe8ba1853bc80b484b7ddd3cd904f9) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CC kiểm tiếp điểm và bộ nhớ sườn trong biểu thức cấp cho G của SEL khi bật strictSymbols và EN. Chạy `node tests/selection_contacts.js`, `node tests/selection_gate.js`, `node benchmarks/validation/mutations.js` và `npm run test:offline`.

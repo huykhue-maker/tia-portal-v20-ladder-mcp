@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CD · Chân phụ của chốt SR và RS
+
+Trong dự án strictSymbols, kiểm chân R1 của SR và S1 của RS theo quy tắc Bool như G của SEL. Báo lỗi nêu tên lệnh và chân nếu biến sai kiểu, thiếu giá trị, hằng sai hoặc bộ nhớ sườn là hằng. Kiểm cả tiếp điểm trong nhánh nối tiếp và song song. Phép so sánh giữ kiểu riêng. Mỗi biểu thức chỉ chạy một lần mỗi vòng quét.
+
+Khi chân chính tắt, chân phụ vẫn có thể đổi bit nhớ nên vẫn được kiểm. Khi cả hai tắt, chốt giữ trạng thái. Khi cả hai bật, R1 đặt lại SR và S1 đặt RS. Dự án không bật strictSymbols giữ cách xử lý cũ. Phạm vi CD chỉ gồm chân phụ, chưa kiểm kiểu bit nhớ của chính chốt. Chưa đối chiếu Siemens.
+
 ## CC · Tiếp điểm trong biểu thức cấp cho G của SEL
 
 Khi strictSymbols và EN cùng bật, áp dụng quy tắc Bool của CB cho từng tiếp điểm NO, NC, PCONTACT, NCONTACT trong biểu thức cấp cho G. Kiểm cả nhánh nối tiếp và song song, kể cả khi tiếp điểm khác đã quyết định kết quả. Bộ nhớ sườn của PCONTACT, NCONTACT, RTRIG và FTRIG cần một bit đã khởi tạo. Từ chối hằng ở vị trí bộ nhớ vì không thể lưu trạng thái giữa hai vòng quét. Tính biểu thức một lần để mỗi lệnh bắt sườn chỉ cập nhật bộ nhớ một lần.

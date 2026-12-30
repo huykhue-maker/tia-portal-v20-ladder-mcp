@@ -145,6 +145,7 @@ async function main() {
   await test('Validate only the selected integer operand of enabled SEL', require('./selection_input'));
   await test('Validate direct SEL gate G in enabled strict projects', require('./selection_gate'));
   await test('Validate contacts and edge memory inside strict SEL gates', require('./selection_contacts'));
+  await test('Validate secondary pins of strict SR and RS latches', require('./latch_secondary'));
   await test('Validate unary math input types and wide results', require('./unary_input'));
   await test('Honor integer arithmetic XML casing and validate SQR', require('./arithmetic_spelling'));
   await test('Honor XML type casing for word logic and shifts', require('./bit_spelling'));

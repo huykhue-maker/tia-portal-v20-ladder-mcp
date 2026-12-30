@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const sim = 'ladder/simulator.js';
 const reader = 'ladder/reader.js';
 const changes = [
-  ['lost edge history', 'model', sim, 'const old = this.edgeMemory(n.mem, f, strictGate);', 'const old = false;'],
+  ['lost edge history', 'model', sim, 'const old = this.edgeMemory(n.mem, f, strictPin);', 'const old = false;'],
   ['frozen memory bit', 'model', sim, 'this.write(n.mem, rlo, f);', ''],
   ['wrong falling edge', 'model', sim, '(!rlo && old)', '(!rlo && !old)'],
   ['shared FB state', 'model', sim, 'const k = this.resolveKey(a.inst, f);', 'const k = a.name;'],

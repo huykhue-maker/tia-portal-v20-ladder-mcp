@@ -128,3 +128,7 @@ Từ CA c8508a4 đã xác minh trên GitHub, `node tests/selection_gate.js` tái
 ## CC · R45 · 30/12/2026
 
 Từ CB 6bcdc04 đã xác minh trên GitHub, `node tests/selection_contacts.js` tái hiện 82 ca nhận sai trong biểu thức cấp cho G của SEL. CC đạt 136/136 ca, 107 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CD · R46 · 30/12/2026
+
+Từ CC fd13170 đã xác minh trên GitHub, `node tests/latch_secondary.js` tái hiện 156 ca nhận sai chân phụ SR hoặc RS. CD đạt 212/212 ca, 108 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
