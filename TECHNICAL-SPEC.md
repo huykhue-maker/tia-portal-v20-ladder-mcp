@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CK · Chân đặt lại của TONR
+
+Trong mô phỏng strictSymbols, khi bỏ trống chân R của TONR, tín hiệu đặt lại mặc định là false. Khi đã nối R, phải cấp hằng Bool, biến Bool có giá trị, bit X có dữ liệu gốc hoặc biểu thức logic có các đầu vào hợp lệ. Kiểm R ở mỗi vòng quét, kể cả khi IN tắt hay Q đã bật. Báo lỗi `invalid TONR R` khi dùng số hoặc chuỗi trực tiếp, lát byte hay biến Bool chưa khởi tạo. Với nhánh song song, vẫn kiểm tiếp điểm còn lại dù nhánh đầu đã dẫn điện.
+
+Trong các kịch bản trước đây từng dựa vào giá trị mặc định của một biến nối R, cần đặt giá trị đầu cho biến đó. Khi tắt strictSymbols, giữ cách mô phỏng cũ. Chưa xác nhận trên Siemens.
+
 ## CJ · Bộ nhớ sườn
 
 Trong mô phỏng strictSymbols, PCONTACT và NCONTACT lưu tín hiệu vào, RTRIG và FTRIG lưu kết quả logic đầu vào. Cả bốn lệnh kiểm bit nhớ trước khi cập nhật, kể cả khi nhánh khác đã quyết định đầu ra. Dùng biến Bool hoặc bit X của biến nguyên đã có giá trị. Báo lỗi nếu dùng hằng, biến số, chuỗi hoặc lát byte trực tiếp làm bit nhớ.

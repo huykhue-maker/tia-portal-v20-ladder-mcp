@@ -15,7 +15,7 @@ function test(root = path.resolve(__dirname, '..')) {
     return runProject('suite.json', {
       candidate: { documents: [{ name: 'hold.xml', xml }] },
       manifest: { entry, strictSymbols: true, cases: [{ name: 'sparse', steps: [
-        { run: 1, set: { '#Tick': true }, expect: { '#Healthy': true } },
+        { run: 1, set: { '#Tick': true, '#Clear': false }, expect: { '#Healthy': true } },
       ] }] },
     });
   }

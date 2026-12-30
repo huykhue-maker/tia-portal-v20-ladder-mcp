@@ -109,7 +109,7 @@ function statefulChecks(onFixture) {
       assert(report.ok, formatReport(report));
     };
     check('NO(#In) => TONR(#T, PT=T#200ms, R=NO(#Reset)) => COIL(#Q)', [
-      { set: { '#In': true }, run: 5, expect: { '#Q': true } },
+      { set: { '#In': true, '#Reset': false }, run: 5, expect: { '#Q': true } },
       { set: { '#Reset': true }, expect: { '#T.ET': 0, '#Q': false } },
       { set: { '#Reset': false }, run: 1, expect: { '#T.ET': 0, '#Q': false } },
       { run: 1, expect: { '#T.ET': 50 } },

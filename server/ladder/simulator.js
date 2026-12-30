@@ -874,7 +874,7 @@ class Simulator {
         if (t.running) { t.et = Math.min(now - t.start, t.pt); if (t.et >= t.pt) { t.running = false; t.q = false; } }
         else if (!IN) t.et = 0;
       } else { // TONR
-        const R = a.params.R ? this.paramBool(a.params.R, f) : false;
+        const R = a.params.R ? this.paramBool(a.params.R, f, 'TONR R') : false;
         if (R) {
           t.acc = 0; t.et = 0; t.q = false; t.running = false;
         } else if (!t.q && (IN || t.running)) {

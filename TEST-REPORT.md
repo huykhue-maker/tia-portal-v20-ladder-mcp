@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R53 · CK · Chân R của TONR
+
+[Bộ thử](tests/tonr_reset.js) tạo XML V16 và V20. Với chu kỳ 50 ms và PT bằng 100 ms, cho IN bật và R tắt ba vòng rồi thử bốn cặp mức IN, R. CJ bỏ lọt 24 ca Int, Real hoặc String và tám ca lát byte. CJ còn nhận 12 ca thiếu dữ liệu đầu ở Bool, bit X hoặc tiếp điểm trong nhánh song song. CK chặn cả 44 ca. Đạt 46 đối chứng gồm Bool trực tiếp và qua tiếp điểm, bit X trong Word và Int, hằng Bool, chân bỏ trống và chế độ không nghiêm ngặt.
+
+Kiểm độc lập đạt 1.024 chuỗi tám vòng trên V16 và V20. Dùng lần lượt từng bit của Word và Int, bốn mẫu bit đầu và bốn cặp mức IN, R sau khi Q bật, rồi đặt lại và chạy tiếp. Bác 40 ca dùng Real, LReal, DInt, String hoặc Byte trực tiếp.
+
+Bộ kiểm dây và bộ kiểm thời gian trước đây nối R nhưng không đặt giá trị đầu cho Clear và Reset. Đã gán false ở đầu hai kịch bản, giữ nguyên các giá trị mong đợi. Trên Linux, Node 24.22.3, đạt 115 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt, LAD đạt 6/6, rà soát độc lập đạt 45/45. Phát hiện 15/15 đột biến trên năm đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R52 · CJ · Bit nhớ sườn
 
 [Bộ thử](tests/edge_memory.js) tạo XML V16 và V20 cho PCONTACT, NCONTACT, RTRIG và FTRIG. Trên CI, cả 96 ca sai vẫn qua khi chỉ kiểm Q. Trong đó có 48 biến Int, Real hoặc String, 16 lát byte, tám bit X thiếu dữ liệu gốc, tám hằng và 16 nhánh đã xác định kết quả. Với hằng làm bit nhớ và tín hiệu giữ cùng mức, xung lặp ở vòng thứ hai. CJ báo lỗi ở cả 96 ca. Đạt 72 đối chứng gồm Bool có và chưa có giá trị đầu, bit X trong Word và Int qua năm vòng, cùng chế độ không nghiêm ngặt qua hai vòng.

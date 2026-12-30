@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R53 · CK
+
+Kế thừa [CJ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/7cc676cc46eddc34cd616c3283a14e0472290088) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CK kiểm chân R của TONR trong mô phỏng strictSymbols. Chạy `node tests/tonr_reset.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm chân R của CTU. Dùng `NO(#En) => CTU(#C, PV=1, R=#X) => COIL(#Q)` trên V16 và V20. Vòng đầu cho En bật, X bằng 0 và kiểm Q bật. Vòng hai thử bốn cặp mức En và X, kiểm Q bằng phủ định của X. Cả 24 ca với X kiểu Int, Real hoặc String nhận 0 và 1 hoặc chuỗi tương ứng đều qua strictSymbols. Tám đối chứng X kiểu Bool cũng đạt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R52 · CJ
 
 Kế thừa [CI](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e0add92f71009171e891af83b1e69ea6224d61d0) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CJ kiểm bit nhớ PCONTACT, NCONTACT, RTRIG và FTRIG khi bật strictSymbols. Chạy `node tests/edge_memory.js`, `node tests/selection_contacts.js`, `node benchmarks/validation/mutations.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

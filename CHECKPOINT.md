@@ -156,3 +156,7 @@ Từ CH 1b0fe97 đã xác minh trên GitHub, `node tests/edge_contact_input.js` 
 ## CJ · R52 · 30/12/2026
 
 Từ CI e0add92 đã xác minh trên GitHub, `node tests/edge_memory.js` tái hiện 96 ca nhận sai bit nhớ sườn. CJ đạt 168/168 ca, 114 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CK · R53 · 30/12/2026
+
+Từ CJ 7cc676c đã xác minh trên GitHub, `node tests/tonr_reset.js` tái hiện 44 ca nhận sai đầu vào R của TONR. CK đạt 90/90 ca, 115 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

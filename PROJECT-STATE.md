@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CK, 30-12-2026.** Mô phỏng strictSymbols kiểm kiểu và giá trị khởi tạo của chân R khi nối vào TONR. Đạt 115 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CJ, 30-12-2026.** Mô phỏng strictSymbols bác hằng và biến sai kiểu dùng làm bit nhớ sườn. Đạt 114 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc CI, 30-12-2026.** Mô phỏng strictSymbols kiểm tín hiệu vào PCONTACT và NCONTACT kể cả khi nhánh khác đã quyết định kết quả. Đạt 113 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
