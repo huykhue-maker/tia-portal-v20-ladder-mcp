@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CI · Tín hiệu của tiếp điểm sườn
+
+Khi mô phỏng dự án với strictSymbols, PCONTACT và NCONTACT kiểm tín hiệu trước khi đọc và cập nhật bit nhớ. Tín hiệu chấp nhận hằng Bool, biến Bool hoặc bit X có dữ liệu biến gốc. Loại biến nguyên, thực, chuỗi và lát byte dùng trực tiếp thay tín hiệu, kể cả khi giá trị hiện tại là 0 hoặc 1. Kiểm cả khi nhánh nối tiếp đã tắt hoặc nhánh song song đã dẫn điện.
+
+Biến Bool nguyên vẹn chưa gán vẫn mặc định false khi dùng làm tín hiệu ngoài chân yêu cầu khởi tạo. Nếu tiếp điểm nằm trong biểu thức cấp cho chân có yêu cầu riêng như G của SEL, giữ yêu cầu khởi tạo và báo lỗi theo tên chân. Chế độ không bật strictSymbols giữ cách xử lý cũ. CI chưa kiểm kiểu bit nhớ sườn ngoài các chân đã kiểm. Chưa xác nhận trên Siemens.
+
 ## CH · Tiếp điểm thường mở và thường đóng
 
 Trong mô phỏng dự án bật strictSymbols, NO và NC kiểm tra toán hạng Bool trước khi tính tín hiệu. Chấp nhận hằng Bool và giá trị Bool hoặc 0, 1 của biến khai báo Bool. Loại biến số nguyên, số thực, chuỗi và lát byte dùng trực tiếp thay bit. Kiểm cả khi tín hiệu vào đã tắt hoặc một nhánh song song khác đã dẫn điện.

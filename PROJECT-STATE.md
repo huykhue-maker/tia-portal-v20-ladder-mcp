@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CI, 30-12-2026.** Mô phỏng strictSymbols kiểm tín hiệu vào PCONTACT và NCONTACT kể cả khi nhánh khác đã quyết định kết quả. Đạt 113 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CH, 30-12-2026.** Mô phỏng strictSymbols kiểm tiếp điểm NO và NC, kể cả trong nhánh nối tiếp hoặc song song đã xác định kết quả. Đạt 112 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc CG, 30-12-2026.** Mô phỏng strictSymbols kiểm đích của bốn loại cuộn dây, kể cả khi kịch bản chỉ theo dõi đích qua watch. Đạt 111 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

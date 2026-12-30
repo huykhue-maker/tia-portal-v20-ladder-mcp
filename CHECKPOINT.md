@@ -148,3 +148,7 @@ Từ CF 2a8803d đã xác minh trên GitHub, `node tests/coil_destination.js` t�
 ## CH · R50 · 30/12/2026
 
 Từ CG c1647e5 đã xác minh trên GitHub, `node tests/contact_input.js` tái hiện 88 ca nhận sai toán hạng NO hoặc NC. CH đạt 192/192 ca, 112 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CI · R51 · 30/12/2026
+
+Từ CH 1b0fe97 đã xác minh trên GitHub, `node tests/edge_contact_input.js` tái hiện 52 ca nhận sai tín hiệu PCONTACT hoặc NCONTACT. CI đạt 120/120 ca, 113 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

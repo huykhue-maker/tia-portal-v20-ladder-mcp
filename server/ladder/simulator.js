@@ -408,7 +408,8 @@ class Simulator {
         return n.t === 'rtrig' ? (rlo && !old) : (!rlo && old);
       }
       case 'edgeContact': {
-        const on = this.conditionBit(n.op, f, strictPin);
+        const pin = strictPin || (this.strictProject && (n.rising ? 'PCONTACT signal' : 'NCONTACT signal'));
+        const on = this.conditionBit(n.op, f, pin, !strictPin);
         const previous = this.edgeMemory(n.mem, f, strictPin);
         this.write(n.mem, on, f);
         return rlo && (n.rising ? on && !previous : !on && previous);
@@ -464,7 +465,7 @@ class Simulator {
       if (/^(Bool|auto)$/i.test(op.type) && value !== undefined) return value;
     } else if (/^Bool$/i.test(this.program.blocks[f.name].resolveType(op))) {
       const value = this.read(op, f, true);
-      // Ordinary contacts can read an unset Bool as false on the first scan
+      // Contact signals can read an unset Bool as false on the first scan
       // (e.g. a feedback coil). Strict pins and bit slices need actual data.
       if (allowDefaultFalse && !op.slice && value === undefined) return false;
       if (typeof value === 'boolean' || value === 0 || value === 1) return !!value;

@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R51 · CI · Tín hiệu PCONTACT và NCONTACT
+
+[Bộ thử](tests/edge_contact_input.js) tạo XML V16 và V20. Mỗi ca đặt bit nhớ ngược mức tín hiệu, giữ tín hiệu hai vòng và kiểm cả đầu ra lẫn bit nhớ. Trên CH, cả 52 ca sai đều lọt qua, gồm 24 tín hiệu Int, Real hoặc String, tám lát byte, bốn bit X thiếu Word gốc và 16 nhánh nối tiếp hoặc song song có kết quả đã xác định. CI bác đủ 52 ca và giữ 68 đối chứng có biến Bool, hằng, bit X của Word và Int hoặc chế độ không nghiêm ngặt.
+
+Kiểm độc lập đạt 1.024 ca bảy vòng quét trên hai phiên bản, đọc từng bit X0 đến X15 của Word và Int với bốn mẫu bit và hai trạng thái nhớ ban đầu. Bác thêm 80 ca dùng trực tiếp Real, LReal, DInt, String hoặc Byte ở hai mức 0 và 1 với cả hai trạng thái nhớ.
+
+Linux, Node 24.22.3. Đạt 113 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt. LAD đạt 6/6, rà soát độc lập đạt 45/45 và phát hiện 15/15 đột biến trên năm đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R50 · CH · Toán hạng NO và NC
 
 [Bộ thử](tests/contact_input.js) tạo XML V16 và V20 cho NO và NC nối với COIL hoặc NCOIL. Chạy trên bản trích từ CG nhận sai 88 ca gồm 48 biến Int, Real hoặc String, 16 lát byte, tám bit X thiếu Word gốc và 16 tiếp điểm sai kiểu sau nhánh đã quyết định kết quả. CH bác đủ 88 ca và giữ 104 đối chứng gồm Bool, bit X của Word và Int, hằng và chế độ không nghiêm ngặt. Tổng 192 ca.
