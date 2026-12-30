@@ -143,6 +143,7 @@ async function main() {
   await test('Validate typed integer arithmetic inputs on every scan', require('./math_input'));
   await test('Validate integer comparison and range operands', require('./comparison_input'));
   await test('Validate only the selected integer operand of enabled SEL', require('./selection_input'));
+  await test('Validate direct SEL gate G in enabled strict projects', require('./selection_gate'));
   await test('Validate unary math input types and wide results', require('./unary_input'));
   await test('Honor integer arithmetic XML casing and validate SQR', require('./arithmetic_spelling'));
   await test('Honor XML type casing for word logic and shifts', require('./bit_spelling'));

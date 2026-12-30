@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R44 · CB
+
+Kế thừa [CA](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c8508a42a86ace5fbcba8aeed5cf91c312995717) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CB kiểm tra toán hạng nối trực tiếp vào chân G của SEL khi bật strictSymbols và EN. Chạy `node tests/selection_gate.js`, `node tests/selection_input.js` và `npm run test:offline`.
+
+Tiếp theo kiểm kiểu tiếp điểm trong biểu thức cấp cho G. Với XML V16 và V20, X kiểu Real nhận 1,5, −1 hoặc 2 vẫn làm `SEL(NO(#X), 10, 20, #Q, Int)` ghi 20 vào Q. Đã tái hiện sáu ca khi EN bật và strictSymbols bật. Giữ đối chứng tiếp điểm Bool, bit trong Word, kết quả so sánh và EN tắt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R43 · CA
 
 Kế thừa [BZ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/79f073e541cee06c14210ef880c5c4eb907e5716) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CA kiểm đầu vào nguyên được chọn của SEL. Chạy `node tests/selection_input.js`, `node tests/v3_text.js` và `npm run test:offline`. Tiếp theo kiểm chân G của SEL trong dự án strictSymbols. Với XML V16 và V20, `SEL(#G, 10, 20, #Q, Int)` vẫn cho Q bằng 20 khi G kiểu Real nhận 1,5, −1 hoặc 2. Đã tái hiện sáu ca. Cần giữ đối chứng G kiểu Bool, hằng 0 và 1, điều kiện logic và EN tắt. Chưa thử trên Siemens.

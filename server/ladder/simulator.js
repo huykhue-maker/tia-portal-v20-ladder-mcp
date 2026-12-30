@@ -287,7 +287,7 @@ class Simulator {
 
   mapOf(op, f) { return op.k === 'local' ? f.locals : this.globals; }
   storeOf(op, f) { return op.k === 'local' ? { timers: f.timers, counters: f.counters } : { timers: this.gTimers, counters: this.gCounters }; }
-  read(op, f, asIndex = false) {
+  read(op, f, requireIntegerSlice = false) {
     if (op.k === 'lit') {
       if (/^(?:U?LInt|LWord)$/i.test(op.type)) {
         const value = integerStart(C.dataType(op.type), String(op.value));
@@ -301,8 +301,8 @@ class Simulator {
       if (s) {
         const base = op.k === 'local' ? O.local(op.path, op.idx) : O.global(op.path, op.idx);
         const value = this.read(base, f);
-        // Preserve missing index data until resolveOperand can report its location.
-        if (asIndex && !Number.isSafeInteger(value)) return undefined;
+        // Do not turn missing slice data into zero for indices or strict SEL gates.
+        if (requireIntegerSlice && !Number.isSafeInteger(value)) return undefined;
         const raw = Math.trunc(num(value)) >>> 0;
         if (s.kind === 'X') return ((raw >>> s.index) & 1) !== 0;
         if (s.kind === 'B') return (raw >>> (s.index * 8)) & 0xFF;
@@ -439,6 +439,20 @@ class Simulator {
   paramBool(P, f) { return P.v === 'op' ? !!num(this.read(P.op, f)) : this.cond(P.cond, true, f); }
   paramVal(P, f) { return P.v === 'op' ? this.read(P.op, f) : this.cond(P.cond, true, f); }
 
+  selectionGate(gate, f) {
+    if (!this.strictProject || gate.v !== 'op') return this.paramBool(gate, f);
+    const op = gate.op;
+    if (op.k === 'lit') {
+      // litValue would silently turn malformed Bool literals into false.
+      const value = boolStart(op.value);
+      if (/^(Bool|auto)$/i.test(op.type) && value !== undefined) return value;
+    } else if (/^Bool$/i.test(this.program.blocks[f.name].resolveType(op))) {
+      const value = this.read(op, f, true);
+      if (typeof value === 'boolean' || value === 0 || value === 1) return !!value;
+    }
+    throw new Error('invalid SEL gate G: expected an initialized Bool');
+  }
+
   // ---------------------------------------------------------------- execution
   flow(fl, inSig, f) {
     const rlo = fl.cond ? this.cond(fl.cond, inSig, f) : inSig;
@@ -496,7 +510,7 @@ class Simulator {
       }
       case 'select': {
         if (rlo) {
-          const selected = a.inputs[this.paramBool(a.gate, f) ? 1 : 0];
+          const selected = a.inputs[this.selectionGate(a.gate, f) ? 1 : 0];
           const type = arithmeticType(a.type);
           const value = Object.hasOwn(START_RANGES, type)
             ? this.integerInput(selected, f, type, 'SEL', 'selection')

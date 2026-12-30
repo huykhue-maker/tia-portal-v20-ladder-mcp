@@ -120,3 +120,7 @@ Từ BY 0f2d554 đã xác minh trên GitHub, `node tests/comparison_input.js` t�
 ## CA · R43 · 30/12/2026
 
 Từ BZ 79f073e đã xác minh trên GitHub, `node tests/selection_input.js` tái hiện 576 ca SEL nhận sai giá trị nguyên. CA đạt 816/816 ca và 5.400/5.400 ca kiểm độc lập. Đạt 105 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CB · R44 · 30/12/2026
+
+Từ CA c8508a4 đã xác minh trên GitHub, `node tests/selection_gate.js` tái hiện 40 ca nhận sai chân G của SEL. CB đạt 72/72 ca, 106 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

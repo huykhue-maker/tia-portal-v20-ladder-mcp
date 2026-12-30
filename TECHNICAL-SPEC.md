@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CB · Chân G nối trực tiếp của SEL
+
+Khi strictSymbols và EN cùng bật, kiểm G trước khi đọc đầu vào được chọn. Biến cấp trực tiếp cho G phải có kiểu Bool và giá trị true, false, 0 hoặc 1. Có thể lấy một bit X từ vùng nhớ đã khởi tạo. Nếu thiếu giá trị gốc thì báo lỗi. Hằng Bool hoặc hằng tự suy kiểu nhận TRUE, FALSE, 0 và 1, kể cả dạng có tiền tố BOOL#. G bằng false chọn IN0, true chọn IN1.
+
+Khi EN tắt, bỏ qua G và giữ OUT. Giữ cách xử lý cũ cho biểu thức logic và cho dự án tắt strictSymbols. CB chưa kiểm kiểu từng tiếp điểm bên trong biểu thức cấp cho G. Đây là quy ước mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.
+
 ## CA · Chọn dữ liệu nguyên với SEL
 
 Khi EN bật, SEL đọc IN0 nếu G tắt hoặc IN1 nếu G bật. Nếu value_type là kiểu nguyên, mô phỏng kiểm giá trị vừa chọn trước khi ghi OUT. Tên kiểu không phân biệt hoa thường. Từ chối Bool, số có phần lẻ và số vượt miền khai báo hoặc miền nguyên an toàn của Number. Khi G đổi, kiểm đầu vào mới ở chính vòng quét đó. Bỏ qua giá trị của chân còn lại.

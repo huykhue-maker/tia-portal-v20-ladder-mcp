@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CB, 30-12-2026.** SEL kiểm kiểu và giá trị của chân G nối trực tiếp khi mô phỏng dự án với strictSymbols. Đạt 106 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CA, 30-12-2026.** Mô phỏng kiểm đầu vào nguyên được chọn của SEL theo từng vòng quét. Đạt 105 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc BZ, 30-12-2026.** Mô phỏng kiểm từng toán hạng nguyên khi so sánh và kiểm khoảng. Đạt 104 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

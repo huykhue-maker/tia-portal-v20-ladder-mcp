@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R44 · CB · Kiểm chân G của SEL
+
+[Bộ thử](tests/selection_gate.js) tạo XML V16 và V20. CA nhận sai 40 ca gồm 30 biến sai kiểu, sáu hằng sai, hai biến Bool chưa khởi tạo và hai bit lấy từ Word chưa khởi tạo. CB bác đủ 40 ca, giữ đúng 32 đối chứng. Đối chứng gồm đổi G giữa các vòng quét, EN tắt, hằng hợp lệ, bit X, biểu thức logic, phép so sánh và chế độ tắt strictSymbols. Tổng 72 ca. [Kiểm đầu vào được chọn](tests/selection_input.js) vẫn đạt 816/816.
+
+Linux, Node 24.22.3. Đạt 106 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị 14/14 lỗi và không báo sai 14 đối chứng. Hai bộ inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Đã đo phản hồi MCP với mốc 2b4ab6c theo benchmarks/validation. Chưa thử trên Siemens.
+
 ## R43 · CA · Chọn dữ liệu nguyên với SEL
 
 [Bộ thử](tests/selection_input.js) tạo XML V16 và V20 với 12 kiểu nguyên và ba cách viết tên kiểu. BZ nhận sai 576 ca khi SEL chọn số có phần thập phân khác 0, số ngoài miền hoặc hằng Bool. CA bác đủ 576 ca và giữ đúng 240 đối chứng. Đối chứng gồm hai biên, đổi G, chân không được chọn có dữ liệu sai, EN tắt, chuỗi, Bool và số thực. Tổng 816 ca.
