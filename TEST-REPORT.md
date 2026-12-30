@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R40 · BX · Kiểm nguồn trước khi làm tròn
+
+Kiểm bổ sung ngoài bộ hồi quy đạt 2.064 ca. Với từng phép làm tròn, chạy 129 giá trị từ −16 đến 16 bước 0,25 trên XML V16 và V20, nguồn Real và LReal, đích DInt. Mỗi ca bật EN ở vòng quét đầu rồi tắt EN và đổi đầu vào thành 42 ở vòng sau để kiểm tra đầu ra giữ nguyên.
+
+[Kiểm nguồn chuyển đổi](tests/conversion_input.js) dùng XML V16 và V20, 12 kiểu nguyên và ba cách viết tên kiểu nguồn. BW nhận sai 1.152 ca ở bốn phép làm tròn. Chẳng hạn với X kiểu Real bằng 1,5 và SrcType Int, TRUNC và FLOOR trả 1, ROUND và CEIL trả 2. BX chặn đủ các ca sai và giữ đúng 624 đối chứng mới, gồm hai biên miền, EN tắt và nguồn Real hoặc LReal với số âm và số cách đều. Tổng cộng bộ kiểm nguồn từ chối đúng 2.088 ca và giữ đủ 1.104 đối chứng. [Kiểm kiểu đích](tests/conversion_spelling.js) đạt 960/960 và [kiểm cận](tests/scale_bounds.js) đạt 600/600.
+
+Linux, Node 24.22.3. Đạt 102 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị đúng 14/14 lỗi và không báo sai 14 đối chứng. Hai bộ inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Đo phản hồi MCP với mốc 2b4ab6c theo hướng dẫn trong benchmarks/validation. Chưa thử với Siemens.
+
 ## R39 · BW · Kiểu nguồn của SCALE_X
 
 [Kiểm nguồn chuyển đổi](tests/conversion_input.js) dùng XML V16 và V20, 12 kiểu nguyên và ba cách viết tên kiểu nguồn. Trên BV, `SCALE_X(0, #X, 4, #Q, Int, Int)` với X kiểu Real bằng 0,5 vẫn trả 2. BV nhận sai 360 ca. BW chặn đủ 360 ca, kể cả khi hai cận bằng nhau. Mô phỏng giữ đúng 240 đối chứng SCALE_X, gồm nguồn Real hoặc LReal, biên miền và scan tắt EN. Tính cả CONV và NORM_X, BW từ chối đúng 936 ca và giữ đủ 480 đối chứng. Bộ [kiểm cận](tests/scale_bounds.js) đạt 600/600.

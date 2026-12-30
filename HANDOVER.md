@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R40 · BX
+
+Kế thừa [BW](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/21556663e93f1f2630a7986e437e94118841e043) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BX kiểm kiểu nguồn của TRUNC, ROUND, CEIL và FLOOR trước khi làm tròn. Chạy `node tests/conversion_input.js`, `node tests/conversion_spelling.js` và `npm run test:offline`. Tiếp theo kiểm tính nhất quán của SQRT. Trên XML V16 và V20, `SQRT(#X, #Q, Int)` với X và Q kiểu Real, X bằng 2,25 cho Q bằng 1 khi SrcType ghi Int nhưng cho 1,5 khi ghi INT hoặc int. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R39 · BW
 
 Kế thừa [BV](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c3c59b8a64566719e85369c78ddc6db13f328393) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BW kiểm VALUE của SCALE_X theo SrcType. Chạy `node tests/conversion_input.js`, `node tests/scale_bounds.js` và `npm run test:offline`. Tiếp theo kiểm SrcType của TRUNC, ROUND, CEIL và FLOOR. Trên XML V16 và V20, với X kiểu Real bằng 1,5, `TRUNC(#X, #Q, Int, DInt)` và FLOOR vẫn báo đạt với Q bằng 1, ROUND và CEIL với Q bằng 2. Chưa đối chiếu với Siemens.

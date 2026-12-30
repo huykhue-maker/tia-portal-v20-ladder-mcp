@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BX · Kiểu nguồn của bốn phép làm tròn
+
+Khi EN bật và SrcType là kiểu nguyên, mô phỏng kiểm đầu vào TRUNC, ROUND, CEIL và FLOOR ở mỗi scan trước khi làm tròn. Báo lỗi khi đầu vào là Bool, có phần lẻ, ngoài miền kiểu nguồn hoặc ngoài miền nguyên an toàn của Number. Khi EN tắt, bỏ qua phép kiểm và giữ giá trị đích. Với nguồn Real và LReal, TRUNC vẫn cắt phần lẻ, ROUND chọn số chẵn khi cách đều, CEIL làm tròn lên và FLOOR làm tròn xuống. Đây là quy tắc mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.
+
 ## BW · Kiểu nguồn của SCALE_X
 
 Khi EN bật, SCALE_X kiểm VALUE theo SrcType và hai cận theo DestType. Nếu nguồn khai báo kiểu nguyên, mỗi scan đều từ chối Bool, giá trị lẻ, giá trị ngoài miền kiểu nguồn hoặc ngoài miền nguyên an toàn của Number. Hai cận bằng nhau vẫn phải kiểm VALUE. Nguồn Real và LReal vẫn nhận tỷ lệ lẻ kể cả khi đích là Int. Không giới hạn tỷ lệ trong đoạn từ 0 đến 1. Khi EN tắt, mô phỏng giữ giá trị đích và bỏ qua phép kiểm. Quy tắc này chỉ áp dụng cho mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.

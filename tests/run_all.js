@@ -143,7 +143,7 @@ async function main() {
   await test('Validate typed integer arithmetic inputs on every scan', require('./math_input'));
   await test('Honor integer arithmetic XML casing and validate SQR', require('./arithmetic_spelling'));
   await test('Honor XML type casing for word logic and shifts', require('./bit_spelling'));
-  await test('Validate integer CONV, NORM_X and SCALE_X source inputs', require('./conversion_input'));
+  await test('Validate integer sources for conversion, rounding and scaling', require('./conversion_input'));
   await test('Validate both integer SCALE_X bounds before interpolation', require('./scale_bounds'));
   await test('Normalize conversion destination types and guard wide results', require('./conversion_spelling'));
   await test('Validate typed ABS and LIMIT inputs on every scan', require('./abs_limit_input'));

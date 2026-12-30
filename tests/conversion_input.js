@@ -8,6 +8,8 @@ function test() {
   const step = (x, q, enabled = true) => ({
     run: 1, set: { '#X': x, '#Enabled': enabled }, expect: { '#Q': q },
   });
+  // Expected results for 1.5, -1.5 and 2.5, independent of simulator rounding.
+  const rounding = [['TRUNC', 1, -1, 2], ['ROUND', 2, -2, 2], ['CEIL', 2, -1, 3], ['FLOOR', 1, -2, 2]];
   for (const portalVersion of ['16', '20']) {
     function check(type, call, cases, dest = 'Real') {
       const block = createBlockXml({ name: 'Line', type: 'FB', portalVersion,
@@ -40,6 +42,19 @@ function test() {
         const signed = type === types.at(-1);
         const max = bits === 64 ? Number.MAX_SAFE_INTEGER : 2 ** (bits - Number(signed)) - 1;
         const min = !signed ? 0 : bits === 64 ? -max : -max - 1;
+        for (const [fn, positive] of rounding) {
+          check(type, fn + '(#X', [
+            { name: 'valid', steps: [step(3, 3), step(1.5, 3, false), step(1, 1)] },
+            { name: 'fraction', steps: [step(3, 3), step(1.5, positive)] },
+          ], 'DInt');
+          // A real destination isolates source range checks from integer output overflow.
+          check(type, fn + '(#X', [
+            { name: 'valid', steps: [step(min, min), step(max, max)] },
+            { name: 'low', steps: [step(min - 1, min - 1)] },
+            { name: 'high', steps: [step(max + 1, max + 1)] },
+          ]);
+          check(type, fn + '(TRUE', [{ name: 'bool', steps: [step(1, 1)] }], 'DInt');
+        }
         check(type, 'CONV(#X', [
           { name: 'valid', steps: [step(min, min), step(max, max), step(1.5, max, false)] },
           { name: 'fraction', steps: [step(1, 1), step(1.5, 1.5)] },
@@ -72,13 +87,18 @@ function test() {
       }
     }
     for (const type of ['Real', 'LReal']) {
+      for (const [fn, positive, negative, tie] of rounding) {
+        check(type, fn + '(#X', [
+          { name: 'valid', steps: [step(1.5, positive), step(-1.5, negative), step(2.5, tie)] },
+        ], 'DInt');
+      }
       check(type, 'CONV(#X', [{ name: 'valid', steps: [step(1.5, 1.5)] }]);
       check(type, 'NORM_X(0.0, #X, 3.0', [{ name: 'valid', steps: [step(1.5, 0.5)] }]);
       check(type, 'SCALE_X(0, #X, 3', [{ name: 'valid', steps: [step(0.5, 2)] }], 'Int');
       check(type, 'SCALE_X(0.5, #X, 1.5', [{ name: 'valid', steps: [step(0.25, 0.75)] }]);
     }
   }
-  assert.deepEqual({ rejected, controls, accepted, wrong }, { rejected: 936, controls: 480, accepted: 0, wrong: 0 });
+  assert.deepEqual({ rejected, controls, accepted, wrong }, { rejected: 2088, controls: 1104, accepted: 0, wrong: 0 });
 }
 if (require.main === module) test();
 module.exports = test;

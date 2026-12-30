@@ -104,3 +104,7 @@ Từ BU b9cd975 đã xác minh trên GitHub, `node tests/scale_bounds.js` tái h
 ## BW · R39 · 30/12/2026
 
 Từ BV c3c59b8 đã xác minh trên GitHub, `node tests/conversion_input.js` tái hiện 360 ca SCALE_X nhận VALUE sai kiểu nguồn. BW đạt 1.416/1.416 ca kiểm nguồn và 600/600 ca kiểm cận. Đạt 102 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## BX · R40 · 30/12/2026
+
+Từ BW 2155666 đã xác minh trên GitHub, `node tests/conversion_input.js` tái hiện 1.152 ca nhận sai đầu vào ở bốn phép làm tròn. BX đạt 3.192/3.192 ca kiểm nguồn. Đạt 102 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -616,13 +616,13 @@ class Simulator {
             r = this.conversionInput(a.ins[0], f, srcType, a.fn);
             if (integerDest) r = Math.round(r);
           } else if (a.fn === 'TRUNC') {
-            r = Math.trunc(num(this.read(a.ins[0], f)));
+            r = Math.trunc(this.conversionInput(a.ins[0], f, srcType, a.fn));
           } else if (a.fn === 'ROUND') {
-            r = roundToEven(num(this.read(a.ins[0], f)));
+            r = roundToEven(this.conversionInput(a.ins[0], f, srcType, a.fn));
           } else if (a.fn === 'CEIL') {
-            r = Math.ceil(num(this.read(a.ins[0], f)));
+            r = Math.ceil(this.conversionInput(a.ins[0], f, srcType, a.fn));
           } else if (a.fn === 'FLOOR') {
-            r = Math.floor(num(this.read(a.ins[0], f)));
+            r = Math.floor(this.conversionInput(a.ins[0], f, srcType, a.fn));
           } else if (a.fn === 'NORM_X') {
             // Normalize binds all three inputs to SrcType, even for a zero-width range.
             const [mn, val, mx] = a.ins.map(op => this.conversionInput(op, f, srcType, a.fn));
