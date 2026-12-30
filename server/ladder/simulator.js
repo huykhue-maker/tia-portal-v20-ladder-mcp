@@ -466,6 +466,12 @@ class Simulator {
     return input;
   }
 
+  conversionInput(op, f, type, fn) {
+    return Object.hasOwn(START_RANGES, type)
+      ? this.integerInput(op, f, type, fn, 'conversion')
+      : num(this.read(op, f));
+  }
+
   action(a, rlo, f) {
     switch (a.t) {
       case 'coil': {
@@ -605,11 +611,9 @@ class Simulator {
           const destType = arithmeticType(declared);
           const integerDest = Object.hasOwn(START_RANGES, destType);
           const srcType = arithmeticType(a.srcType);
-          const integerSrc = Object.hasOwn(START_RANGES, srcType);
           let r;
           if (a.fn === 'CONV') {
-            r = integerSrc ? this.integerInput(a.ins[0], f, srcType, a.fn, 'conversion')
-              : num(this.read(a.ins[0], f));
+            r = this.conversionInput(a.ins[0], f, srcType, a.fn);
             if (integerDest) r = Math.round(r);
           } else if (a.fn === 'TRUNC') {
             r = Math.trunc(num(this.read(a.ins[0], f)));
@@ -621,15 +625,13 @@ class Simulator {
             r = Math.floor(num(this.read(a.ins[0], f)));
           } else if (a.fn === 'NORM_X') {
             // Normalize binds all three inputs to SrcType, even for a zero-width range.
-            const [mn, val, mx] = integerSrc
-              ? a.ins.map(op => this.integerInput(op, f, srcType, a.fn, 'conversion'))
-              : a.ins.map(op => num(this.read(op, f)));
+            const [mn, val, mx] = a.ins.map(op => this.conversionInput(op, f, srcType, a.fn));
             if (mx === mn) eno = false; else r = (val - mn) / (mx - mn);
           } else if (a.fn === 'SCALE_X') {
-            // Only MIN and MAX share DestType. VALUE remains a real ratio.
-            const [mn, val, mx] = a.ins.map((op, pin) => integerDest && pin !== 1
-              ? this.integerInput(op, f, destType, a.fn, 'conversion')
-              : num(this.read(op, f)));
+            // VALUE follows SrcType. Only MIN and MAX share DestType.
+            const mn = this.conversionInput(a.ins[0], f, destType, a.fn);
+            const val = this.conversionInput(a.ins[1], f, srcType, a.fn);
+            const mx = this.conversionInput(a.ins[2], f, destType, a.fn);
             // Two safe LInt bounds can have a span that loses a low bit.
             const span = mx - mn;
             r = destType === 'LInt' && !Number.isSafeInteger(span)

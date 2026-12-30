@@ -9,11 +9,11 @@ function test() {
     run: 1, set: { '#X': x, '#Enabled': enabled }, expect: { '#Q': q },
   });
   for (const portalVersion of ['16', '20']) {
-    function check(type, call, cases) {
+    function check(type, call, cases, dest = 'Real') {
       const block = createBlockXml({ name: 'Line', type: 'FB', portalVersion,
         interface: { Input: [{ name: 'X', type: 'Real' }, { name: 'Enabled', type: 'Bool' }],
-          Output: [{ name: 'Q', type: 'Real' }] },
-        networks: [{ dsl: 'NO(#Enabled) => ' + call + ', #Q, ' + type + ', Real)' }],
+          Output: [{ name: 'Q', type: dest }] },
+        networks: [{ dsl: 'NO(#Enabled) => ' + call + ', #Q, ' + type + ', ' + dest + ')' }],
       });
       const source = '<TemplateValue Name="SrcType" Type="Type">' + type + '</TemplateValue>';
       assert.ok(block.xml.includes(source));
@@ -28,7 +28,8 @@ function test() {
             if (result.status === 'passed') controls++;
             else wrong++;
           } else if (result.status === 'passed') accepted++;
-          else if (result.status === 'error' && /invalid (CONV|NORM_X) conversion input/.test(result.message)) rejected++;
+          else if (result.status === 'error' &&
+            result.message.includes('invalid ' + call.split('(')[0] + ' conversion input: expected ' + type + ' ')) rejected++;
           else wrong++;
         }
       }
@@ -56,14 +57,28 @@ function test() {
         check(type, 'NORM_X(0, 1, #X', [{ name: 'max fraction', steps: [step(1.5, 2 / 3)] }]);
         check(type, 'CONV(TRUE', [{ name: 'bool', steps: [step(1, 1)] }]);
         check(type, 'NORM_X(1, #X, 1', [{ name: 'equal bounds', steps: [step(1.5, 0)] }]);
+        check(type, 'SCALE_X(0, #X, 4', [
+          { name: 'valid', steps: [step(1, 4), step(0.5, 4, false), step(0, 0)] },
+          { name: 'fraction', steps: [step(1, 4), step(0.5, 2)] },
+        ], 'Int');
+        check(type, 'SCALE_X(0.0, #X, 1.0', [
+          { name: 'valid', steps: [step(min, min), step(max, max)] },
+          { name: 'low', steps: [step(min - 1, min - 1)] },
+          { name: 'high', steps: [step(max + 1, max + 1)] },
+        ]);
+        check(type, 'SCALE_X(0.5, #X, 1.5', [{ name: 'valid', steps: [step(1, 1.5)] }]);
+        check(type, 'SCALE_X(2, #X, 2', [{ name: 'equal bounds', steps: [step(0.5, 2)] }]);
+        check(type, 'SCALE_X(0, TRUE, 1', [{ name: 'bool', steps: [step(1, 1)] }]);
       }
     }
     for (const type of ['Real', 'LReal']) {
       check(type, 'CONV(#X', [{ name: 'valid', steps: [step(1.5, 1.5)] }]);
       check(type, 'NORM_X(0.0, #X, 3.0', [{ name: 'valid', steps: [step(1.5, 0.5)] }]);
+      check(type, 'SCALE_X(0, #X, 3', [{ name: 'valid', steps: [step(0.5, 2)] }], 'Int');
+      check(type, 'SCALE_X(0.5, #X, 1.5', [{ name: 'valid', steps: [step(0.25, 0.75)] }]);
     }
   }
-  assert.deepEqual({ rejected, controls, accepted, wrong }, { rejected: 576, controls: 240, accepted: 0, wrong: 0 });
+  assert.deepEqual({ rejected, controls, accepted, wrong }, { rejected: 936, controls: 480, accepted: 0, wrong: 0 });
 }
 if (require.main === module) test();
 module.exports = test;

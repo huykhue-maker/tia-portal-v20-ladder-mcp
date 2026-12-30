@@ -1,5 +1,9 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BW · Kiểu nguồn của SCALE_X
+
+Khi EN bật, SCALE_X kiểm VALUE theo SrcType và hai cận theo DestType. Nếu nguồn khai báo kiểu nguyên, mỗi scan đều từ chối Bool, giá trị lẻ, giá trị ngoài miền kiểu nguồn hoặc ngoài miền nguyên an toàn của Number. Hai cận bằng nhau vẫn phải kiểm VALUE. Nguồn Real và LReal vẫn nhận tỷ lệ lẻ kể cả khi đích là Int. Không giới hạn tỷ lệ trong đoạn từ 0 đến 1. Khi EN tắt, mô phỏng giữ giá trị đích và bỏ qua phép kiểm. Quy tắc này chỉ áp dụng cho mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.
+
 ## BV · Hai cận của SCALE_X
 
 Khi EN bật và DestType là kiểu nguyên, mô phỏng kiểm cả MIN và MAX trước khi nội suy. Báo lỗi nếu cận là Bool, có phần lẻ, vượt miền kiểu đích hoặc vượt miền nguyên an toàn của Number. VALUE vẫn nhận tỷ lệ lẻ với nguồn Real. Khi EN tắt, bỏ qua phép kiểm và giữ giá trị đích.
