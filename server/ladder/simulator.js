@@ -403,14 +403,15 @@ class Simulator {
       case 'rtrig': case 'ftrig': {
         // Edge memory is a BOOL operand. Honor DB/UDT starts and update the
         // actual backing word when the bit is a slice, like an edge contact.
-        const old = this.edgeMemory(n.mem, f, strictPin);
+        const old = this.edgeMemory(n.mem, f, strictPin, n.t === 'rtrig' ? 'RTRIG' : 'FTRIG');
         this.write(n.mem, rlo, f);
         return n.t === 'rtrig' ? (rlo && !old) : (!rlo && old);
       }
       case 'edgeContact': {
-        const pin = strictPin || (this.strictProject && (n.rising ? 'PCONTACT signal' : 'NCONTACT signal'));
+        const fn = n.rising ? 'PCONTACT' : 'NCONTACT';
+        const pin = strictPin || (this.strictProject && fn + ' signal');
         const on = this.conditionBit(n.op, f, pin, !strictPin);
-        const previous = this.edgeMemory(n.mem, f, strictPin);
+        const previous = this.edgeMemory(n.mem, f, strictPin, fn);
         this.write(n.mem, on, f);
         return rlo && (n.rising ? on && !previous : !on && previous);
       }
@@ -451,10 +452,11 @@ class Simulator {
   }
   paramVal(P, f) { return P.v === 'op' ? this.read(P.op, f) : this.cond(P.cond, true, f); }
 
-  edgeMemory(op, f, strictPin) {
+  edgeMemory(op, f, strictPin, fn) {
+    const pin = strictPin || (this.strictProject && fn + ' memory');
     // Writes to literals are ignored, which would replay the same edge every scan.
-    if (strictPin && op.k === 'lit') throw new Error('invalid ' + strictPin + ': expected writable edge memory');
-    return this.conditionBit(op, f, strictPin);
+    if (pin && op.k === 'lit') throw new Error('invalid ' + pin + ': expected writable edge memory');
+    return this.conditionBit(op, f, pin, !strictPin);
   }
 
   conditionBit(op, f, strictPin, allowDefaultFalse = false) {
@@ -465,7 +467,7 @@ class Simulator {
       if (/^(Bool|auto)$/i.test(op.type) && value !== undefined) return value;
     } else if (/^Bool$/i.test(this.program.blocks[f.name].resolveType(op))) {
       const value = this.read(op, f, true);
-      // Contact signals can read an unset Bool as false on the first scan
+      // Contacts and edge memory can read an unset Bool as false on the first scan
       // (e.g. a feedback coil). Strict pins and bit slices need actual data.
       if (allowDefaultFalse && !op.slice && value === undefined) return false;
       if (typeof value === 'boolean' || value === 0 || value === 1) return !!value;

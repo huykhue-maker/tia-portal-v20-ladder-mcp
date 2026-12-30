@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R52 · CJ · Bit nhớ sườn
+
+[Bộ thử](tests/edge_memory.js) tạo XML V16 và V20 cho PCONTACT, NCONTACT, RTRIG và FTRIG. Trên CI, cả 96 ca sai vẫn qua khi chỉ kiểm Q. Trong đó có 48 biến Int, Real hoặc String, 16 lát byte, tám bit X thiếu dữ liệu gốc, tám hằng và 16 nhánh đã xác định kết quả. Với hằng làm bit nhớ và tín hiệu giữ cùng mức, xung lặp ở vòng thứ hai. CJ báo lỗi ở cả 96 ca. Đạt 72 đối chứng gồm Bool có và chưa có giá trị đầu, bit X trong Word và Int qua năm vòng, cùng chế độ không nghiêm ngặt qua hai vòng.
+
+Kiểm độc lập trên V16 và V20 đạt 2.048 ca bảy vòng quét cho bốn lệnh, dùng từng bit X0 đến X15 trong Word và Int làm bộ nhớ, với bốn mẫu bit ban đầu và hai chuỗi đầu vào. Bác thêm 160 ca dùng trực tiếp Real, LReal, DInt, String hoặc Byte làm bộ nhớ.
+
+Linux, Node 24.22.3. Đạt 114 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt. LAD đạt 6/6, rà soát độc lập đạt 45/45. Đã cập nhật vị trí thay dòng đọc bit nhớ RTRIG và FTRIG trong phép thử mất lịch sử sườn. Phát hiện 15/15 đột biến trên năm đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R51 · CI · Tín hiệu PCONTACT và NCONTACT
 
 [Bộ thử](tests/edge_contact_input.js) tạo XML V16 và V20. Mỗi ca đặt bit nhớ ngược mức tín hiệu, giữ tín hiệu hai vòng và kiểm cả đầu ra lẫn bit nhớ. Trên CH, cả 52 ca sai đều lọt qua, gồm 24 tín hiệu Int, Real hoặc String, tám lát byte, bốn bit X thiếu Word gốc và 16 nhánh nối tiếp hoặc song song có kết quả đã xác định. CI bác đủ 52 ca và giữ 68 đối chứng có biến Bool, hằng, bit X của Word và Int hoặc chế độ không nghiêm ngặt.

@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CJ · Bộ nhớ sườn
+
+Trong mô phỏng strictSymbols, PCONTACT và NCONTACT lưu tín hiệu vào, RTRIG và FTRIG lưu kết quả logic đầu vào. Cả bốn lệnh kiểm bit nhớ trước khi cập nhật, kể cả khi nhánh khác đã quyết định đầu ra. Dùng biến Bool hoặc bit X của biến nguyên đã có giá trị. Báo lỗi nếu dùng hằng, biến số, chuỗi hoặc lát byte trực tiếp làm bit nhớ.
+
+Ở vòng đầu, một biến Bool nguyên vẹn chưa gán vẫn cho mức trước bằng false. Nếu lệnh nằm trong biểu thức cấp cho chân yêu cầu khởi tạo, giữ yêu cầu này và báo lỗi theo tên chân. Giữ cách mô phỏng cũ khi tắt strictSymbols. Chưa xác nhận trên Siemens.
+
 ## CI · Tín hiệu của tiếp điểm sườn
 
 Khi mô phỏng dự án với strictSymbols, PCONTACT và NCONTACT kiểm tín hiệu trước khi đọc và cập nhật bit nhớ. Tín hiệu chấp nhận hằng Bool, biến Bool hoặc bit X có dữ liệu biến gốc. Loại biến nguyên, thực, chuỗi và lát byte dùng trực tiếp thay tín hiệu, kể cả khi giá trị hiện tại là 0 hoặc 1. Kiểm cả khi nhánh nối tiếp đã tắt hoặc nhánh song song đã dẫn điện.

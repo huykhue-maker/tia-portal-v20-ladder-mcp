@@ -149,6 +149,7 @@ async function main() {
   await test('Validate writable memory and retention of strict SR and RS latches', require('./latch_memory'));
   await test('Validate wired Q on strict SR and RS latches', require('./latch_output'));
   await test('Validate NO and NC operands in strict projects', require('./contact_input'));
+  await test('Validate edge memory in strict projects', require('./edge_memory'));
   await test('Validate PCONTACT and NCONTACT signals in strict projects', require('./edge_contact_input'));
   await test('Validate strict coil destinations including watched outputs', require('./coil_destination'));
   await test('Validate unary math input types and wide results', require('./unary_input'));
