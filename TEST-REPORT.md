@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R50 · CH · Toán hạng NO và NC
+
+[Bộ thử](tests/contact_input.js) tạo XML V16 và V20 cho NO và NC nối với COIL hoặc NCOIL. Chạy trên bản trích từ CG nhận sai 88 ca gồm 48 biến Int, Real hoặc String, 16 lát byte, tám bit X thiếu Word gốc và 16 tiếp điểm sai kiểu sau nhánh đã quyết định kết quả. CH bác đủ 88 ca và giữ 104 đối chứng gồm Bool, bit X của Word và Int, hằng và chế độ không nghiêm ngặt. Tổng 192 ca.
+
+Lần thử yêu cầu mọi Bool phải có giá trị từ đầu làm hỏng 11 nhóm hồi quy, gồm kiểm mảng và cuộn dây hồi tiếp. Đã giữ mặc định false cho tiếp điểm thường đọc biến Bool chưa gán. [Kiểm tra G của SEL](tests/selection_contacts.js) vẫn bác Bool thiếu dữ liệu khi chân yêu cầu khởi tạo.
+
+Kiểm độc lập trên V16 và V20 đạt 1.024 ca sáu vòng quét, đọc từng bit X0 đến X15 của Word và Int với bốn mẫu bit ban đầu cho mỗi cặp tiếp điểm và cuộn dây. CH bác thêm 80 ca dùng trực tiếp Real, LReal, DInt, String hoặc Byte ở hai mức 0 và 1.
+
+Linux, Node 24.22.3. Đạt 112 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm tra README đạt. LAD đạt 6/6, rà soát độc lập đạt 45/45 và phát hiện 15/15 đột biến trên năm đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R49 · CG · Đích cuộn dây nối sau chốt
 
 [Bộ thử](tests/coil_destination.js) tạo XML V16 và V20, nối từng chốt SR và RS vào COIL, NCOIL, SET và RESET. Khi chỉ kiểm bit nhớ và theo dõi đích qua watch, CF nhận sai 448 ca gồm 192 biến Real, Int hoặc String, 64 lát byte, 64 bit X chưa có Word gốc lúc ghi và 128 hằng. CG bác đủ 448 ca.

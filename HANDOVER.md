@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R50 · CH
+
+Kế thừa [CG](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c1647e5316af1a497e5f162274e25308db32c68c) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CH kiểm tra toán hạng của NO và NC trong mô phỏng strictSymbols. Chạy `node tests/contact_input.js`, `node tests/selection_contacts.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm tín hiệu của tiếp điểm sườn ngoài SEL. Thử `PCONTACT(#En, #M) => COIL(#Q)` và NCONTACT trên XML V16 và V20. Dùng M và Q kiểu Bool. Cho En kiểu Int hoặc Real nhận 0 và 1, hoặc kiểu String nhận chuỗi tương ứng. Khởi tạo M ngược mức En, chạy hai vòng cùng mức. Kiểm M theo mức En, Q chỉ lên ở vòng đầu khi đúng chiều sườn. Cả 24 ca sai kiểu vẫn qua strictSymbols. Tám đối chứng En kiểu Bool đạt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R49 · CG
 
 Kế thừa [CF](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/2a8803de90111b02e4c79130e09d6e32aac79744) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CG kiểm kiểu đích của COIL, NCOIL, SET và RESET trong mô phỏng strictSymbols. Chạy `node tests/coil_destination.js`, `node tests/latch_output.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

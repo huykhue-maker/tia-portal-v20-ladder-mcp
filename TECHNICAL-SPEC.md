@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CH · Tiếp điểm thường mở và thường đóng
+
+Trong mô phỏng dự án bật strictSymbols, NO và NC kiểm tra toán hạng Bool trước khi tính tín hiệu. Chấp nhận hằng Bool và giá trị Bool hoặc 0, 1 của biến khai báo Bool. Loại biến số nguyên, số thực, chuỗi và lát byte dùng trực tiếp thay bit. Kiểm cả khi tín hiệu vào đã tắt hoặc một nhánh song song khác đã dẫn điện.
+
+Tiếp điểm thường vẫn đọc biến Bool chưa gán là false, ví dụ cuộn dây hồi tiếp ở vòng quét đầu. Bit X cần dữ liệu số nguyên của biến gốc. Khi tiếp điểm cấp tín hiệu cho chân có quy tắc khởi tạo riêng như G của SEL, giữ yêu cầu đó và báo lỗi theo tên chân. Chế độ không bật strictSymbols giữ cách mô phỏng cũ. CH chưa mở rộng kiểm tra cho PCONTACT và NCONTACT ngoài các chân đã kiểm. Chưa xác nhận trên Siemens.
+
 ## CG · Đích cuộn dây
 
 Trong mô phỏng dự án bật strictSymbols, COIL, NCOIL, SET và RESET yêu cầu đích Bool có thể ghi. Loại hằng, biến số nguyên, số thực, chuỗi và lát byte dùng thay bit. Việc chỉ theo dõi đích qua watch không bỏ qua kiểm tra. COIL và NCOIL ghi mỗi vòng quét. SET và RESET vẫn kiểm kiểu đích khi tín hiệu tắt, nhưng chỉ ghi khi tín hiệu bật.

@@ -144,3 +144,7 @@ Từ CE cc002b7 đã xác minh trên GitHub, `node tests/latch_output.js` tái h
 ## CG · R49 · 30/12/2026
 
 Từ CF 2a8803d đã xác minh trên GitHub, `node tests/coil_destination.js` tái hiện 448 ca nhận sai đích cuộn dây. CG đạt 776/776 ca, 111 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CH · R50 · 30/12/2026
+
+Từ CG c1647e5 đã xác minh trên GitHub, `node tests/contact_input.js` tái hiện 88 ca nhận sai toán hạng NO hoặc NC. CH đạt 192/192 ca, 112 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

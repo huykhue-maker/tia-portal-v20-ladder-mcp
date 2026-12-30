@@ -394,7 +394,9 @@ class Simulator {
     switch (n.t) {
       case 'true': return rlo;
       case 'contact': {
-        const v = this.conditionBit(n.op, f, strictPin);
+        // Keep the enclosing pin diagnostic when a contact feeds a strict gate.
+        const pin = strictPin || (this.strictProject && (n.neg ? 'NC contact' : 'NO contact'));
+        const v = this.conditionBit(n.op, f, pin, !strictPin);
         return rlo && (n.neg ? !v : v);
       }
       case 'not': return !rlo;
@@ -454,7 +456,7 @@ class Simulator {
     return this.conditionBit(op, f, strictPin);
   }
 
-  conditionBit(op, f, strictPin) {
+  conditionBit(op, f, strictPin, allowDefaultFalse = false) {
     if (!strictPin) return !!num(this.read(op, f));
     if (op.k === 'lit') {
       // litValue would silently turn malformed Bool literals into false.
@@ -462,6 +464,9 @@ class Simulator {
       if (/^(Bool|auto)$/i.test(op.type) && value !== undefined) return value;
     } else if (/^Bool$/i.test(this.program.blocks[f.name].resolveType(op))) {
       const value = this.read(op, f, true);
+      // Ordinary contacts can read an unset Bool as false on the first scan
+      // (e.g. a feedback coil). Strict pins and bit slices need actual data.
+      if (allowDefaultFalse && !op.slice && value === undefined) return false;
       if (typeof value === 'boolean' || value === 0 || value === 1) return !!value;
     }
     throw new Error('invalid ' + strictPin + ': expected an initialized Bool');
