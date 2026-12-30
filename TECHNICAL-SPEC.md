@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CE · Bit nhớ của chốt SR và RS
+
+Trong dự án strictSymbols, chốt cần biến nhớ Bool có thể ghi. Không dùng hằng, biến số, chuỗi hoặc cả byte làm bit nhớ. Khi cả hai chân tắt, kiểm giá trị đang giữ trước khi đọc Q. Khi có tín hiệu ghi, chốt có thể khởi tạo trực tiếp biến Bool chưa có giá trị. Thứ tự ưu tiên của chân phụ giữ nguyên.
+
+Khi chốt dùng một bit X, từ chối nếu chưa có giá trị nguyên cho biến gốc, kể cả khi ghi. Việc cập nhật bit cần giữ các bit còn lại và dấu của biến gốc. Dự án không bật strictSymbols vẫn xử lý như trước. CE chưa kiểm kiểu biến nối riêng vào Q. Chưa xác nhận trên Siemens.
+
 ## CD · Chân phụ của chốt SR và RS
 
 Trong dự án strictSymbols, kiểm chân R1 của SR và S1 của RS theo quy tắc Bool như G của SEL. Báo lỗi nêu tên lệnh và chân nếu biến sai kiểu, thiếu giá trị, hằng sai hoặc bộ nhớ sườn là hằng. Kiểm cả tiếp điểm trong nhánh nối tiếp và song song. Phép so sánh giữ kiểu riêng. Mỗi biểu thức chỉ chạy một lần mỗi vòng quét.

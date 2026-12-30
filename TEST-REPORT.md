@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R47 · CE · Bit nhớ của SR và RS
+
+[Bộ thử](tests/latch_memory.js) tạo XML V16 và V20. CD nhận sai 148 ca gồm 80 biến sai kiểu, 16 lát byte, 16 bit X thiếu Word gốc, 32 hằng và 4 lần giữ trạng thái chưa khởi tạo. CE bác đủ 148 ca và giữ đúng 28 đối chứng, gồm khởi tạo Bool bằng lần ghi đầu, ưu tiên chân phụ, giữ trạng thái, cập nhật từng bit của Word và Int, cùng chế độ không nghiêm ngặt. Tổng 176 ca. Bộ thử [chân phụ](tests/latch_secondary.js) vẫn đạt 212/212.
+
+Kiểm độc lập trên XML V16 và V20 với SR và RS. Cả 2.560 ca hợp lệ đều đạt qua sáu vòng quét, bao phủ 16 vị trí bit trên Word và Int, năm mẫu giá trị gốc và bốn cặp tín hiệu đầu vào ban đầu. CE bác thêm 224 ca dùng cả biến Real, LReal, DInt, String hoặc Byte làm bit nhớ.
+
+Linux, Node 24.22.3. Đạt 109 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. LAD đạt 6/6, rà soát độc lập đạt 45/45, phát hiện 15/15 đột biến trên năm đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Cả hai ví dụ inspection và typed-inspection đều đạt. Chưa thử trên Siemens.
+
 ## R46 · CD · Chân R1 của SR và S1 của RS
 
 [Bộ thử](tests/latch_secondary.js) tạo XML V16 và V20. CC nhận sai 156 ca gồm 120 ca Real, 16 ca thiếu giá trị Bool hoặc Word gốc, 12 hằng sai, bốn hằng dùng làm bộ nhớ sườn và bốn đầu vào Real của PCONTACT. CD bác đủ 156 ca, giữ đúng 56 đối chứng. Đối chứng gồm cả hai trạng thái chân chính, ưu tiên chân phụ, giữ bit qua vòng quét, biểu thức logic, so sánh, bắt sườn, hằng hợp lệ và chế độ không nghiêm ngặt. Tổng 212 ca. Hai bộ thử [G trực tiếp](tests/selection_gate.js) và [biểu thức cấp cho G](tests/selection_contacts.js) vẫn đạt.

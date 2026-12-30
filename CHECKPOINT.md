@@ -132,3 +132,7 @@ Từ CB 6bcdc04 đã xác minh trên GitHub, `node tests/selection_contacts.js` 
 ## CD · R46 · 30/12/2026
 
 Từ CC fd13170 đã xác minh trên GitHub, `node tests/latch_secondary.js` tái hiện 156 ca nhận sai chân phụ SR hoặc RS. CD đạt 212/212 ca, 108 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CE · R47 · 30/12/2026
+
+Từ CD 8be228b đã xác minh trên GitHub, `node tests/latch_memory.js` tái hiện 148 ca nhận sai bit nhớ SR hoặc RS. CE đạt 176/176 ca, 109 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CE, 30-12-2026.** Mô phỏng strictSymbols kiểm bit nhớ của SR và RS. Đạt 109 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CD, 30-12-2026.** Mô phỏng strictSymbols kiểm chân R1 của SR và S1 của RS. Đạt 108 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc CC, 30-12-2026.** SEL kiểm tiếp điểm và bộ nhớ sườn trong biểu thức cấp cho G khi strictSymbols và EN bật. Đạt 107 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

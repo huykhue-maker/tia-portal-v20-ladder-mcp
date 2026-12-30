@@ -536,7 +536,18 @@ class Simulator {
       case 'latch': {
         // R1/S1 still acts when the main pin is off.
         const secondary = a.secondary ? this.paramBool(a.secondary, f, a.fn + ' ' + C.LATCHES[a.fn].secondary) : false;
-        if (secondary || rlo) this.write(a.op, a.fn === 'SR' ? !secondary : secondary, f);
+        const writeBit = secondary || rlo;
+        if (this.strictProject) {
+          const pin = a.fn + ' memory';
+          if (a.op.k === 'lit') throw new Error('invalid ' + pin + ': expected writable Bool');
+          // Retention reads the prior bit. Slice writes also need the backing
+          // word to preserve its other bits. A whole Bool can start with a write.
+          if (!writeBit || a.op.slice) this.conditionBit(a.op, f, pin);
+          else if (!/^Bool$/i.test(this.program.blocks[f.name].resolveType(a.op))) {
+            throw new Error('invalid ' + pin + ': expected writable Bool');
+          }
+        }
+        if (writeBit) this.write(a.op, a.fn === 'SR' ? !secondary : secondary, f);
         const q = !!num(this.read(a.op, f));
         if (a.out) this.write(a.out, q, f);
         return this.next(a, q, f);
