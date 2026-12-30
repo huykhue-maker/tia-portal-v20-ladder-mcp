@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## BZ · So sánh và kiểm khoảng
+
+Khi dòng logic đi vào điều kiện là true và SrcType là kiểu nguyên, mô phỏng kiểm cả hai toán hạng của EQ, NE, LT, LE, GT và GE. Với IN_RANGE và OUT_RANGE, kiểm đủ MIN, giá trị và MAX trước khi xét điều kiện. Ví dụ, ngay cả khi giá trị đã nhỏ hơn MIN, MAX vẫn phải đúng kiểu. Tên kiểu không phân biệt hoa thường. Từ chối Bool, số có phần lẻ và số vượt miền đã khai báo hoặc miền nguyên an toàn của Number.
+
+Khi dòng logic đầu vào là false, điều kiện trả false và bỏ qua việc đọc các chân đó. IN_RANGE nhận cả hai điểm biên. Real và LReal vẫn cho phép số lẻ. So sánh chuỗi trong dự án kiểm nghiêm ngặt vẫn phân biệt `001` với `1` và chỉ hỗ trợ EQ hoặc NE. Đây là quy ước mô phỏng ngoại tuyến, chưa đối chiếu với Siemens.
+
 ## BY · Phép toán một đầu vào
 
 Khi EN bật, SQRT, EXP, LN, SIN, COS, TAN, ASIN, ACOS và ATAN dùng cùng quy tắc kiểm đầu vào nguyên như ABS và SQR. Đọc SrcType không phân biệt hoa thường. Từ chối Bool, số có phần lẻ và số vượt miền đã khai báo hoặc miền nguyên an toàn của Number. Giữ phép tính số thực cho Real và LReal.

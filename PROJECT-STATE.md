@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc BZ, 30-12-2026.** Mô phỏng kiểm từng toán hạng nguyên khi so sánh và kiểm khoảng. Đạt 104 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc BY, 30-12-2026.** Mô phỏng kiểm nguồn nguyên cho chín phép toán một đầu vào và sửa căn bậc hai nguyên sát số chính phương lớn. Đạt 103 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc BX, 30-12-2026.** Mô phỏng kiểm kiểu nguồn trước khi làm tròn với TRUNC, ROUND, CEIL và FLOOR. Đạt 102 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R42 · BZ · So sánh và kiểm khoảng
+
+[Bộ thử](tests/comparison_input.js) tạo XML V16 và V20 với sáu phép so sánh và hai phép kiểm khoảng. BY nhận sai 3.024 ca trên 12 kiểu nguyên với ba cách viết tên kiểu. Ví dụ với SrcType Int, giá trị 1,5 vẫn lớn hơn 1 và thuộc khoảng từ 1 tới 2. BZ chặn đủ các đầu vào sai và giữ đúng 828 đối chứng, gồm điểm biên, nhánh có dòng logic đầu vào false, chuỗi và số thực. Tổng 3.852 ca.
+
+Kiểm độc lập 5.250 ca dùng BigInt để tính kết quả mong đợi cho cả tám phép toán. Dùng bảy kiểu nguyên, ba cách viết tên kiểu, V16 và V20 cùng 125 tổ hợp giá trị và hai cận, kể cả cận đảo. Mỗi ca cho dòng logic vào true ở vòng quét đầu rồi false ở vòng sau với giá trị có phần lẻ. Đạt 5.250/5.250.
+
+Linux, Node 24.22.3. Đạt 104 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị 14/14 lỗi và không báo sai 14 đối chứng. Hai bộ inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Đã đo phản hồi MCP với mốc 2b4ab6c theo benchmarks/validation. Chưa thử với Siemens.
+
 ## R41 · BY · Kiểu nguồn và căn bậc hai nguyên
 
 [Bộ thử](tests/unary_input.js) dùng XML V16 và V20. Với X kiểu Real bằng 2,25, BX cho SQRT bằng 1 khi SrcType là Int và 1,5 khi là INT hoặc int. BY từ chối cả ba. Trên chín phép toán, 12 kiểu nguyên và ba cách viết tên kiểu, BY từ chối đúng 2.592 đầu vào sai và 30 kết quả 64 bit không an toàn, giữ đủ 792 đối chứng. Tổng 3.414 ca. Với n bằng 80.000.000, ba bước n² − 1, n², n² + 1 cho căn nguyên lần lượt là n − 1, n và n.

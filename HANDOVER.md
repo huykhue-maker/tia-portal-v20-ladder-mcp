@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R42 · BZ
+
+Kế thừa [BY](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/0f2d554d21145366a6ed938e3d233ef4c83f4b07) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BZ kiểm nguồn nguyên của phép so sánh và kiểm khoảng. Chạy `node tests/comparison_input.js`, `node tests/v3_text.js` và `npm run test:offline`. Tiếp theo kiểm kiểu của dữ liệu được chọn trong SEL. Trên XML V16 và V20, với X và Q kiểu Real, `SEL(#G, #X, 0, #Q, Int)` khi G tắt và `SEL(#G, 0, #X, #Q, Int)` khi G bật vẫn chép X bằng 1,5 hoặc 32768 sang Q dù value_type là Int. Đã tái hiện cả tám ca. Giữ đối chứng khi EN tắt, khi đổi G và khi chọn chuỗi hoặc số thực. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R41 · BY
 
 Kế thừa [BX](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/ec162b2168e51b9096e528270445c04bd945db00) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BY kiểm nguồn nguyên của chín phép toán một đầu vào, sửa SQRT sát số chính phương lớn. Chạy `node tests/unary_input.js`, `node tests/arithmetic_spelling.js` và `npm run test:offline`. Tiếp theo kiểm nguồn nguyên của phép so sánh và kiểm khoảng. Trên XML V16 và V20, X kiểu Real bằng 1,5 vẫn làm `GT(#X, 1, Int)`, `IN_RANGE(1, #X, 2, Int)` và `OUT_RANGE(0, #X, 1, Int)` trả true dù SrcType là Int. Giữ đối chứng so sánh chuỗi và số thực. Chưa đối chiếu với Siemens.

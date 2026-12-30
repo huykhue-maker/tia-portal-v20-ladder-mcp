@@ -141,6 +141,7 @@ async function main() {
   await test('Validate integer starts before simulation', require('./int_start'));
   await test('Reject unsafe wide integer literals in MOVE', require('./wide_literals'));
   await test('Validate typed integer arithmetic inputs on every scan', require('./math_input'));
+  await test('Validate integer comparison and range operands', require('./comparison_input'));
   await test('Validate unary math input types and wide results', require('./unary_input'));
   await test('Honor integer arithmetic XML casing and validate SQR', require('./arithmetic_spelling'));
   await test('Honor XML type casing for word logic and shifts', require('./bit_spelling'));

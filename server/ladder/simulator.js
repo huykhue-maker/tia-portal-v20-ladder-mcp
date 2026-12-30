@@ -408,20 +408,28 @@ class Simulator {
         return rlo && (n.rising ? on && !previous : !on && previous);
       }
       case 'range': {
-        const [min, value, max] = n.inputs.map(op => num(this.read(op, f)));
-        return rlo && (n.fn === 'IN_RANGE' ? min <= value && value <= max : value < min || value > max);
+        if (!rlo) return false;
+        const type = arithmeticType(n.type);
+        // Check every pin before a false lower bound can short-circuit the upper bound.
+        const [min, value, max] = Object.hasOwn(START_RANGES, type)
+          ? n.inputs.map(op => this.integerInput(op, f, type, n.fn, 'comparison'))
+          : n.inputs.map(op => num(this.read(op, f)));
+        return n.fn === 'IN_RANGE' ? min <= value && value <= max : value < min || value > max;
       }
       case 'cmp': {
-        const left = this.read(n.a, f), right = this.read(n.b, f);
+        if (!rlo) return false;
+        const type = arithmeticType(n.type);
+        const integer = Object.hasOwn(START_RANGES, type);
+        const left = integer ? this.integerInput(n.a, f, type, n.rel, 'comparison') : this.read(n.a, f);
+        const right = integer ? this.integerInput(n.b, f, type, n.rel, 'comparison') : this.read(n.b, f);
         if (this.strictProject && (isText(n.type) || typeof left === 'string' || typeof right === 'string')) {
           if (typeof left !== 'string' || typeof right !== 'string' || !['EQ', 'NE'].includes(n.rel)) {
             throw new Error('Text comparison requires EQ or NE with two initialized text operands');
           }
-          return rlo && (n.rel === 'EQ' ? left === right : left !== right);
+          return n.rel === 'EQ' ? left === right : left !== right;
         }
         const a = num(left), b = num(right);
-        const r = ({ EQ: a === b, NE: a !== b, GT: a > b, LT: a < b, GE: a >= b, LE: a <= b })[n.rel];
-        return rlo && r;
+        return ({ EQ: a === b, NE: a !== b, GT: a > b, LT: a < b, GE: a >= b, LE: a <= b })[n.rel];
       }
       case 'and': { let r = rlo; for (const it of n.items) r = this.cond(it, r, f); return r; }
       case 'or': { let any = false; for (const it of n.items) any = this.cond(it, rlo, f) || any; return any; }

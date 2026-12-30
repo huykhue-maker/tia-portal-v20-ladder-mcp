@@ -112,3 +112,7 @@ Từ BW 2155666 đã xác minh trên GitHub, `node tests/conversion_input.js` t�
 ## BY · R41 · 30/12/2026
 
 Từ BX ec162b2 đã xác minh trên GitHub, `node tests/unary_input.js` phát hiện SQRT nhận đầu vào sai kiểu nguyên. BY đạt 3.414/3.414 ca, kiểm riêng căn bậc hai đạt 5.040/5.040 ca. Đạt 103 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## BZ · R42 · 30/12/2026
+
+Từ BY 0f2d554 đã xác minh trên GitHub, `node tests/comparison_input.js` tái hiện 3.024 ca nhận sai đầu vào nguyên. BZ đạt 3.852/3.852 ca và 5.250/5.250 ca đối chiếu BigInt. Đạt 104 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
