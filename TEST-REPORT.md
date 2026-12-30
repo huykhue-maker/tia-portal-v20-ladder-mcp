@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R43 · CA · Chọn dữ liệu nguyên với SEL
+
+[Bộ thử](tests/selection_input.js) tạo XML V16 và V20 với 12 kiểu nguyên và ba cách viết tên kiểu. BZ nhận sai 576 ca khi SEL chọn số có phần thập phân khác 0, số ngoài miền hoặc hằng Bool. CA bác đủ 576 ca và giữ đúng 240 đối chứng. Đối chứng gồm hai biên, đổi G, chân không được chọn có dữ liệu sai, EN tắt, chuỗi, Bool và số thực. Tổng 816 ca.
+
+Kiểm độc lập dùng 25 cặp giá trị mỗi kiểu, cách viết và phiên bản XML. Mỗi chân lần lượt nhận giá trị nhỏ nhất, giá trị kế tiếp, 1 và hai giá trị lớn nhất trong miền mô phỏng. Đạt 1.800 ca hợp lệ qua nhiều vòng quét, kể cả khi EN tắt hoặc khi chân không được chọn có dữ liệu sai. Sau các bước hợp lệ, đổi giá trị được chọn thành 0,5 ở từng trạng thái G. BZ nhận sai cả 3.600 ca này, CA bác đủ 3.600 ca.
+
+Linux, Node 24.22.3. Đạt 105 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Benchmark LAD đạt 6/6. So với 25247c5, kiểm cửa sổ scan định vị 14/14 lỗi và không báo sai 14 đối chứng. Hai bộ inspection và typed-inspection đều đạt 3/3. Kiểm độc lập đạt 45/45. Thử đột biến đạt năm nhóm gốc và phát hiện 15/15 thay đổi. Đã đo phản hồi MCP với mốc 2b4ab6c theo benchmarks/validation. Chưa thử với Siemens.
+
 ## R42 · BZ · So sánh và kiểm khoảng
 
 [Bộ thử](tests/comparison_input.js) tạo XML V16 và V20 với sáu phép so sánh và hai phép kiểm khoảng. BY nhận sai 3.024 ca trên 12 kiểu nguyên với ba cách viết tên kiểu. Ví dụ với SrcType Int, giá trị 1,5 vẫn lớn hơn 1 và thuộc khoảng từ 1 tới 2. BZ chặn đủ các đầu vào sai và giữ đúng 828 đối chứng, gồm điểm biên, nhánh có dòng logic đầu vào false, chuỗi và số thực. Tổng 3.852 ca.

@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CA · Chọn dữ liệu nguyên với SEL
+
+Khi EN bật, SEL đọc IN0 nếu G tắt hoặc IN1 nếu G bật. Nếu value_type là kiểu nguyên, mô phỏng kiểm giá trị vừa chọn trước khi ghi OUT. Tên kiểu không phân biệt hoa thường. Từ chối Bool, số có phần lẻ và số vượt miền khai báo hoặc miền nguyên an toàn của Number. Khi G đổi, kiểm đầu vào mới ở chính vòng quét đó. Bỏ qua giá trị của chân còn lại.
+
+Khi EN tắt, SEL bỏ qua cả hai đầu vào và giữ OUT. Với kiểu Real, LReal, String và Bool, giữ cách sao chép cũ, kể cả phần lẻ và số 0 đầu chuỗi. Phạm vi kiểm mới chỉ gồm dữ liệu nguyên được chọn. Chưa xác nhận mô hình này trên Siemens.
+
 ## BZ · So sánh và kiểm khoảng
 
 Khi dòng logic đi vào điều kiện là true và SrcType là kiểu nguyên, mô phỏng kiểm cả hai toán hạng của EQ, NE, LT, LE, GT và GE. Với IN_RANGE và OUT_RANGE, kiểm đủ MIN, giá trị và MAX trước khi xét điều kiện. Ví dụ, ngay cả khi giá trị đã nhỏ hơn MIN, MAX vẫn phải đúng kiểu. Tên kiểu không phân biệt hoa thường. Từ chối Bool, số có phần lẻ và số vượt miền đã khai báo hoặc miền nguyên an toàn của Number.

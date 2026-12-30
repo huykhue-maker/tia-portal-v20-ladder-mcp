@@ -116,3 +116,7 @@ Từ BX ec162b2 đã xác minh trên GitHub, `node tests/unary_input.js` phát h
 ## BZ · R42 · 30/12/2026
 
 Từ BY 0f2d554 đã xác minh trên GitHub, `node tests/comparison_input.js` tái hiện 3.024 ca nhận sai đầu vào nguyên. BZ đạt 3.852/3.852 ca và 5.250/5.250 ca đối chiếu BigInt. Đạt 104 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CA · R43 · 30/12/2026
+
+Từ BZ 79f073e đã xác minh trên GitHub, `node tests/selection_input.js` tái hiện 576 ca SEL nhận sai giá trị nguyên. CA đạt 816/816 ca và 5.400/5.400 ca kiểm độc lập. Đạt 105 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

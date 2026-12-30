@@ -496,7 +496,11 @@ class Simulator {
       }
       case 'select': {
         if (rlo) {
-          const value = this.read(a.inputs[this.paramBool(a.gate, f) ? 1 : 0], f);
+          const selected = a.inputs[this.paramBool(a.gate, f) ? 1 : 0];
+          const type = arithmeticType(a.type);
+          const value = Object.hasOwn(START_RANGES, type)
+            ? this.integerInput(selected, f, type, 'SEL', 'selection')
+            : this.read(selected, f);
           this.write(a.dst, value === undefined ? 0 : value, f);
         }
         return this.next(a, rlo, f);

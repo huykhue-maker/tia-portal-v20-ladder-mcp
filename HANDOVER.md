@@ -1,5 +1,9 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R43 · CA
+
+Kế thừa [BZ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/79f073e541cee06c14210ef880c5c4eb907e5716) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CA kiểm đầu vào nguyên được chọn của SEL. Chạy `node tests/selection_input.js`, `node tests/v3_text.js` và `npm run test:offline`. Tiếp theo kiểm chân G của SEL trong dự án strictSymbols. Với XML V16 và V20, `SEL(#G, 10, 20, #Q, Int)` vẫn cho Q bằng 20 khi G kiểu Real nhận 1,5, −1 hoặc 2. Đã tái hiện sáu ca. Cần giữ đối chứng G kiểu Bool, hằng 0 và 1, điều kiện logic và EN tắt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R42 · BZ
 
 Kế thừa [BY](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/0f2d554d21145366a6ed938e3d233ef4c83f4b07) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. BZ kiểm nguồn nguyên của phép so sánh và kiểm khoảng. Chạy `node tests/comparison_input.js`, `node tests/v3_text.js` và `npm run test:offline`. Tiếp theo kiểm kiểu của dữ liệu được chọn trong SEL. Trên XML V16 và V20, với X và Q kiểu Real, `SEL(#G, #X, 0, #Q, Int)` khi G tắt và `SEL(#G, 0, #X, #Q, Int)` khi G bật vẫn chép X bằng 1,5 hoặc 32768 sang Q dù value_type là Int. Đã tái hiện cả tám ca. Giữ đối chứng khi EN tắt, khi đổi G và khi chọn chuỗi hoặc số thực. Chưa thử trên Siemens.
