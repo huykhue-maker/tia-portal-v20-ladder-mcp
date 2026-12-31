@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R57 · CO
+
+Kế thừa [CN](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c64fdce778edae94a45aceb7541c388aff6b5021) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CO kiểm kiểu và miền của đích ET mỗi lần ghi trong strictSymbols. Chạy `node tests/timer_elapsed.js`, `node tests/timer_presets.js`, `node tests/timer_pins.js`, `node tests/v3_presets.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm đích CV của bộ đếm Int trên V16 và V20. Dùng `NO(#En) => CTU(#C, PV=1, CV=#Value) => COIL(#Q)`, thay CTU bằng CTUD và CTD. Chỉ thêm LD=TRUE cho CTD. Thử PV bằng 1 hoặc 2, mỗi ca chạy một vòng với En tắt hoặc bật. CTD cho Value bằng PV và Q tắt. Hai loại còn lại cho Value bằng 0 hoặc 1 theo En, Q chỉ bật khi En bật và PV bằng 1. Cả 72 ca đích Real, LReal hoặc Time đều qua strictSymbols như 24 đối chứng Int. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R56 · CN
 
 Kế thừa [CM](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/259d8d27654a1137116f2d9dd5e8bf109b293fe5) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CN kiểm kiểu nguồn và miền PT khi lấy mẫu trong strictSymbols. Chạy `node tests/timer_presets.js`, `node tests/v3_presets.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

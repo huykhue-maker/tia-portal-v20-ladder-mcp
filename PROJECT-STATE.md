@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CO, 31-12-2026.** Mô phỏng strictSymbols kiểm đích ET của TON, TONR, TP và TOF trước mỗi lần ghi. Đạt 119 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CN, 31-12-2026.** Mô phỏng strictSymbols kiểm nguồn PT của TON, TONR, TP và TOF khi lấy mẫu. Đạt 118 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc CM, 31-12-2026.** Mô phỏng strictSymbols kiểm nguồn PV của CTU, CTD và CTUD trước khi cập nhật giá trị đếm. Đạt 117 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

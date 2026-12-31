@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CO · Đầu ra thời gian đã trôi qua
+
+Trong strictSymbols, mỗi lần TON, TONR, TP hoặc TOF ghi ET, đích phải là biến Time hoặc LTime biểu diễn được giá trị tại vòng quét đó. ET có thể bằng 0 ngay cả khi PT chưa được lấy mẫu. Đích Time nhận mili giây nguyên đến 2147483647, đích LTime dùng cùng giới hạn nano giây như PT. Nếu giá trị vượt miền hoặc phải làm tròn, mô phỏng báo lỗi trước khi ghi ET. Ví dụ, với bộ định thời LTime và PT bằng LT#500us, đích Time nhận được giá trị đầu tiên bằng 0 nhưng không chứa được 0,5 ms khi hết giờ.
+
+Không bắt buộc nối ET. Giữ thời điểm lấy mẫu PT, cách tính Q và hành vi khi tắt strictSymbols. Phạm vi chỉ gồm mô phỏng ngoại tuyến.
+
 ## CN · Thời gian đặt trước của bộ định thời
 
 Với strictSymbols, mỗi lần TON, TONR, TP hoặc TOF lấy mẫu PT, nguồn phải là Time hoặc LTime có giá trị dương trong miền của cả nguồn và bộ định thời. Time dùng mili giây nguyên đến 2147483647. LTime giới hạn ở số nano giây biểu diễn an toàn trong mô hình. Hằng phải ghi đơn vị và có kiểu từ XML hoặc tiền tố T#, TIME#, LT# hay LTIME#. Nếu có cả hai, kiểu phải khớp. Ví dụ, dùng `PT=T#100ms` thay cho `PT=100`.

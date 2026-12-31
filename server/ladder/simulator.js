@@ -60,8 +60,8 @@ function parseTime(s) {
   const ns = durationNs(s);
   return ns === null ? null : Number(ns) / 1e6;
 }
-function validTimerPreset(type, ms) {
-  if (!(ms > 0)) return false;
+function validTimerDuration(type, ms) {
+  if (!(ms >= 0)) return false;
   if (type === 'Time') return Number.isInteger(ms) && ms <= 2147483647;
   return type === 'LTime' && Number.isFinite(ms) && ms * 1e6 <= Number.MAX_SAFE_INTEGER &&
     Math.round(ms * 1e6) / 1e6 === ms;
@@ -858,7 +858,7 @@ class Simulator {
       source = C.dataType(this.program.blocks[f.name].resolveType(op));
       pt = this.read(op, f);
     }
-    if (!validTimerPreset(source, pt) || !validTimerPreset(C.dataType(a.type), pt)) {
+    if (!(pt > 0) || !validTimerDuration(source, pt) || !validTimerDuration(C.dataType(a.type), pt)) {
       throw new Error('invalid ' + a.name + ' PT: expected an initialized positive Time or LTime in ' +
         a.type + ' range at ' + this.currentNetwork.block + ' NW' + this.currentNetwork.network);
     }
@@ -933,7 +933,19 @@ class Simulator {
         }
       }
       t.inp = IN;
-      if (a.params.ET) this.write(a.params.ET.op, t.et, f);
+      if (a.params.ET) {
+        const dst = a.params.ET.op;
+        if (this.strictProject) {
+          // ET writes zero even on an idle scan. A shorter destination must
+          // also represent the actual elapsed duration without truncation.
+          const type = dst && dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
+          if (!validTimerDuration(type, t.et)) {
+            throw new Error('invalid ' + a.name + ' ET: expected writable Time or LTime in range at ' +
+              this.currentNetwork.block + ' NW' + this.currentNetwork.network);
+          }
+        }
+        this.write(dst, t.et, f);
+      }
       if (a.params.Q) this.write(a.params.Q.op, t.q, f);
       return this.next(a, t.q, f);
     }

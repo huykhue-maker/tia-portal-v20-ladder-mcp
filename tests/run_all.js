@@ -151,6 +151,7 @@ async function main() {
   await test('Validate NO and NC operands in strict projects', require('./contact_input'));
   await test('Validate edge memory in strict projects', require('./edge_memory'));
   await test('Validate timer PT operands in strict projects', require('./timer_presets'));
+  await test('Validate timer ET destinations in strict projects', require('./timer_elapsed'));
   await test('Validate counter PV operands in strict projects', require('./counter_presets'));
   await test('Validate counter R, LD and CD in strict projects', require('./counter_controls'));
   await test('Validate TONR reset in strict projects', require('./tonr_reset'));

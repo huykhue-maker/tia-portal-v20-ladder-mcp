@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R57 · CO · Đích ET của bộ định thời
+
+[Bộ thử](tests/timer_elapsed.js) tạo XML V16 và V20 cho TON, TONR, TP và TOF. CN nhận sai 48 ca Real, LReal hoặc Int ở 50 hoặc 100 ms, 8 ca hằng, 8 ca lát byte và 16 ca thời gian 0,5 hoặc 2147483648 ms ghi vào Time. CO bác đủ 80 ca, đạt 72 đối chứng gồm Time, LTime và chế độ không nghiêm ngặt. Các ca thông thường dùng chu kỳ 50 ms. Ca sát giới hạn Time dùng chu kỳ bằng PT để thử trong vài vòng. TOF bắt đầu đếm từ sườn xuống.
+
+Thử riêng vòng đầu với En tắt và PT chưa khởi tạo. Trên hai phiên bản và bốn loại bộ định thời, ghi được 0 vào cả 16 đích Time hoặc LTime và bác cả 32 đích Real, LReal, Int hoặc Bool. [Kiểm PT](tests/timer_presets.js) đạt 168/168 ca, [kiểm chân](tests/timer_pins.js) đạt 124/124 ca và [kiểm miền](tests/v3_presets.js) đạt 52/52 ca.
+
+Linux, Node 24.22.3, đạt 119 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt. Chưa thử trên Siemens.
+
 ## R56 · CN · Nguồn PT của bộ định thời
 
 [Bộ thử](tests/timer_presets.js) tạo XML V16 và V20 cho TON, TONR, TP và TOF, chu kỳ 50 ms. CM nhận sai 48 ca Real, LReal hoặc Int cho thời gian 50 hoặc 100 ms, 16 ca lát byte, 16 ca hằng thiếu đơn vị và 8 ca tiền tố LT# trái với kiểu Time trong XML. CN bác đủ 88 ca, đạt 80 đối chứng gồm Time, LTime, hằng có đơn vị và chế độ không nghiêm ngặt. Đổi giá trị đầu vào về 0 khi đang đếm để kiểm thời gian đã lấy mẫu. [Kiểm miền](tests/v3_presets.js) đạt 16 đối chứng, bác 36 ca sai. [Kiểm chân](tests/timer_pins.js) đạt 50 đối chứng, bác 74 ca sai.
