@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R64 · CV
+
+Kế thừa [CU](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/2b5a26c9e9ed1a0ce5239603067fb22255da0a18) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CV kiểm đích và đầu vào được chọn của SEL Time và LTime trong strictSymbols. Chạy `node tests/selection_duration.js`, `node tests/timer_presets.js`, `node tests/timer_elapsed.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm SEL S5Time trên V16 và V20 với hai mạng `NO(#En) => SEL(#G, #A, #B, #Dest, S5Time)` và `NO(#En) => COIL(#Healthy)`. Dùng En, G, Healthy kiểu Bool và A, B kiểu S5Time. Cho mỗi đầu vào nhận 0, 100, 200 hoặc 250 mili giây. Thử đủ 16 tổ hợp G cho bốn vòng bật EN. Sau mỗi vòng, tắt EN và đảo G trong một vòng. Nếu chỉ kiểm Healthy theo En, strictSymbols cho qua 1.536 chuỗi khi Dest là Bool, Int hoặc Real. Với Dest là S5Time, 512 đối chứng sao chép đúng giá trị được chọn và giữ khi tắt EN. Chưa xác nhận cách mã hóa S5Time trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R63 · CU
 
 Kế thừa [CT](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/8d50d2bce29c0b4f5c5396aba1c72f337bad06b5) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CU kiểm đích và đầu vào được chọn của SEL văn bản trong strictSymbols. Chạy `node tests/selection_text.js`, `node tests/v3_text.js`, `node tests/selection_input.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

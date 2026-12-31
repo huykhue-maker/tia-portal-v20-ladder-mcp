@@ -60,10 +60,9 @@ function parseTime(s) {
   const ns = durationNs(s);
   return ns === null ? null : Number(ns) / 1e6;
 }
-function validTimerDuration(type, ms) {
-  if (!(ms >= 0)) return false;
-  if (type === 'Time') return Number.isInteger(ms) && ms <= 2147483647;
-  return type === 'LTime' && Number.isFinite(ms) && ms * 1e6 <= Number.MAX_SAFE_INTEGER &&
+function validDuration(type, ms) {
+  if (type === 'Time') return Number.isInteger(ms) && ms >= -2147483648 && ms <= 2147483647;
+  return type === 'LTime' && Number.isFinite(ms) && Math.abs(ms) * 1e6 <= Number.MAX_SAFE_INTEGER &&
     Math.round(ms * 1e6) / 1e6 === ms;
 }
 function timeoutScans(value, scanMs) {
@@ -601,6 +600,15 @@ class Simulator {
               throw new Error('invalid SEL destination: expected writable Real or LReal');
             }
             this.write(a.dst, value, f);
+          } else if (this.strictProject && (type === 'Time' || type === 'LTime')) {
+            const value = this.durationInput(selected, f, type);
+            if (value === undefined) {
+              throw new Error('invalid SEL IN' + index + ': expected an initialized duration in ' + type + ' range');
+            }
+            if (a.dst.k === 'lit' || !validDuration(C.dataType(this.program.blocks[f.name].resolveType(a.dst)), value)) {
+              throw new Error('invalid SEL destination: expected writable Time or LTime in range');
+            }
+            this.write(a.dst, value, f);
           } else if (this.strictProject && isText(type)) {
             const resolve = this.program.blocks[f.name].resolveType;
             const kind = textKind(type);
@@ -895,11 +903,8 @@ class Simulator {
     return this.next(a, true, f);
   }
 
-  timerPreset(a, f) {
-    const pin = a.params.PT;
-    if (!this.strictProject) return num(pin && this.paramVal(pin, f));
-    const op = pin?.v === 'op' && pin.op;
-    let source, pt;
+  durationInput(op, f, type) {
+    let source, value;
     if (op && op.k === 'lit') {
       // XML constants may carry the time type only in the literal prefix.
       const prefix = /^(L?)(?:TIME|T)#/i.exec(op.value);
@@ -907,16 +912,23 @@ class Simulator {
       source = op.type === 'auto' ? inferred : C.dataType(op.type);
       if (!op.value.includes('#') || inferred === source) {
         const ns = durationNs(op.value);
-        if (ns !== null && ns > 0n && ns <= BigInt(Number.MAX_SAFE_INTEGER)) {
+        if (ns !== null && Number.isSafeInteger(Number(ns))) {
           const ms = Number(ns) / 1e6;
-          if (Math.round(ms * 1e6) === Number(ns)) pt = ms;
+          if (Math.round(ms * 1e6) === Number(ns)) value = ms;
         }
       }
     } else if (op) {
       source = C.dataType(this.program.blocks[f.name].resolveType(op));
-      pt = this.read(op, f);
+      value = this.read(op, f);
     }
-    if (!(pt > 0) || !validTimerDuration(source, pt) || !validTimerDuration(C.dataType(a.type), pt)) {
+    return validDuration(source, value) && validDuration(type, value) ? value : undefined;
+  }
+  timerPreset(a, f) {
+    const pin = a.params.PT;
+    if (!this.strictProject) return num(pin && this.paramVal(pin, f));
+    const op = pin?.v === 'op' && pin.op;
+    const pt = this.durationInput(op, f, C.dataType(a.type));
+    if (!(pt > 0)) {
       throw new Error('invalid ' + a.name + ' PT: expected an initialized positive Time or LTime in ' +
         a.type + ' range at ' + this.currentNetwork.block + ' NW' + this.currentNetwork.network);
     }
@@ -997,7 +1009,7 @@ class Simulator {
           // ET writes zero even on an idle scan. A shorter destination must
           // also represent the actual elapsed duration without truncation.
           const type = dst && dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
-          if (!validTimerDuration(type, t.et)) {
+          if (t.et < 0 || !validDuration(type, t.et)) {
             throw new Error('invalid ' + a.name + ' ET: expected writable Time or LTime in range at ' +
               this.currentNetwork.block + ' NW' + this.currentNetwork.network);
           }

@@ -200,3 +200,7 @@ Từ CS f181271 đã xác minh trên GitHub, `node tests/selection_real.js` tái
 ## CU · R63 · 31/12/2026
 
 Từ CT 8d50d2b đã xác minh trên GitHub, `node tests/selection_text.js` tái hiện 384 ca nhận sai đích hoặc nguồn SEL String, Char và WChar. CU đạt 660/660 ca, 125 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CV · R64 · 31/12/2026
+
+Từ CU 2b5a26c đã xác minh trên GitHub, `node tests/selection_duration.js` tái hiện 292 ca nhận sai đích hoặc nguồn SEL Time và LTime. CV đạt 592/592 ca, 126 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

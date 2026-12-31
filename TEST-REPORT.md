@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R64 · CV · SEL Time và LTime
+
+[Bộ thử](tests/selection_duration.js) tạo XML V16 và V20. CU bỏ sót 292 ca khi chỉ theo dõi cuộn Healthy, gồm 96 ca đích Bool, Int hoặc Real trong bàn giao. CV bác đủ 292 ca và giữ 300 đối chứng. Có kiểm đích hằng, lát byte, sai miền, nguồn chưa gán và đầu vào lỗi nhưng không được chọn. Các bộ thử PT, ET và chân Bool của timer vẫn đạt.
+
+Kiểm riêng 2.304 chuỗi tám vòng quét trên hai phiên bản. Với Time, ghép đủ 36 cặp từ −2147483648, −100, −1, 0, 1 và 2147483647 mili giây. Với LTime dùng −2147483649, −0,5, −0,000001, 0, 0,000001 và 2147483648 mili giây. Mỗi cặp thử đủ 16 tổ hợp G cho bốn vòng bật EN, sau mỗi vòng tắt EN và đảo G để kiểm giữ đích. Đạt cả 2.304 chuỗi.
+
+Linux, Node 24.22.3, đạt 126 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README, hai ví dụ inspection và typed-inspection cùng sáu bài benchmark reference đều đạt. Chưa thử trên Siemens.
+
 ## R63 · CU · SEL String, Char và WChar
 
 [Bộ thử](tests/selection_text.js) tạo XML V16 và V20. CT bỏ sót 384 ca khi chỉ theo dõi cuộn Healthy. Trong đó có 288 đích không hợp lệ gồm Bool, Int, Time, biến văn bản khác loại, hằng và lát byte. Còn 96 ca chọn nguồn khác loại, hằng Bool hoặc biến chưa gán. CU bác đủ 384 ca và giữ 276 đối chứng, gồm đầu vào không được chọn bị lỗi, EN tắt và chế độ không bật strictSymbols.

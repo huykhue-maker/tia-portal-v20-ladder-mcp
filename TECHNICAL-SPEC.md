@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CV · SEL Time và LTime
+
+Trong strictSymbols, khi EN bật, SEL chỉ đọc đầu vào do G chọn. Giá trị phải biểu diễn được ở cả kiểu nguồn, kiểu của SEL và kiểu đích. Time dùng mili giây nguyên từ −2147483648 đến 2147483647. LTime dùng mili giây trong mô hình Number và kiểm đổi qua số nguyên nano giây an toàn. Hằng cần đơn vị và kiểu Time hoặc LTime từ XML hay tiền tố T#, TIME#, LT# hoặc LTIME#. Nếu có cả hai thì kiểu phải khớp. Biến nguồn phải được khởi tạo.
+
+SEL cho phép 0 và thời lượng âm. PT của bộ định thời vẫn phải dương và ET không âm. Ví dụ LT#500us đi qua SEL LTime có thể ghi vào LTime. Đích Time sẽ gây lỗi `invalid SEL destination` vì phải làm tròn. Nếu chọn giá trị đó ở SEL Time thì lỗi ở IN0 hoặc IN1. Không ghi đích khi EN tắt. Giữ cách xử lý cũ khi không bật strictSymbols. Chưa kiểm S5Time hoặc đối chiếu với Siemens.
+
 ## CU · SEL văn bản
 
 Khi bật strictSymbols và EN, SEL String, Char và WChar chỉ đọc biến do G chọn. Biến này phải có giá trị chuỗi và cùng loại văn bản với SEL. Đích phải là biến cùng loại, có thể ghi lần đầu khi chưa khởi tạo. Không tự đổi Char sang String hoặc ngược lại. Lỗi `invalid SEL IN0` hoặc `invalid SEL IN1` chỉ đầu vào không hợp lệ. Đích sai kiểu, hằng hoặc lát gây lỗi `invalid SEL destination` trước khi ghi.
