@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DD · MOVE nguồn văn bản
+
+Khi strictSymbols và EN cùng bật, MOVE yêu cầu biến nguồn String, Char hoặc WChar đã có giá trị chuỗi. Dùng chung quy tắc với SEL. Giữ nguyên chuỗi rỗng, chữ hoa và thường, khoảng trắng và số 0 đầu. Nguồn chưa khởi tạo hoặc hằng XML có kiểu văn bản gây lỗi `invalid MOVE text input`. Khi thiếu ConstantType, tiền tố STRING#, CHAR# hay WCHAR# cũng bị từ chối.
+
+Mọi đích phải là biến cùng loại văn bản với nguồn. Kiểm tất cả trước khi ghi đích đầu tiên. Đích khác loại, lát cắt hoặc hằng gây lỗi `invalid MOVE destination`. EN tắt giữ nguyên đích. strictSymbols tắt giữ cách xử lý cũ. String[8] và String[12] cùng được xem là String. Chưa mô phỏng sức chứa, mã hóa, đệm hay cắt chuỗi trên PLC. Chưa đối chiếu Siemens.
+
 ## DC · MOVE nguồn DInt và các kiểu nguyên cùng cơ chế
 
 Khi strictSymbols và EN cùng bật, MOVE kiểm miền của SInt, Int, DInt, LInt, USInt, UInt, UDInt, ULInt, Byte, Word, DWord và LWord. DInt nhận số nguyên từ −2147483648 đến 2147483647. Với kiểu 64 bit, chỉ mô phỏng số nguyên an toàn của JavaScript. Hằng có kiểu khai báo phải khớp tiền tố nếu có. Khi thiếu ConstantType, chỉ suy ra kiểu nguyên từ tiền tố kiểu, kể cả B#, W#, DW# và LW#. Nguồn chưa khởi tạo, hằng sai hoặc lát cắt thiếu giá trị nền gây lỗi `invalid MOVE integer input`.

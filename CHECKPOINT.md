@@ -232,3 +232,7 @@ Từ DA 9a07fc3 đã xác minh trên GitHub, `node tests/move_duration.js` tái 
 ## DC · R71 · 01/01/2027 giờ Việt Nam
 
 Từ DB e1bce87 đã xác minh trên GitHub, tái hiện 608 chuỗi MOVE bị bỏ sót trong ma trận số nguyên và chuỗi bit. DC đạt 1390/1390 ca trong `node tests/move_int.js`, 131 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DD · R72 · 01/01/2027 giờ Việt Nam
+
+Từ DC 3d46927 đã xác minh trên GitHub, tái hiện 690 ca MOVE văn bản bị bỏ sót. DD đạt 974/974 ca trong `node tests/move_text.js`, 132 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

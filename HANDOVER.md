@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R72 · DD
+
+Kế thừa [DC](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/3d46927342b651d12cce35ae225ae6314144346f) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. DD kiểm biến nguồn và mọi đích MOVE cho String, Char, WChar khi strictSymbols và EN cùng bật. Chạy `node tests/move_text.js`, `node tests/selection_text.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm độ dài đích String[n]. Trên V16 và V20 dùng FB với `MOVE(#X, #Echo, #Dest)`, X và Echo kiểu String[8], Dest lần lượt String[1], String[2], String[3]. Cho X nhận từ 0 đến 8 chữ A, mỗi ca chạy một vòng. Kiểm Echo luôn bằng X và kiểm Dest khi đủ chỗ. strictSymbols cho qua 36 ca vượt dung lượng, 18 đối chứng đủ chỗ sao chép đúng. Xác định quy ước mô phỏng trước khi sửa, chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R71 · DC
 
 Kế thừa [DB](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e1bce87658ced2023d9ad3aa1f2063783b1498dc) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. DC kiểm MOVE với DInt và các kiểu cùng dùng bảng miền nguyên khi strictSymbols và EN cùng bật. Chạy `node tests/move_int.js`, `node tests/wide_literals.js`, `node tests/slice_frame.js`, `node tests/slice_array.js`, `node tests/slice_signed.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [miền giá trị](TECHNICAL-SPEC.md).

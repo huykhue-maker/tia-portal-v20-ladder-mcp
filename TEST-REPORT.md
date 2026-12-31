@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R72 · DD · MOVE nguồn văn bản
+
+Chạy `node tests/move_text.js`. Trên cả XML V16 và V20, [bộ thử](tests/move_text.js) dùng ba kiểu nguồn String, Char, WChar và 36 cặp có thứ tự từ các ký tự 0, 1, A, B, C, D. Bật En một vòng cho từng giá trị rồi tắt một vòng và đổi X thành E. Khi chỉ kiểm Healthy ở mạng thứ hai, DC bỏ sót 648 ca sai kiểu đích Bool, Int hoặc Time. Thêm các ca hai đích, lát cắt, hằng, nguồn chưa khởi tạo và đối chứng. DC bỏ sót tổng cộng 690 ca. DD chặn đủ 690 và giữ 284 đối chứng.
+
+Kiểm riêng `NO(#En) => MOVE(#X, #Echo, #Dest)`. Trên hai phiên bản, thử cả 27 tổ hợp ba kiểu văn bản của X, Echo và Dest với từng ký tự ASCII từ 32 đến 126. Bật En một vòng, sau đó tắt En và đổi X thành dấu thăng. Đạt 570 ca sao chép và giữ cả hai đích cùng loại với nguồn. Chặn 4560 ca sai kiểu ở ít nhất một đích.
+
+Chạy lại trên Linux, Node 24.22.3 đạt 132 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đã kiểm README, hai ví dụ inspection và typed-inspection, sáu bài benchmark reference và sáu đối chứng âm. Chưa thử trên Siemens.
+
 ## R71 · DC · MOVE nguồn DInt và các kiểu nguyên cùng cơ chế
 
 Chạy `node tests/move_int.js`. Trên XML V16 và V20, [bộ thử](tests/move_int.js) dùng 36 cặp có thứ tự từ −2147483648, −1, 0, 1, 32768 và 2147483647 cho DInt. Bật En một vòng cho từng giá trị rồi tắt một vòng và đặt X bằng 90. Khi chỉ kiểm Healthy ở mạng thứ hai, DB cho qua 216 chuỗi sai với đích Bool, Real hoặc Time. Thêm đích String và các kiểu nguồn còn lại, riêng ma trận ghép cặp có 608 chuỗi sai lọt qua DB. DC chặn đủ 608. Toàn bộ tệp kiểm cả hằng, biến và lát cắt đạt 1034 ca chặn đúng và 356 đối chứng.

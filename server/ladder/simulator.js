@@ -516,6 +516,22 @@ class Simulator {
     }
   }
 
+  textInput(op, f, pin, type) {
+    // Preserve exact text. Neither an uninitialized variable nor a numeric
+    // literal can stand in for an empty string or a product code.
+    if (op.k === 'lit') throw new Error('invalid ' + pin + ': expected a text variable');
+    const value = textKind(this.program.blocks[f.name].resolveType(op)) === textKind(type)
+      ? this.read(op, f) : undefined;
+    if (typeof value !== 'string') throw new Error('invalid ' + pin + ': expected initialized ' + type);
+    return value;
+  }
+
+  checkTextDestination(dst, f, pin, type) {
+    if (dst.k === 'lit' || textKind(this.program.blocks[f.name].resolveType(dst)) !== textKind(type)) {
+      throw new Error('invalid ' + pin + ': expected writable ' + type);
+    }
+  }
+
   checkRealDestination(dst, f, pin) {
     if (dst.k === 'lit' || !/^L?Real$/i.test(this.program.blocks[f.name].resolveType(dst))) {
       throw new Error('invalid ' + pin + ': expected writable Real or LReal');
@@ -638,6 +654,9 @@ class Simulator {
               throw new Error('invalid MOVE duration input: expected an initialized duration in ' + source + ' range');
             }
             for (const d of a.dst) this.checkDurationDestination(d, f, 'MOVE destination', source, value);
+          } else if (isText(type) || (auto && /^W?(?:STRING|CHAR)#/i.test(src.value))) {
+            value = this.textInput(src, f, 'MOVE text input', type);
+            for (const d of a.dst) this.checkTextDestination(d, f, 'MOVE destination', type);
           } else {
             value = this.read(src, f);
           }
@@ -679,17 +698,8 @@ class Simulator {
             this.checkDurationDestination(a.dst, f, 'SEL destination', type, value);
             this.write(a.dst, value, f);
           } else if (this.strictProject && isText(type)) {
-            const resolve = this.program.blocks[f.name].resolveType;
-            const kind = textKind(type);
-            // Text stays exact. Do not coerce a number or a missing input into a code.
-            const value = selected.k !== 'lit' && textKind(resolve(selected)) === kind
-              ? this.read(selected, f) : undefined;
-            if (typeof value !== 'string') {
-              throw new Error('invalid SEL IN' + index + ': expected initialized ' + type);
-            }
-            if (a.dst.k === 'lit' || textKind(resolve(a.dst)) !== kind) {
-              throw new Error('invalid SEL destination: expected writable ' + type);
-            }
+            const value = this.textInput(selected, f, 'SEL IN' + index, type);
+            this.checkTextDestination(a.dst, f, 'SEL destination', type);
             this.write(a.dst, value, f);
           } else {
             const value = this.read(selected, f);
