@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CM · Giá trị đặt trước của bộ đếm
+
+Với strictSymbols, CTU, CTD và CTUD kiểm toán hạng PV mỗi vòng quét, kể cả khi ngõ đếm tắt. Nguồn phải thuộc nhóm số nguyên hoặc chuỗi bit có miền nguyên được bộ mô phỏng hỗ trợ. Kiểm cú pháp và miền của hằng theo kiểu nguồn, kiểm giá trị của biến và yêu cầu dữ liệu gốc khi đọc lát. Từ chối nguồn Real, LReal hoặc Time ngay cả khi giá trị là 1.
+
+Giữ kiểm tra miền của bộ đếm có dấu hoặc không dấu 8, 16 hoặc 32 bit sau khi đọc nguồn. Nguồn và bộ đếm có thể khác độ rộng nếu giá trị hợp lệ trong cả hai miền. Giữ cách đọc cũ ngoài strictSymbols. Phạm vi này chỉ áp dụng cho mô phỏng ngoại tuyến.
+
 ## CL · Chân điều khiển của bộ đếm
 
 Trong strictSymbols, kiểm R của CTU và CTUD, LD của CTD và CTUD, CD của CTUD ở từng vòng quét. Nếu chân bỏ trống, dùng false. Nếu đã nối, cần hằng Bool, biến Bool có giá trị, bit X có dữ liệu gốc hoặc biểu thức logic hợp lệ. Ví dụ, với R nối biến Reset, phải đặt giá trị đầu cho Reset kể cả khi chưa có xung đếm. Lỗi ghi rõ bộ đếm và chân sai, ví dụ `invalid CTU R`.

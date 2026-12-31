@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R55 · CM · Nguồn PV của bộ đếm
+
+[Bộ thử](tests/counter_presets.js) dùng CTU, CTD và CTUD trên XML V16 và V20, kiểm đồng thời CV và Q khi En tắt và bật. CL cho qua 48 ca Real hoặc LReal mang giá trị nguyên, 24 ca biến Time, 24 ca hằng 1.0 hoặc T#1ms và 12 ca đọc lát byte chưa khởi tạo. CM bác đủ 108 ca, đạt 120 đối chứng gồm Int ở hai biên, lát byte, hằng thập phân và thập lục phân cùng chế độ không nghiêm ngặt. [Bộ thử miền](tests/v3_presets.js) giữ 16 đối chứng và bác 36 ca sai.
+
+Kiểm độc lập trên hai phiên bản XML với ba loại bộ đếm, mỗi chuỗi năm vòng quét. Dùng các giá trị 0, 1, 2, 3, 31, 63, 126, 127. Đạt 576 chuỗi dùng SInt, USInt, Int, UInt, DInt hoặc UDInt làm nguồn cho bộ đếm Int. Bác 192 chuỗi dùng Real hoặc LReal.
+
+Linux, Node 24.22.3, đạt 117 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt, rà soát độc lập đạt 45/45, phát hiện 15/15 đột biến trên năm đối chứng. Đạt 6/6 bài LAD và phát hiện 6/6 lỗi đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R54 · CL · Chân điều khiển của bộ đếm
 
 [Bộ thử](tests/counter_controls.js) tạo XML V16 và V20 cho năm cặp bộ đếm và chân. CK nhận sai 120 ca Int, Real hoặc String, 40 ca lát byte và 30 ca thiếu dữ liệu đầu ở Bool, bit X hoặc nhánh song song. CL chặn cả 190 ca. Đạt 230 đối chứng với biến Bool, tiếp điểm, bit X của Word và Int, hằng Bool, chân bỏ trống và chế độ không nghiêm ngặt.

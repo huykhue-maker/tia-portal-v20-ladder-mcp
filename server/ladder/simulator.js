@@ -845,6 +845,29 @@ class Simulator {
     }
     return num(pt);
   }
+  counterPreset(a, f, type) {
+    const pin = a.params.PV;
+    if (!this.strictProject) return pin && this.paramVal(pin, f);
+    const op = pin?.v === 'op' && pin.op;
+    if (op) {
+      // A floating-point or time operand can also produce a whole number.
+      const literal = op.k === 'lit';
+      const source = literal ? (op.type === 'auto' ? type : C.dataType(op.type))
+        : C.dataType(this.program.blocks[f.name].resolveType(op));
+      if (Object.hasOwn(START_RANGES, source)) {
+        if (literal) {
+          const value = integerStart(source, String(op.value));
+          if (value === undefined) throw new Error('invalid ' + a.name + ' PV: invalid integer literal');
+          return value;
+        }
+        // Never default an unset slice to zero.
+        const value = this.read(op, f, true);
+        const [min, max] = START_RANGES[source];
+        if (Number.isSafeInteger(value) && value >= min && value <= max) return value;
+      }
+    }
+    throw new Error('invalid ' + a.name + ' PV: expected an initialized integer operand');
+  }
   box(a, rlo, f) {
     const B = C.BOXES[a.name];
     if (B.kind === 'motion') {
@@ -897,8 +920,8 @@ class Simulator {
     }
     let c = st.counters.get(key);
     if (!c) { c = { kind: a.name, cv: 0, qu: false, qd: false, pv: 0, cuPrev: false, cdPrev: false }; st.counters.set(key, c); }
-    const pv = a.params.PV && this.paramVal(a.params.PV, f);
     const type = C.dataType(a.type);
+    const pv = this.counterPreset(a, f, type);
     const rg = RANGES[type] || RANGES.Int;
     if (this.strictProject && (!/^U?(?:S|D)?Int$/.test(type) || !Number.isInteger(pv) || pv < rg[0] || pv > rg[1])) {
       throw new Error(this.currentNetwork.block + ' NW' + this.currentNetwork.network + ': ' + a.name +

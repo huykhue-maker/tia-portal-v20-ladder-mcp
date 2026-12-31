@@ -150,6 +150,7 @@ async function main() {
   await test('Validate wired Q on strict SR and RS latches', require('./latch_output'));
   await test('Validate NO and NC operands in strict projects', require('./contact_input'));
   await test('Validate edge memory in strict projects', require('./edge_memory'));
+  await test('Validate counter PV operands in strict projects', require('./counter_presets'));
   await test('Validate counter R, LD and CD in strict projects', require('./counter_controls'));
   await test('Validate TONR reset in strict projects', require('./tonr_reset'));
   await test('Validate PCONTACT and NCONTACT signals in strict projects', require('./edge_contact_input'));

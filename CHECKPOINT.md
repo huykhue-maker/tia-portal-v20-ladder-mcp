@@ -164,3 +164,7 @@ Từ CJ 7cc676c đã xác minh trên GitHub, `node tests/tonr_reset.js` tái hi�
 ## CL · R54 · 31/12/2026
 
 Từ CK 7abe296 đã xác minh trên GitHub, `node tests/counter_controls.js` tái hiện 190 ca nhận sai chân điều khiển của bộ đếm. CL đạt 420/420 ca, 116 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CM · R55 · 31/12/2026
+
+Từ CL b550143 đã xác minh trên GitHub, `node tests/counter_presets.js` tái hiện 108 ca nhận sai PV. CM đạt 228/228 ca, 117 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R55 · CM
+
+Kế thừa [CL](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/b550143ba0d336baa24ca05176a7b101ab4554d8) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CM kiểm nguồn của PV trong strictSymbols. Chạy `node tests/counter_presets.js`, `node tests/v3_presets.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm PT trên V16 và V20. Dùng `NO(#En) => TON(#T, PT=#X) => COIL(#Q)`, thay TON lần lượt bằng TONR, TP, TOF. Mỗi ca dùng chu kỳ 50 ms và X bằng 50 hoặc 100. Vòng đầu bật En, kiểm Q bật với TP và TOF, tắt với TON và TONR. Chạy tiếp X/50 vòng, giữ En bật trừ TOF, kiểm Q tắt với TP và bật với ba loại còn lại. Cả 48 ca khai báo X là Real, LReal hoặc Int đều qua strictSymbols như 16 đối chứng Time. Khi sửa cần giữ thời điểm lấy mẫu PT. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R54 · CL
 
 Kế thừa [CK](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/7abe296188fa5e8049a8d67954389f0866b2cb55) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CL kiểm các chân điều khiển R, LD và CD của bộ đếm trong mô phỏng strictSymbols. Chạy `node tests/counter_controls.js`, `node benchmarks/lad/run.js reference`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Bộ thử LAD có mã mới do khai báo mức Reset đầu tiên.

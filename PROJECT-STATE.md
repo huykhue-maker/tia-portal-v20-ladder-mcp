@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CM, 31-12-2026.** Mô phỏng strictSymbols kiểm nguồn PV của CTU, CTD và CTUD trước khi cập nhật giá trị đếm. Đạt 117 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CL, 31-12-2026.** Mô phỏng strictSymbols kiểm các chân đặt lại, nạp và đếm xuống được nối riêng của CTU, CTD và CTUD. Đạt 116 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc CK, 30-12-2026.** Mô phỏng strictSymbols kiểm kiểu và giá trị khởi tạo của chân R khi nối vào TONR. Đạt 115 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
