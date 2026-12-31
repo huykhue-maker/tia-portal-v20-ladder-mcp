@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CS · Đích SEL số nguyên và chuỗi bit
+
+Trong strictSymbols, khi EN bật và SEL có kiểu nguyên hoặc chuỗi bit, kiểm đích theo cùng quy tắc với CV sau khi kiểm đầu vào được chọn. Đích phải là biến nguyên hoặc chuỗi bit chứa được giá trị được chọn ở vòng quét đó. Có thể khởi tạo bằng cách ghi cả biến. Ghi lát byte, word hoặc dword cần dữ liệu gốc đã khởi tạo. Từ chối hằng, lát bit, biến sai kiểu và giá trị ngoài miền đích với lỗi `invalid SEL destination`. Ví dụ SEL Int có thể ghi 127 vào SInt nhưng bị chặn nếu G đổi và chọn 128.
+
+Giữ nguyên các phép kiểm đầu vào, quy tắc CV và cách xử lý khi EN tắt hoặc không bật strictSymbols. Đây là quy ước của mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.
+
 ## CR · Đầu vào và đích SEL kiểu Bool
 
 Trong strictSymbols, khi mạng cho phép SEL kiểu Bool chạy, đọc G một lần và chỉ kiểm đầu vào được chọn, IN0 khi G tắt hoặc IN1 khi G bật. Đầu vào phải có giá trị bit hợp lệ. Kiểm đích trước khi ghi, kể cả khi ca thử chỉ theo dõi đầu ra khác. Cho phép biến Bool nguyên vẹn chưa gán hoặc lát bit có dữ liệu gốc đã khởi tạo. Từ chối đích là hằng, biến sai kiểu, lát byte hoặc lát bit thiếu dữ liệu gốc. Lỗi nêu SEL và chân IN0, IN1 hoặc destination.

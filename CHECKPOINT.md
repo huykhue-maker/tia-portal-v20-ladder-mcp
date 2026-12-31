@@ -188,3 +188,7 @@ Từ CP a4f9f0a đã xác minh trên GitHub, `node tests/box_bit_outputs.js` tá
 ## CR · R60 · 31/12/2026
 
 Từ CQ 0a4fc59 đã xác minh trên GitHub, `node tests/selection_bool.js` tái hiện 120 ca nhận sai nguồn hoặc đích SEL kiểu Bool. CR đạt 224/224 ca, 122 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CS · R61 · 31/12/2026
+
+Từ CR a623ca8 đã xác minh trên GitHub, `node tests/selection_destination.js` tái hiện 148 ca nhận sai đích SEL nguyên hoặc chuỗi bit. CS đạt 248/248 ca, 123 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R61 · CS
+
+Kế thừa [CR](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/a623ca8cc006a28012563e09e242e7b62db7fc4d) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CS kiểm kiểu và miền lưu của đích SEL nguyên trong strictSymbols. Chạy `node tests/selection_destination.js`, `node tests/selection_input.js`, `node tests/counter_values.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm đích SEL Real trên V16 và V20 với hai mạng `NO(#En) => SEL(#G, #A, #B, #Dest, Real)` và `NO(#En) => COIL(#Healthy)`. Dùng En, G, Healthy kiểu Bool và A, B kiểu Real. Bật En, chạy một vòng cho mỗi tổ hợp G bật hoặc tắt, A bằng −1,5 hoặc 0,5, B bằng 2,5 hoặc 9,5. Khi chỉ kiểm Healthy bật, strictSymbols cho qua cả 48 ca Dest kiểu Bool, Int hoặc Time. Đối chứng 16 ca Dest kiểu Real kiểm thêm Dest bằng B khi G bật và bằng A khi G tắt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R60 · CR
 
 Kế thừa [CQ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/0a4fc598dc14c45ce2687757b17704250850e351) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CR kiểm đầu vào được chọn và đích SEL kiểu Bool trong strictSymbols. Chạy `node tests/selection_bool.js`, `node tests/selection_input.js`, `node tests/selection_gate.js`, `node tests/selection_contacts.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

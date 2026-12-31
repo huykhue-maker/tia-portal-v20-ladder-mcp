@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R61 · CS · Đích SEL số nguyên và chuỗi bit
+
+[Bộ thử](tests/selection_destination.js) tạo XML V16 và V20. CR bỏ sót 148 ca khi chỉ theo dõi cuộn Healthy, gồm 48 ca SEL Int ghi vào Bool, Time hoặc Real, 48 ca ghi vào hằng, lát bit hoặc lát byte chưa khởi tạo, 8 ca vượt miền lưu và 44 ca ghi vào LReal từ 11 kiểu còn lại. CS bác đủ 148 ca và giữ 100 đối chứng. [Kiểm nguồn](tests/selection_input.js) dùng đích cùng kiểu SEL và giá trị kỳ vọng hợp lệ để bộ kiểm manifest không chặn trước lần đọc nguồn sai. Giữ đủ 576 lỗi đầu vào và 240 đối chứng.
+
+Kiểm riêng 1.032 chuỗi ba vòng quét với đích SInt trên hai phiên bản. Ghi 11, tắt EN và đổi G, bật EN để chọn giá trị từ −129 đến 128. Thử cả hai chiều đổi G. Ghi đúng 1.024 ca trong miền và bác đủ 8 ca vượt biên.
+
+Linux, Node 24.22.3, đạt 123 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README, hai ví dụ inspection và typed-inspection cùng benchmark reference đều đạt. Chưa thử trên Siemens.
+
 ## R60 · CR · SEL kiểu Bool
 
 [Bộ thử](tests/selection_bool.js) tạo XML V16 và V20. CQ bỏ sót 48 ca đích Int, Time hoặc Real, 48 ca ghi vào hằng, lát byte hoặc lát bit thiếu dữ liệu gốc và 24 ca đầu vào được chọn sai kiểu hoặc bằng 2. CR bác đủ 120 ca. Đạt 104 đối chứng gồm biến Bool, lát bit đã khởi tạo, đầu vào sai nằm ở nhánh không chọn, mạng tắt và chế độ không nghiêm ngặt.

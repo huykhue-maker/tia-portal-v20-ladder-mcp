@@ -12,7 +12,7 @@ function test() {
     function check(type, pins, cases, io = 'Real') {
       const { xml } = createBlockXml({ name: 'Line', type: 'FB', portalVersion,
         interface: { Input: [{ name: 'En', type: 'Bool' }, { name: 'G', type: 'Bool' },
-          { name: 'X', type: io }, { name: 'Y', type: io }], Output: [{ name: 'Q', type: io }] },
+          { name: 'X', type: io }, { name: 'Y', type: io }], Output: [{ name: 'Q', type }] },
         networks: [{ dsl: 'NO(#En) => SEL(#G, ' + pins + ', #Q, ' + type + ')' }],
       });
       const source = '<TemplateValue Name="value_type" Type="Type">' + type + '</TemplateValue>';
@@ -47,9 +47,11 @@ function test() {
           step(false, 1.5, max + 1, max, false), step(true, 1.5, max + 1, max, false),
           step(false, 1, max + 1, 1),
         ] }];
+        // Keep the expected output in range so manifest validation reaches
+        // the invalid source on the second scan. Only a SEL input error passes.
         for (const value of [1.5, min - 1, max + 1]) {
-          cases.push({ name: 'IN0 ' + value, steps: [step(true, value, 1, 1), step(false, value, 1, value)] },
-            { name: 'IN1 ' + value, steps: [step(false, 1, value, 1), step(true, 1, value, value)] });
+          cases.push({ name: 'IN0 ' + value, steps: [step(true, value, 1, 1), step(false, value, 1, 1)] },
+            { name: 'IN1 ' + value, steps: [step(false, 1, value, 1), step(true, 1, value, 1)] });
         }
         check(type, '#X, #Y', cases);
         for (const g of [false, true]) check(type, g ? '#X, TRUE' : 'TRUE, #Y', [

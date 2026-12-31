@@ -491,6 +491,19 @@ class Simulator {
     }
   }
 
+  checkIntegerDestination(dst, f, pin, value) {
+    const target = dst && dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
+    const range = Object.hasOwn(START_RANGES, target) && START_RANGES[target];
+    if (!range || value < range[0] || value > range[1]) {
+      throw new Error('invalid ' + pin + ': expected writable integer in range at ' +
+        this.currentNetwork.block + ' NW' + this.currentNetwork.network);
+    }
+    // A slice write merges with the previous word. Never invent the other bits.
+    if (dst.slice && this.read(dst, f, true) === undefined) {
+      throw new Error('invalid ' + pin + ': expected initialized slice backing value');
+    }
+  }
+
   writeBoxBit(a, pin, value, f) {
     const output = a.params[pin];
     if (!output) return;
@@ -569,10 +582,12 @@ class Simulator {
             const bit = this.conditionBit(selected, f, 'SEL IN' + index);
             this.checkBitDestination(a.dst, f, 'SEL destination', a.dst.slice);
             this.write(a.dst, bit, f);
+          } else if (Object.hasOwn(START_RANGES, type)) {
+            const value = this.integerInput(selected, f, type, 'SEL', 'selection');
+            if (this.strictProject) this.checkIntegerDestination(a.dst, f, 'SEL destination', value);
+            this.write(a.dst, value, f);
           } else {
-            const value = Object.hasOwn(START_RANGES, type)
-              ? this.integerInput(selected, f, type, 'SEL', 'selection')
-              : this.read(selected, f);
+            const value = this.read(selected, f);
             this.write(a.dst, value === undefined ? 0 : value, f);
           }
         }
@@ -992,18 +1007,7 @@ class Simulator {
     c.cuPrev = CU; c.cdPrev = CD; c.qu = c.cv >= c.pv; c.qd = c.cv <= 0;
     if (a.params.CV) {
       const dst = a.params.CV.op;
-      if (this.strictProject) {
-        const target = dst && dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
-        const range = Object.hasOwn(START_RANGES, target) && START_RANGES[target];
-        if (!range || c.cv < range[0] || c.cv > range[1]) {
-          throw new Error('invalid ' + a.name + ' CV: expected writable integer in range at ' +
-            this.currentNetwork.block + ' NW' + this.currentNetwork.network);
-        }
-        // A slice write merges with the previous word. Never invent the other bits.
-        if (dst.slice && this.read(dst, f, true) === undefined) {
-          throw new Error('invalid ' + a.name + ' CV: expected initialized slice backing value');
-        }
-      }
+      if (this.strictProject) this.checkIntegerDestination(dst, f, a.name + ' CV', c.cv);
       this.write(dst, c.cv, f);
     }
     this.writeBoxBit(a, 'QU', c.qu, f);
