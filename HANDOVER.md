@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R65 · CW
+
+Kế thừa [CV](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/ab46d138b9065327a6c9526135c0a32f34b18dfc) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CW kiểm nguồn được chọn, miền biểu diễn và đích của SEL S5Time trong strictSymbols. Chạy `node tests/selection_s5time.js`, `node tests/selection_duration.js`, `node tests/timer_presets.js`, `node tests/timer_elapsed.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm đích MOVE khi nguồn là Bool. Trên V16 và V20 dùng hai mạng `NO(#En) => MOVE(#X, #Dest)` và `NO(#En) => COIL(#Healthy)` với En, X, Healthy kiểu Bool. Thử đủ 16 tổ hợp X cho bốn vòng bật En. Sau mỗi vòng, tắt En và đảo X trong một vòng. Nếu chỉ kiểm Healthy theo En, strictSymbols cho qua 96 chuỗi với Dest kiểu Int, Real hoặc Time. Với Dest kiểu Bool, 32 đối chứng sao chép X và giữ khi tắt En. Chưa đối chiếu với Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R64 · CV
 
 Kế thừa [CU](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/2b5a26c9e9ed1a0ce5239603067fb22255da0a18) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CV kiểm đích và đầu vào được chọn của SEL Time và LTime trong strictSymbols. Chạy `node tests/selection_duration.js`, `node tests/timer_presets.js`, `node tests/timer_elapsed.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

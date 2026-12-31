@@ -204,3 +204,7 @@ Từ CT 8d50d2b đã xác minh trên GitHub, `node tests/selection_text.js` tái
 ## CV · R64 · 31/12/2026
 
 Từ CU 2b5a26c đã xác minh trên GitHub, `node tests/selection_duration.js` tái hiện 292 ca nhận sai đích hoặc nguồn SEL Time và LTime. CV đạt 592/592 ca, 126 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CW · R65 · 31/12/2026
+
+Từ CV ab46d13 đã xác minh trên GitHub, `node tests/selection_s5time.js` tái hiện 1.578 ca nhận sai đích hoặc nguồn SEL S5Time. CW đạt 2.132/2.132 ca, 127 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

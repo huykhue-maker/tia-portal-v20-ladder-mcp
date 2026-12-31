@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CW · SEL S5Time
+
+Khi strictSymbols và EN cùng bật, SEL S5Time yêu cầu nguồn được G chọn đã khởi tạo và đích ghi được, cả hai cùng kiểu S5Time. Hằng có thể mang kiểu qua XML hoặc tiền tố S5T# hay S5TIME#. Nếu có cả hai thì kiểu phải khớp. Mô phỏng lưu mili giây và chỉ nhận giá trị bằng 0 đến 999 lần một đơn vị 10, 100, 1.000 hoặc 10.000 mili giây. Ví dụ 10.000 ms hợp lệ với 100 nhịp 100 ms, còn 10.010 ms gây lỗi đầu vào do không có cách biểu diễn chính xác.
+
+Khi EN tắt, SEL giữ nguyên đích. SEL Time và LTime cùng các chân PT và ET vẫn giữ miền cũ. Chưa mô phỏng mã nhị phân của S5Time hay đối chiếu trên Siemens.
+
 ## CV · SEL Time và LTime
 
 Trong strictSymbols, khi EN bật, SEL chỉ đọc đầu vào do G chọn. Giá trị phải biểu diễn được ở cả kiểu nguồn, kiểu của SEL và kiểu đích. Time dùng mili giây nguyên từ −2147483648 đến 2147483647. LTime dùng mili giây trong mô hình Number và kiểm đổi qua số nguyên nano giây an toàn. Hằng cần đơn vị và kiểu Time hoặc LTime từ XML hay tiền tố T#, TIME#, LT# hoặc LTIME#. Nếu có cả hai thì kiểu phải khớp. Biến nguồn phải được khởi tạo.

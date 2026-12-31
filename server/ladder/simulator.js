@@ -65,6 +65,11 @@ function validDuration(type, ms) {
   return type === 'LTime' && Number.isFinite(ms) && Math.abs(ms) * 1e6 <= Number.MAX_SAFE_INTEGER &&
     Math.round(ms * 1e6) / 1e6 === ms;
 }
+function validS5Time(type, ms) {
+  // Keep milliseconds in memory, but require an exact three-digit tick count.
+  return type === 'S5Time' && Number.isInteger(ms) && ms >= 0 &&
+    [10, 100, 1000, 10000].some(tick => ms % tick === 0 && ms / tick <= 999);
+}
 function timeoutScans(value, scanMs) {
   // Numeric timeouts are milliseconds, unlike numeric run counts.
   return typeof value === 'number' ? Math.floor(value / scanMs)
@@ -600,13 +605,15 @@ class Simulator {
               throw new Error('invalid SEL destination: expected writable Real or LReal');
             }
             this.write(a.dst, value, f);
-          } else if (this.strictProject && (type === 'Time' || type === 'LTime')) {
-            const value = this.durationInput(selected, f, type);
+          } else if (this.strictProject && (type === 'Time' || type === 'LTime' || type === 'S5Time')) {
+            const valid = type === 'S5Time' ? validS5Time : validDuration;
+            const value = this.durationInput(selected, f, type, valid);
             if (value === undefined) {
               throw new Error('invalid SEL IN' + index + ': expected an initialized duration in ' + type + ' range');
             }
-            if (a.dst.k === 'lit' || !validDuration(C.dataType(this.program.blocks[f.name].resolveType(a.dst)), value)) {
-              throw new Error('invalid SEL destination: expected writable Time or LTime in range');
+            if (a.dst.k === 'lit' || !valid(C.dataType(this.program.blocks[f.name].resolveType(a.dst)), value)) {
+              const expected = type === 'S5Time' ? type : 'Time or LTime';
+              throw new Error('invalid SEL destination: expected writable ' + expected + ' in range');
             }
             this.write(a.dst, value, f);
           } else if (this.strictProject && isText(type)) {
@@ -903,12 +910,12 @@ class Simulator {
     return this.next(a, true, f);
   }
 
-  durationInput(op, f, type) {
+  durationInput(op, f, type, valid = validDuration) {
     let source, value;
     if (op && op.k === 'lit') {
       // XML constants may carry the time type only in the literal prefix.
-      const prefix = /^(L?)(?:TIME|T)#/i.exec(op.value);
-      const inferred = prefix && (prefix[1] ? 'LTime' : 'Time');
+      const prefix = /^(S5|L)?(?:TIME|T)#/i.exec(op.value);
+      const inferred = prefix && (prefix[1] || '').toUpperCase() + 'Time';
       source = op.type === 'auto' ? inferred : C.dataType(op.type);
       if (!op.value.includes('#') || inferred === source) {
         const ns = durationNs(op.value);
@@ -921,7 +928,7 @@ class Simulator {
       source = C.dataType(this.program.blocks[f.name].resolveType(op));
       value = this.read(op, f);
     }
-    return validDuration(source, value) && validDuration(type, value) ? value : undefined;
+    return valid(source, value) && (source === type || valid(type, value)) ? value : undefined;
   }
   timerPreset(a, f) {
     const pin = a.params.PT;

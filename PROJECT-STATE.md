@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CW, 31-12-2026.** Mô phỏng strictSymbols kiểm kiểu và độ chính xác của SEL S5Time theo đơn vị thời gian. Đạt 127 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CV, 31-12-2026.** Mô phỏng strictSymbols kiểm kiểu và miền biểu diễn thời lượng của SEL Time và LTime. Đạt 126 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc CU, 31-12-2026.** Mô phỏng strictSymbols kiểm đích và nguồn được chọn của SEL String, Char và WChar. Đạt 125 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

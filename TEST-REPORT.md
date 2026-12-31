@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R65 · CW · SEL S5Time
+
+[Bộ thử](tests/selection_s5time.js) tạo XML V16 và V20. CV cho qua 1.578 ca sai, gồm 1.536 chuỗi khi đích là Bool, Int hoặc Real và 42 ca khác về kiểu, đầu vào chưa gán hoặc giá trị không biểu diễn được. CW bác đủ 1.578 ca và giữ 554 đối chứng. Trong đó 512 chuỗi kiểm giá trị khi G đổi và giữ đích ở vòng tắt EN. Các bộ thử SEL Time và LTime, PT, ET và chân Bool của timer vẫn đạt.
+
+Kiểm riêng bằng cách nhân lần lượt các số 0 đến 999 với từng đơn vị 10, 100, 1.000 và 10.000 mili giây, sau đó loại trùng. Ở mỗi phiên bản, SEL S5Time sao chép đúng 3.700 giá trị qua IN1 và bác cả 3.700 ca khi cộng thêm một mili giây. Đạt 14.800/14.800 ca.
+
+Linux, Node 24.22.3, đạt 127 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README, hai ví dụ inspection và typed-inspection cùng sáu bài benchmark reference đều đạt. Chưa thử trên Siemens.
+
 ## R64 · CV · SEL Time và LTime
 
 [Bộ thử](tests/selection_duration.js) tạo XML V16 và V20. CU bỏ sót 292 ca khi chỉ theo dõi cuộn Healthy, gồm 96 ca đích Bool, Int hoặc Real trong bàn giao. CV bác đủ 292 ca và giữ 300 đối chứng. Có kiểm đích hằng, lát byte, sai miền, nguồn chưa gán và đầu vào lỗi nhưng không được chọn. Các bộ thử PT, ET và chân Bool của timer vẫn đạt.
