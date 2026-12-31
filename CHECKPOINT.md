@@ -192,3 +192,7 @@ Từ CQ 0a4fc59 đã xác minh trên GitHub, `node tests/selection_bool.js` tái
 ## CS · R61 · 31/12/2026
 
 Từ CR a623ca8 đã xác minh trên GitHub, `node tests/selection_destination.js` tái hiện 148 ca nhận sai đích SEL nguyên hoặc chuỗi bit. CS đạt 248/248 ca, 123 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CT · R62 · 31/12/2026
+
+Từ CS f181271 đã xác minh trên GitHub, `node tests/selection_real.js` tái hiện 224 ca nhận sai đích hoặc nguồn SEL Real và LReal. CT đạt 416/416 ca, 124 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

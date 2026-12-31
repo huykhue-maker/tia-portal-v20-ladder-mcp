@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CT · SEL Real và LReal
+
+Trong strictSymbols, khi EN bật, SEL Real và LReal chỉ đọc đầu vào do G chọn. Cho phép số hữu hạn từ Real, LReal, nhóm số nguyên, chuỗi bit và hằng số. Lát cần giá trị gốc đã khởi tạo. Nếu chọn Bool, thời lượng hoặc biến chưa gán, báo lỗi ở IN0 hoặc IN1. Đích phải là biến Real hoặc LReal, có thể ghi lần đầu dù chưa khởi tạo. Đích là hằng, lát hoặc biến khác kiểu đều gây lỗi `invalid SEL destination` trước khi ghi.
+
+Khi EN tắt, giữ giá trị cũ. Giữ cách xử lý cũ khi tắt strictSymbols. Cả hai kiểu số thực dùng Number hữu hạn của JavaScript. Chưa mô phỏng làm tròn riêng theo độ rộng Real trên PLC, chưa đối chiếu Siemens.
+
 ## CS · Đích SEL số nguyên và chuỗi bit
 
 Trong strictSymbols, khi EN bật và SEL có kiểu nguyên hoặc chuỗi bit, kiểm đích theo cùng quy tắc với CV sau khi kiểm đầu vào được chọn. Đích phải là biến nguyên hoặc chuỗi bit chứa được giá trị được chọn ở vòng quét đó. Có thể khởi tạo bằng cách ghi cả biến. Ghi lát byte, word hoặc dword cần dữ liệu gốc đã khởi tạo. Từ chối hằng, lát bit, biến sai kiểu và giá trị ngoài miền đích với lỗi `invalid SEL destination`. Ví dụ SEL Int có thể ghi 127 vào SInt nhưng bị chặn nếu G đổi và chọn 128.

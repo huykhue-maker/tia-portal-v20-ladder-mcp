@@ -586,6 +586,20 @@ class Simulator {
             const value = this.integerInput(selected, f, type, 'SEL', 'selection');
             if (this.strictProject) this.checkIntegerDestination(a.dst, f, 'SEL destination', value);
             this.write(a.dst, value, f);
+          } else if (this.strictProject && (type === 'Real' || type === 'LReal')) {
+            const resolve = this.program.blocks[f.name].resolveType;
+            const source = arithmeticType(selected.k === 'lit' ? selected.type : resolve(selected));
+            const numeric = (selected.k === 'lit' && source === 'auto') ||
+              source === 'Real' || source === 'LReal' || Object.hasOwn(START_RANGES, source);
+            // A duration also reads as a number. Check the type before copying.
+            const value = numeric ? this.read(selected, f, true) : undefined;
+            if (!Number.isFinite(value)) {
+              throw new Error('invalid SEL IN' + index + ': expected an initialized finite number');
+            }
+            if (a.dst.k === 'lit' || !/^L?Real$/i.test(resolve(a.dst))) {
+              throw new Error('invalid SEL destination: expected writable Real or LReal');
+            }
+            this.write(a.dst, value, f);
           } else {
             const value = this.read(selected, f);
             this.write(a.dst, value === undefined ? 0 : value, f);

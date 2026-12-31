@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R62 · CT
+
+Kế thừa [CS](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/f181271ea90125e420f462d6e8224a24bd6dfaab) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CT kiểm đích và đầu vào được chọn của SEL Real và LReal trong strictSymbols. Chạy `node tests/selection_real.js`, `node tests/selection_input.js`, `node tests/selection_destination.js`, `node tests/selection_bool.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm SEL String và Char trên V16 và V20 với hai mạng `NO(#En) => SEL(#G, #A, #B, #Dest, String)` và `NO(#En) => COIL(#Healthy)`. Dùng En, G, Healthy kiểu Bool và A, B cùng kiểu với SEL. Thử lại với Char. Bật En, chạy một vòng cho mỗi tổ hợp G bật hoặc tắt, A bằng “0” hoặc “A”, B bằng “1” hoặc “B”. Khi chỉ kiểm Healthy bật, strictSymbols cho qua cả 96 ca Dest kiểu Bool, Int hoặc Time. Đối chứng 32 ca Dest cùng kiểu SEL kiểm thêm Dest bằng B khi G bật và bằng A khi G tắt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R61 · CS
 
 Kế thừa [CR](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/a623ca8cc006a28012563e09e242e7b62db7fc4d) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CS kiểm kiểu và miền lưu của đích SEL nguyên trong strictSymbols. Chạy `node tests/selection_destination.js`, `node tests/selection_input.js`, `node tests/counter_values.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
