@@ -176,6 +176,14 @@ function integerStart(type, value) {
   return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
 }
 
+function realLiteral(op) {
+  // Number alone accepts empty text, hexadecimal and other non-decimal forms.
+  const text = String(op.value).replace(/(?<=\d)_(?=\d)/g, '');
+  const token = /^(?:(L?REAL)#)?([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:E[+-]?\d+)?)$/i.exec(text);
+  if (!token || (token[1] && op.type !== 'auto' && token[1].toUpperCase() !== op.type.toUpperCase())) return undefined;
+  return Number(token[2]);
+}
+
 function startValue(member) {
   const type = C.dataType(member.type) || member.type;
   const value = String(member.startValue);
@@ -496,6 +504,12 @@ class Simulator {
     }
   }
 
+  checkRealDestination(dst, f, pin) {
+    if (dst.k === 'lit' || !/^L?Real$/i.test(this.program.blocks[f.name].resolveType(dst))) {
+      throw new Error('invalid ' + pin + ': expected writable Real or LReal');
+    }
+  }
+
   checkIntegerDestination(dst, f, pin, value) {
     const target = dst && dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
     const range = Object.hasOwn(START_RANGES, target) && START_RANGES[target];
@@ -588,6 +602,10 @@ class Simulator {
           } else if (/^Int$/i.test(type) || (auto && /^INT#/i.test(src.value))) {
             value = this.integerInput(src, f, 'Int', 'MOVE', 'integer');
             for (const d of a.dst) this.checkIntegerDestination(d, f, 'MOVE destination', value);
+          } else if (/^L?Real$/i.test(type) || (auto && /^L?REAL#/i.test(src.value))) {
+            value = src.k === 'lit' ? realLiteral(src) : this.read(src, f);
+            if (!Number.isFinite(value)) throw new Error('invalid MOVE real input: expected an initialized finite number');
+            for (const d of a.dst) this.checkRealDestination(d, f, 'MOVE destination');
           } else {
             value = this.read(src, f);
           }
@@ -618,9 +636,7 @@ class Simulator {
             if (!Number.isFinite(value)) {
               throw new Error('invalid SEL IN' + index + ': expected an initialized finite number');
             }
-            if (a.dst.k === 'lit' || !/^L?Real$/i.test(resolve(a.dst))) {
-              throw new Error('invalid SEL destination: expected writable Real or LReal');
-            }
+            this.checkRealDestination(a.dst, f, 'SEL destination');
             this.write(a.dst, value, f);
           } else if (this.strictProject && (type === 'Time' || type === 'LTime' || type === 'S5Time')) {
             const valid = type === 'S5Time' ? validS5Time : validDuration;

@@ -216,3 +216,7 @@ Từ CW b5e3366 đã xác minh trên GitHub, `node tests/move_bool.js` tái hi�
 ## CY · R67 · 31/12/2026
 
 Từ CX 46b4a29 đã xác minh trên GitHub, `node tests/move_int.js` tái hiện 242 ca MOVE nguồn Int bị bỏ sót và hai ca hằng INT#-1 sai giá trị. CY đạt 336/336 ca, 129 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CZ · R68 · 31/12/2026
+
+Từ CY 1679c95 đã xác minh trên GitHub, `node tests/move_real.js` tái hiện 628 ca MOVE nguồn Real hoặc LReal bị bỏ sót và tám ca hằng sai giá trị. CZ đạt 940/940 ca, 130 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R68 · CZ · MOVE nguồn Real và LReal
+
+[Bộ thử](tests/move_real.js) tạo XML V16 và V20. Với mỗi kiểu nguồn, thử 36 cặp từ −1,5, −1, 0, 0,25, 1 và 1024,5. Mỗi giá trị được giữ thêm một vòng tắt En dù X đổi thành 99. CY cho qua 576 chuỗi có đích Bool, String, Time hoặc Int khi chỉ kiểm Healthy. CY còn bỏ sót 52 ca về đích thứ hai, lát cắt, hằng hoặc nguồn chưa khởi tạo. Tám ca hằng REAL# và LREAL# lưu chuỗi thay vì số −1024,5.
+
+CZ chặn cả 628 ca sai, sửa tám ca sao chép hằng và giữ 304 đối chứng. Kiểm riêng `MOVE(#X, #Dest, #Echo)` với hai đích Real và LReal trên cả hai phiên bản và cả hai kiểu nguồn. Lấy các số nguyên từ −2048 đến 2047 chia cho 16, tắt En một vòng sau mỗi 128 giá trị và đổi X thành −129. Đạt 16.384 lượt sao chép và 128 lượt giữ.
+
+Linux, Node 24.22.3, đạt 130 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README, hai ví dụ inspection và typed-inspection cùng sáu bài benchmark reference đều đạt. Chưa thử trên Siemens.
+
 ## R67 · CY · MOVE nguồn Int
 
 [Bộ thử](tests/move_int.js) tạo XML V16 và V20. Trên CX, với En bật và X kiểu Int, 216 chuỗi hai giá trị qua đích Bool, Time hoặc String vẫn đạt khi chỉ kiểm Healthy. Thử 36 cặp từ −32768, −1, 0, 1, 2 và 32767 trên từng đích và từng phiên bản. Mỗi giá trị được giữ thêm một vòng tắt En với X đổi thành 99. CX còn bỏ sót 26 ca về nguồn, đích thứ hai, đích là hằng, miền đích hoặc lát cắt. Hai ca XML thiếu kiểu của hằng INT#-1 lưu chuỗi thay vì số −1.

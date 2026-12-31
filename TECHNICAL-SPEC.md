@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CZ · MOVE nguồn Real và LReal
+
+Khi strictSymbols và EN cùng bật, MOVE yêu cầu biến Real hoặc LReal đã khởi tạo và có giá trị hữu hạn. Hằng thập phân có thể dùng số mũ và dấu gạch dưới giữa hai chữ số. Tiền tố REAL# hoặc LREAL# xác định kiểu khi XML thiếu ConstantType và phải khớp khi có ConstantType. Nguồn sai gây lỗi `invalid MOVE real input`.
+
+Dùng chung quy tắc đích với SEL Real và LReal. Kiểm mọi đích trước khi ghi, kể cả đích thứ hai. Hằng, lát cắt hay biến khác kiểu Real và LReal gây lỗi `invalid MOVE destination`. EN tắt giữ đích. strictSymbols tắt giữ xử lý cũ. Mô phỏng dùng số hữu hạn JavaScript, chưa mô phỏng làm tròn Real 32 bit hay xác nhận chuyển kiểu trên Siemens.
+
 ## CY · MOVE nguồn Int
 
 Khi bật strictSymbols và EN, MOVE yêu cầu nguồn Int đã khởi tạo, nguyên và trong khoảng −32768 đến 32767. Áp dụng cho biến Int, hằng khai báo Int và hằng có tiền tố INT# khi XML bỏ kiểu. Không tự gán kiểu Int cho hằng thiếu cả kiểu lẫn tiền tố. Nguồn sai gây lỗi `invalid MOVE integer input`.
