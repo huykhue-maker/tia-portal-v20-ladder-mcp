@@ -562,12 +562,19 @@ class Simulator {
       }
       case 'select': {
         if (rlo) {
-          const selected = a.inputs[this.paramBool(a.gate, f, 'SEL gate G') ? 1 : 0];
+          const index = this.paramBool(a.gate, f, 'SEL gate G') ? 1 : 0;
+          const selected = a.inputs[index];
           const type = arithmeticType(a.type);
-          const value = Object.hasOwn(START_RANGES, type)
-            ? this.integerInput(selected, f, type, 'SEL', 'selection')
-            : this.read(selected, f);
-          this.write(a.dst, value === undefined ? 0 : value, f);
+          if (this.strictProject && type === 'Bool') {
+            const bit = this.conditionBit(selected, f, 'SEL IN' + index);
+            this.checkBitDestination(a.dst, f, 'SEL destination', a.dst.slice);
+            this.write(a.dst, bit, f);
+          } else {
+            const value = Object.hasOwn(START_RANGES, type)
+              ? this.integerInput(selected, f, type, 'SEL', 'selection')
+              : this.read(selected, f);
+            this.write(a.dst, value === undefined ? 0 : value, f);
+          }
         }
         return this.next(a, rlo, f);
       }

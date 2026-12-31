@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R60 · CR · SEL kiểu Bool
+
+[Bộ thử](tests/selection_bool.js) tạo XML V16 và V20. CQ bỏ sót 48 ca đích Int, Time hoặc Real, 48 ca ghi vào hằng, lát byte hoặc lát bit thiếu dữ liệu gốc và 24 ca đầu vào được chọn sai kiểu hoặc bằng 2. CR bác đủ 120 ca. Đạt 104 đối chứng gồm biến Bool, lát bit đã khởi tạo, đầu vào sai nằm ở nhánh không chọn, mạng tắt và chế độ không nghiêm ngặt.
+
+Kiểm riêng 128 chuỗi năm vòng quét trên hai phiên bản. Với từng bit từ 0 đến 15 của Word khởi tạo bằng 0, 0x5555, 0xAAAA hoặc 65535, cho SEL lần lượt nghỉ, ghi FALSE, ghi TRUE, nghỉ rồi ghi FALSE. Mỗi lần nghỉ giữ nguyên giá trị, mỗi lần ghi chỉ tác động bit đã chọn.
+
+Linux, Node 24.22.3, đạt 122 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt. Chưa thử trên Siemens.
+
 ## R59 · CQ · Đích QU, QD và Q
 
 [Bộ thử](tests/box_bit_outputs.js) tạo XML V16 và V20 cho CTU, CTD, CTUD và bốn bộ định thời TON, TONR, TOF, TP. Khi chỉ kiểm CV hoặc ET, CP bỏ sót 96 ca đích Real, Int hoặc Time của bộ đếm, 48 ca tương tự của bộ định thời và 96 ca hằng, lát byte hoặc lát bit thiếu giá trị gốc. CQ bác cả 240 ca. Đạt 144 đối chứng gồm biến Bool, lát bit đã khởi tạo và chế độ không nghiêm ngặt.

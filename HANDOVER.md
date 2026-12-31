@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R60 · CR
+
+Kế thừa [CQ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/0a4fc598dc14c45ce2687757b17704250850e351) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CR kiểm đầu vào được chọn và đích SEL kiểu Bool trong strictSymbols. Chạy `node tests/selection_bool.js`, `node tests/selection_input.js`, `node tests/selection_gate.js`, `node tests/selection_contacts.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm đích SEL kiểu Int trên V16 và V20. Tạo hai mạng `NO(#En) => SEL(#G, #A, #B, #Dest, Int)` và `NO(#En) => COIL(#Healthy)`. Dùng En, G, Healthy kiểu Bool và A, B kiểu Int. Bật En, chạy một vòng cho mỗi tổ hợp G bật hoặc tắt, A bằng −3 hoặc 7, B bằng 2 hoặc 9. Khi chỉ kiểm Healthy bật, strictSymbols cho qua cả 48 ca Dest kiểu Bool, Time hoặc Real. Đối chứng 16 ca Dest kiểu Int kiểm thêm Dest bằng B khi G bật và bằng A khi G tắt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R59 · CQ
 
 Kế thừa [CP](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/a4f9f0a082150c0d47b4c5d35d4f28423dd4052a) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CQ kiểm đích QU, QD của bộ đếm và Q của bộ định thời trong strictSymbols. Chạy `node tests/box_bit_outputs.js`, `node tests/counter_q.js`, `node tests/counter_values.js`, `node tests/timer_elapsed.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

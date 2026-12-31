@@ -184,3 +184,7 @@ Từ CO 09b504f đã xác minh trên GitHub, `node tests/counter_values.js` tái
 ## CQ · R59 · 31/12/2026
 
 Từ CP a4f9f0a đã xác minh trên GitHub, `node tests/box_bit_outputs.js` tái hiện 240 ca nhận sai đích QU, QD và Q. CQ đạt 384/384 ca, 121 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CR · R60 · 31/12/2026
+
+Từ CQ 0a4fc59 đã xác minh trên GitHub, `node tests/selection_bool.js` tái hiện 120 ca nhận sai nguồn hoặc đích SEL kiểu Bool. CR đạt 224/224 ca, 122 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

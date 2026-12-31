@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CR · Đầu vào và đích SEL kiểu Bool
+
+Trong strictSymbols, khi mạng cho phép SEL kiểu Bool chạy, đọc G một lần và chỉ kiểm đầu vào được chọn, IN0 khi G tắt hoặc IN1 khi G bật. Đầu vào phải có giá trị bit hợp lệ. Kiểm đích trước khi ghi, kể cả khi ca thử chỉ theo dõi đầu ra khác. Cho phép biến Bool nguyên vẹn chưa gán hoặc lát bit có dữ liệu gốc đã khởi tạo. Từ chối đích là hằng, biến sai kiểu, lát byte hoặc lát bit thiếu dữ liệu gốc. Lỗi nêu SEL và chân IN0, IN1 hoặc destination.
+
+Giữ nguyên xử lý khi mạng tắt, khi tắt strictSymbols và với các kiểu SEL khác. Chưa xác nhận trên Siemens.
+
 ## CQ · Đầu ra Bool của bộ đếm và bộ định thời
 
 Trong strictSymbols, kiểm kiểu đích tại mỗi lần ghi QU hoặc QD của bộ đếm và Q của bộ định thời, kể cả khi đầu vào tắt. Cho phép ghi vào biến Bool nguyên vẹn chưa gán hoặc lát bit có dữ liệu gốc đã khởi tạo. Từ chối hằng, biến sai kiểu và lát bit thiếu dữ liệu gốc. Lỗi nêu tên lệnh và chân.

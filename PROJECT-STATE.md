@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc CR, 31-12-2026.** Mô phỏng strictSymbols kiểm cả nguồn được chọn và đích SEL kiểu Bool. Đạt 122 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc CQ, 31-12-2026.** Mô phỏng strictSymbols kiểm đích Bool của QU, QD và Q ngay cả khi chỉ theo dõi giá trị đếm hoặc thời gian. Đạt 121 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc CP, 31-12-2026.** Mô phỏng strictSymbols kiểm kiểu đích CV và khả năng lưu giá trị đếm của CTU, CTD và CTUD. Đạt 120 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
