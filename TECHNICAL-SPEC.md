@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DA · MOVE nguồn Time và LTime
+
+Khi strictSymbols và EN cùng bật, MOVE dùng chung quy tắc thời lượng với SEL. Biến nguồn phải được khởi tạo. Time nhận số nguyên mili giây từ −2147483648 đến 2147483647. LTime yêu cầu giá trị quy đổi được sang số nguyên nano giây an toàn của JavaScript và đổi ngược đúng giá trị ban đầu. Tiền tố T#, TIME#, LT# hoặc LTIME# xác định kiểu khi XML thiếu ConstantType và phải khớp khi có ConstantType. Nguồn sai gây lỗi `invalid MOVE duration input`.
+
+Mọi đích phải là biến Time hoặc LTime biểu diễn được giá trị nguồn. Kiểm tất cả trước khi ghi. Hằng, lát cắt, sai kiểu hoặc vượt miền đích gây lỗi `invalid MOVE destination`. EN tắt giữ đích. strictSymbols tắt giữ xử lý cũ. Chưa xác nhận chuyển kiểu trên Siemens.
+
 ## CZ · MOVE nguồn Real và LReal
 
 Khi strictSymbols và EN cùng bật, MOVE yêu cầu biến Real hoặc LReal đã khởi tạo và có giá trị hữu hạn. Hằng thập phân có thể dùng số mũ và dấu gạch dưới giữa hai chữ số. Tiền tố REAL# hoặc LREAL# xác định kiểu khi XML thiếu ConstantType và phải khớp khi có ConstantType. Nguồn sai gây lỗi `invalid MOVE real input`.

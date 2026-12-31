@@ -60,6 +60,10 @@ function parseTime(s) {
   const ns = durationNs(s);
   return ns === null ? null : Number(ns) / 1e6;
 }
+function durationLiteralType(text) {
+  const prefix = /^(S5|L)?(?:TIME|T)#/i.exec(text);
+  return prefix && (prefix[1] || '').toUpperCase() + 'Time';
+}
 function validDuration(type, ms) {
   if (type === 'Time') return Number.isInteger(ms) && ms >= -2147483648 && ms <= 2147483647;
   return type === 'LTime' && Number.isFinite(ms) && Math.abs(ms) * 1e6 <= Number.MAX_SAFE_INTEGER &&
@@ -510,6 +514,15 @@ class Simulator {
     }
   }
 
+  checkDurationDestination(dst, f, pin, type, value) {
+    const target = dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
+    const valid = type === 'S5Time' ? validS5Time : validDuration;
+    if (!valid(target, value)) {
+      const expected = type === 'S5Time' ? type : 'Time or LTime';
+      throw new Error('invalid ' + pin + ': expected writable ' + expected + ' in range');
+    }
+  }
+
   checkIntegerDestination(dst, f, pin, value) {
     const target = dst && dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
     const range = Object.hasOwn(START_RANGES, target) && START_RANGES[target];
@@ -594,6 +607,7 @@ class Simulator {
           const type = this.strictProject &&
             (src.k === 'lit' ? src.type : this.program.blocks[f.name].resolveType(src));
           const auto = src.k === 'lit' && type === 'auto';
+          const duration = auto ? durationLiteralType(src.value) : type;
           // Validate all destinations before the first write, including slices.
           let value;
           if (/^Bool$/i.test(type) || (auto && /^(BOOL#|TRUE$|FALSE$)/i.test(src.value))) {
@@ -606,6 +620,13 @@ class Simulator {
             value = src.k === 'lit' ? realLiteral(src) : this.read(src, f);
             if (!Number.isFinite(value)) throw new Error('invalid MOVE real input: expected an initialized finite number');
             for (const d of a.dst) this.checkRealDestination(d, f, 'MOVE destination');
+          } else if (/^L?Time$/i.test(duration)) {
+            const source = C.dataType(duration);
+            value = this.durationInput(src, f, source);
+            if (value === undefined) {
+              throw new Error('invalid MOVE duration input: expected an initialized duration in ' + source + ' range');
+            }
+            for (const d of a.dst) this.checkDurationDestination(d, f, 'MOVE destination', source, value);
           } else {
             value = this.read(src, f);
           }
@@ -644,10 +665,7 @@ class Simulator {
             if (value === undefined) {
               throw new Error('invalid SEL IN' + index + ': expected an initialized duration in ' + type + ' range');
             }
-            if (a.dst.k === 'lit' || !valid(C.dataType(this.program.blocks[f.name].resolveType(a.dst)), value)) {
-              const expected = type === 'S5Time' ? type : 'Time or LTime';
-              throw new Error('invalid SEL destination: expected writable ' + expected + ' in range');
-            }
+            this.checkDurationDestination(a.dst, f, 'SEL destination', type, value);
             this.write(a.dst, value, f);
           } else if (this.strictProject && isText(type)) {
             const resolve = this.program.blocks[f.name].resolveType;
@@ -947,8 +965,7 @@ class Simulator {
     let source, value;
     if (op && op.k === 'lit') {
       // XML constants may carry the time type only in the literal prefix.
-      const prefix = /^(S5|L)?(?:TIME|T)#/i.exec(op.value);
-      const inferred = prefix && (prefix[1] || '').toUpperCase() + 'Time';
+      const inferred = durationLiteralType(op.value);
       source = op.type === 'auto' ? inferred : C.dataType(op.type);
       if (!op.value.includes('#') || inferred === source) {
         const ns = durationNs(op.value);

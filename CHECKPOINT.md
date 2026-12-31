@@ -220,3 +220,7 @@ Từ CX 46b4a29 đã xác minh trên GitHub, `node tests/move_int.js` tái hiệ
 ## CZ · R68 · 31/12/2026
 
 Từ CY 1679c95 đã xác minh trên GitHub, `node tests/move_real.js` tái hiện 628 ca MOVE nguồn Real hoặc LReal bị bỏ sót và tám ca hằng sai giá trị. CZ đạt 940/940 ca, 130 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DA · R69 · 31/12/2026
+
+Từ CZ 95a8d48 đã xác minh trên GitHub, `node tests/move_duration.js` tái hiện 480 ca MOVE nguồn Time hoặc LTime bị bỏ sót. DA đạt 810/810 ca, 131 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

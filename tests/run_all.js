@@ -151,6 +151,7 @@ async function main() {
   await test('Validate enabled Bool MOVE input and every destination in strict projects', require('./move_bool'));
   await test('Validate enabled Int MOVE input and every destination in strict projects', require('./move_int'));
   await test('Validate enabled Real and LReal MOVE inputs and all destinations in strict projects', require('./move_real'));
+  await test('Validate enabled Time and LTime MOVE inputs and all destinations in strict projects', require('./move_duration'));
   await test('Check enabled Bool SEL destination and selected input in strict projects', require('./selection_bool'));
   await test('Validate direct SEL gate G in enabled strict projects', require('./selection_gate'));
   await test('Validate contacts and edge memory inside strict SEL gates', require('./selection_contacts'));

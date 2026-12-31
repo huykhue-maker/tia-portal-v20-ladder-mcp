@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R69 · DA · MOVE nguồn Time và LTime
+
+[Bộ thử](tests/move_duration.js) tạo XML V16 và V20. Với mỗi kiểu nguồn, thử 36 cặp từ 0, 1, 100, 250, 1000 và 65535 mili giây. Mỗi giá trị được giữ thêm một vòng tắt En dù X đổi thành 99. CZ cho qua 432 chuỗi có đích Bool, Real hoặc Int khi chỉ kiểm Healthy và 48 ca sai khác về nguồn hoặc đích. Tám ca hằng sai đã báo lỗi chung.
+
+DA chặn cả 488 ca sai với chẩn đoán MOVE và giữ 322 đối chứng. Kiểm riêng `MOVE(#X, #Dest, #Echo)` với hai đích Time và LTime trên cả hai phiên bản và cả hai kiểu nguồn. Thử các số nguyên từ −2048 đến 2047 mili giây, tắt En một vòng sau mỗi 128 giá trị và đổi X thành −4096. Đạt 16.384 lượt sao chép và 128 lượt giữ.
+
+Linux, Node 24.22.3, đạt 131 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README, hai ví dụ inspection và typed-inspection cùng sáu bài benchmark reference đều đạt. Chưa thử trên Siemens.
+
 ## R68 · CZ · MOVE nguồn Real và LReal
 
 [Bộ thử](tests/move_real.js) tạo XML V16 và V20. Với mỗi kiểu nguồn, thử 36 cặp từ −1,5, −1, 0, 0,25, 1 và 1024,5. Mỗi giá trị được giữ thêm một vòng tắt En dù X đổi thành 99. CY cho qua 576 chuỗi có đích Bool, String, Time hoặc Int khi chỉ kiểm Healthy. CY còn bỏ sót 52 ca về đích thứ hai, lát cắt, hằng hoặc nguồn chưa khởi tạo. Tám ca hằng REAL# và LREAL# lưu chuỗi thay vì số −1024,5.
