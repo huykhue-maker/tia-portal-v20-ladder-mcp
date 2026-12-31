@@ -160,3 +160,7 @@ Từ CI e0add92 đã xác minh trên GitHub, `node tests/edge_memory.js` tái hi
 ## CK · R53 · 30/12/2026
 
 Từ CJ 7cc676c đã xác minh trên GitHub, `node tests/tonr_reset.js` tái hiện 44 ca nhận sai đầu vào R của TONR. CK đạt 90/90 ca, 115 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CL · R54 · 31/12/2026
+
+Từ CK 7abe296 đã xác minh trên GitHub, `node tests/counter_controls.js` tái hiện 190 ca nhận sai chân điều khiển của bộ đếm. CL đạt 420/420 ca, 116 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

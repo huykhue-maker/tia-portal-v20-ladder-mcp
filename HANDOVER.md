@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R54 · CL
+
+Kế thừa [CK](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/7abe296188fa5e8049a8d67954389f0866b2cb55) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CL kiểm các chân điều khiển R, LD và CD của bộ đếm trong mô phỏng strictSymbols. Chạy `node tests/counter_controls.js`, `node benchmarks/lad/run.js reference`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Bộ thử LAD có mã mới do khai báo mức Reset đầu tiên.
+
+Tiếp theo kiểm PV của bộ đếm Int. Trên V16 và V20 dùng `NO(#En) => CTU(#C, PV=#X, CV=#Value) => COIL(#Q)`, thử thêm CTUD và CTD. Chỉ thêm LD=TRUE cho CTD. Ở vòng đầu thử cả hai mức En với X bằng 1 hoặc 2. CTD cho Value bằng X và Q tắt. Các bộ đếm còn lại cho Value bằng 0 hoặc 1 theo En và Q chỉ bật khi En bật và X bằng 1. Cả 48 ca khai báo X là Real hoặc LReal vẫn qua strictSymbols cùng 24 đối chứng Int. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R53 · CK
 
 Kế thừa [CJ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/7cc676cc46eddc34cd616c3283a14e0472290088) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CK kiểm chân R của TONR trong mô phỏng strictSymbols. Chạy `node tests/tonr_reset.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

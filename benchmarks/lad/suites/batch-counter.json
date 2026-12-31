@@ -7,8 +7,8 @@
     {"id":"COUNT-03","description":"Reset simultaneous with a rising edge clears both Count and BatchReady."}
   ],
   "cases": [
-    {"name":"Held pulse counts once across multiple scans","requirementIds":["COUNT-01"],"steps":[{"set":{"#Pulse":true},"run":5,"expect":{"#Count":1,"#BatchReady":false}}]},
-    {"name":"Three distinct rising pulses","requirementIds":["COUNT-02"],"steps":[{"set":{"#Pulse":true},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":true},"run":1,"expect":{"#Count":2,"#BatchReady":false}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":2}},{"set":{"#Pulse":true},"run":1,"expect":{"#Count":3,"#BatchReady":true}}]},
-    {"name":"Reset overrides simultaneous pulse edge","requirementIds":["COUNT-03"],"steps":[{"set":{"#Pulse":true},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":true,"#Reset":true},"run":1,"expect":{"#Count":0,"#BatchReady":false}}]}
+    {"name":"Held pulse counts once across multiple scans","requirementIds":["COUNT-01"],"steps":[{"set":{"#Pulse":true,"#Reset":false},"run":5,"expect":{"#Count":1,"#BatchReady":false}}]},
+    {"name":"Three distinct rising pulses","requirementIds":["COUNT-02"],"steps":[{"set":{"#Pulse":true,"#Reset":false},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":true},"run":1,"expect":{"#Count":2,"#BatchReady":false}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":2}},{"set":{"#Pulse":true},"run":1,"expect":{"#Count":3,"#BatchReady":true}}]},
+    {"name":"Reset overrides simultaneous pulse edge","requirementIds":["COUNT-03"],"steps":[{"set":{"#Pulse":true,"#Reset":false},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":false},"run":1,"expect":{"#Count":1}},{"set":{"#Pulse":true,"#Reset":true},"run":1,"expect":{"#Count":0,"#BatchReady":false}}]}
   ]
 }

@@ -905,11 +905,12 @@ class Simulator {
         ' requires initialized PV and supported integer width (8/16/32 bit), got ' + pv + ' for ' + a.type);
     }
     c.pv = num(pv);
-    const R = a.params.R ? this.paramBool(a.params.R, f) : false, LD = a.params.LD ? this.paramBool(a.params.LD, f) : false;
+    const R = a.params.R ? this.paramBool(a.params.R, f, a.name + ' R') : false;
+    const LD = a.params.LD ? this.paramBool(a.params.LD, f, a.name + ' LD') : false;
     let CU = false, CD = false;
     if (a.name === 'CTU' || a.name === 'CTUD') CU = rlo;
     if (a.name === 'CTD') CD = rlo;
-    if (a.name === 'CTUD') CD = a.params.CD ? this.paramBool(a.params.CD, f) : false;
+    if (a.name === 'CTUD') CD = a.params.CD ? this.paramBool(a.params.CD, f, 'CTUD CD') : false;
     const up = CU && !c.cuPrev, down = CD && !c.cdPrev;
     if (a.name === 'CTU') { if (R) c.cv = 0; else if (up && c.cv < rg[1]) c.cv++; }
     else if (a.name === 'CTD') { if (LD) c.cv = c.pv; else if (down && c.cv > rg[0]) c.cv--; }

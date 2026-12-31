@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CL · Chân điều khiển của bộ đếm
+
+Trong strictSymbols, kiểm R của CTU và CTUD, LD của CTD và CTUD, CD của CTUD ở từng vòng quét. Nếu chân bỏ trống, dùng false. Nếu đã nối, cần hằng Bool, biến Bool có giá trị, bit X có dữ liệu gốc hoặc biểu thức logic hợp lệ. Ví dụ, với R nối biến Reset, phải đặt giá trị đầu cho Reset kể cả khi chưa có xung đếm. Lỗi ghi rõ bộ đếm và chân sai, ví dụ `invalid CTU R`.
+
+Giữ thứ tự ưu tiên đặt lại rồi nạp của CTUD và quy tắc hai sườn đồng thời triệt tiêu nhau. Khi tắt strictSymbols, giữ cách mô phỏng cũ. Chưa xác nhận trên Siemens.
+
 ## CK · Chân đặt lại của TONR
 
 Trong mô phỏng strictSymbols, khi bỏ trống chân R của TONR, tín hiệu đặt lại mặc định là false. Khi đã nối R, phải cấp hằng Bool, biến Bool có giá trị, bit X có dữ liệu gốc hoặc biểu thức logic có các đầu vào hợp lệ. Kiểm R ở mỗi vòng quét, kể cả khi IN tắt hay Q đã bật. Báo lỗi `invalid TONR R` khi dùng số hoặc chuỗi trực tiếp, lát byte hay biến Bool chưa khởi tạo. Với nhánh song song, vẫn kiểm tiếp điểm còn lại dù nhánh đầu đã dẫn điện.

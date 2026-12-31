@@ -136,7 +136,7 @@ function statefulChecks(onFixture) {
       { run: 1, expect: { '#Q': false } },
     ]);
     check('NO(#In) => CTUD(#C, PV=32767, LD=NO(#Load), CD=NO(#Down), R=NO(#Reset), CV=#Count) => COIL(#Q)', [
-      { set: { '#Load': true }, expect: { '#Count': 32767 } },
+      { set: { '#Load': true, '#Down': false, '#Reset': false }, expect: { '#Count': 32767 } },
       { set: { '#Load': false, '#In': true, '#Down': true }, expect: { '#Count': 32767 } },
       { set: { '#In': false, '#Down': false } },
       { set: { '#Down': true }, run: 2, expect: { '#Count': 32766 } },

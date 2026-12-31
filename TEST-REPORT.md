@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R54 · CL · Chân điều khiển của bộ đếm
+
+[Bộ thử](tests/counter_controls.js) tạo XML V16 và V20 cho năm cặp bộ đếm và chân. CK nhận sai 120 ca Int, Real hoặc String, 40 ca lát byte và 30 ca thiếu dữ liệu đầu ở Bool, bit X hoặc nhánh song song. CL chặn cả 190 ca. Đạt 230 đối chứng với biến Bool, tiếp điểm, bit X của Word và Int, hằng Bool, chân bỏ trống và chế độ không nghiêm ngặt.
+
+Kiểm độc lập đạt 2.048 chuỗi năm vòng cho R của CTU và CTUD trên V16 và V20. Thử từng bit trong Word và Int, bốn mẫu bit đầu, bốn cặp mức En và R ở vòng hai rồi đặt lại và đếm tiếp. Bác 80 ca dùng Real, LReal, DInt, String hoặc Byte trực tiếp.
+
+Đã gán Reset và Down bằng false ở đầu kịch bản CTUD và Reset bằng false ở đầu ba ca [batch-counter](benchmarks/lad/suites/batch-counter.json). Giữ nguyên kết quả mong đợi. Mã benchmarkSha256 của bộ LAD đổi từ tiền tố e84545df thành f19488ab. Chạy lại cùng bộ mới khi so các phiên bản. Đạt 6/6 bài LAD và phát hiện 6/6 lỗi đối chứng.
+
+Linux, Node 24.22.3, đạt 116 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt, rà soát độc lập đạt 45/45. Phát hiện 15/15 đột biến trên năm đối chứng. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R53 · CK · Chân R của TONR
 
 [Bộ thử](tests/tonr_reset.js) tạo XML V16 và V20. Với chu kỳ 50 ms và PT bằng 100 ms, cho IN bật và R tắt ba vòng rồi thử bốn cặp mức IN, R. CJ bỏ lọt 24 ca Int, Real hoặc String và tám ca lát byte. CJ còn nhận 12 ca thiếu dữ liệu đầu ở Bool, bit X hoặc tiếp điểm trong nhánh song song. CK chặn cả 44 ca. Đạt 46 đối chứng gồm Bool trực tiếp và qua tiếp điểm, bit X trong Word và Int, hằng Bool, chân bỏ trống và chế độ không nghiêm ngặt.
