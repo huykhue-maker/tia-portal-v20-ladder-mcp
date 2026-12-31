@@ -975,7 +975,22 @@ class Simulator {
       if (down && c.cv > rg[0]) c.cv--;
     }
     c.cuPrev = CU; c.cdPrev = CD; c.qu = c.cv >= c.pv; c.qd = c.cv <= 0;
-    if (a.params.CV) this.write(a.params.CV.op, c.cv, f);
+    if (a.params.CV) {
+      const dst = a.params.CV.op;
+      if (this.strictProject) {
+        const target = dst && dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
+        const range = Object.hasOwn(START_RANGES, target) && START_RANGES[target];
+        if (!range || c.cv < range[0] || c.cv > range[1]) {
+          throw new Error('invalid ' + a.name + ' CV: expected writable integer in range at ' +
+            this.currentNetwork.block + ' NW' + this.currentNetwork.network);
+        }
+        // A slice write merges with the previous word. Never invent the other bits.
+        if (dst.slice && this.read(dst, f, true) === undefined) {
+          throw new Error('invalid ' + a.name + ' CV: expected initialized slice backing value');
+        }
+      }
+      this.write(dst, c.cv, f);
+    }
     if (a.params.QU) this.write(a.params.QU.op, c.qu, f);
     if (a.params.QD) this.write(a.params.QD.op, c.qd, f);
     return this.next(a, a.name === 'CTD' ? c.qd : c.qu, f);

@@ -176,3 +176,7 @@ Từ CM 259d8d2 đã xác minh trên GitHub, `node tests/timer_presets.js` tái 
 ## CO · R57 · 31/12/2026
 
 Từ CN c64fdce đã xác minh trên GitHub, `node tests/timer_elapsed.js` tái hiện 80 ca nhận sai ET. CO đạt 152/152 ca, 119 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CP · R58 · 31/12/2026
+
+Từ CO 09b504f đã xác minh trên GitHub, `node tests/counter_values.js` tái hiện 136 ca nhận sai CV. CP đạt 204/204 ca, 120 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

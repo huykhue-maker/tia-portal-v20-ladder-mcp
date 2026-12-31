@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CP · Đầu ra giá trị đếm
+
+Trong strictSymbols, mỗi lần CTU, CTD hoặc CTUD ghi CV, đích phải là biến số nguyên hoặc chuỗi bit được mô phỏng hỗ trợ và chứa được giá trị đếm hiện tại. Ví dụ bộ đếm Int có thể ghi 127 vào SInt nhưng khi tăng lên 128 sẽ báo lỗi trước khi ghi. Giá trị âm không ghi được vào đích không dấu. Đích 64 bit vẫn giới hạn ở số nguyên an toàn của Number.
+
+Cho phép khởi tạo bằng cách ghi cả biến. Ghi lát byte, word hoặc dword yêu cầu giá trị gốc đã khởi tạo để giữ các bit còn lại. Từ chối hằng và lát bit. Giữ cách đếm, ngưỡng PV, hành vi khi bỏ trống CV hoặc tắt strictSymbols. Đây là quy ước của mô phỏng ngoại tuyến, chưa xác nhận trên Siemens.
+
 ## CO · Đầu ra thời gian đã trôi qua
 
 Trong strictSymbols, mỗi lần TON, TONR, TP hoặc TOF ghi ET, đích phải là biến Time hoặc LTime biểu diễn được giá trị tại vòng quét đó. ET có thể bằng 0 ngay cả khi PT chưa được lấy mẫu. Đích Time nhận mili giây nguyên đến 2147483647, đích LTime dùng cùng giới hạn nano giây như PT. Nếu giá trị vượt miền hoặc phải làm tròn, mô phỏng báo lỗi trước khi ghi ET. Ví dụ, với bộ định thời LTime và PT bằng LT#500us, đích Time nhận được giá trị đầu tiên bằng 0 nhưng không chứa được 0,5 ms khi hết giờ.

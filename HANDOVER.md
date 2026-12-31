@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R58 · CP
+
+Kế thừa [CO](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/09b504f04b787e23abe766d3595be3e755939ad3) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CP kiểm đích CV mỗi lần ghi trong strictSymbols. Chạy `node tests/counter_values.js`, `node tests/counter_presets.js`, `node tests/counter_controls.js`, `node tests/counter_q.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm đích QU và QD trên V16 và V20. Dùng `NO(#En) => CTU(#C, PV=1, CV=#Value, QU=#Done)`, thử thêm CTD với QD và LD=TRUE, CTUD với từng chân QU hoặc QD riêng. Mỗi ca dùng PV bằng 1 hoặc 2, chạy một vòng với En tắt hoặc bật. Chỉ kiểm Value kiểu Int bằng PV với CTD, bằng 0 hoặc 1 theo En với CTU và CTUD. Cả 96 ca Done kiểu Real, Int hoặc Time đều qua strictSymbols. Đối chứng 32 ca Done kiểu Bool có kiểm thêm QU bật khi Value ≥ PV và QD bật khi Value ≤ 0. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R57 · CO
 
 Kế thừa [CN](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c64fdce778edae94a45aceb7541c388aff6b5021) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CO kiểm kiểu và miền của đích ET mỗi lần ghi trong strictSymbols. Chạy `node tests/timer_elapsed.js`, `node tests/timer_presets.js`, `node tests/timer_pins.js`, `node tests/v3_presets.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

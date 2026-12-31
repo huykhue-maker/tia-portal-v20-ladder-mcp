@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R58 · CP · Đích CV của bộ đếm
+
+[Bộ thử](tests/counter_values.js) tạo XML V16 và V20 cho CTU, CTD và CTUD với En tắt hoặc bật. CO nhận sai 72 ca Real, LReal hoặc Time, 48 ca Bool, hằng, lát bit hoặc lát byte chưa khởi tạo và 16 ca CTD nạp giá trị vượt miền đích. CP bác đủ 136 ca. Đạt 68 đối chứng gồm cả biến nguyên, lát byte đã khởi tạo và chế độ không nghiêm ngặt.
+
+Kiểm riêng 18 tổ hợp của hai phiên bản, ba bộ đếm và ba đích SInt, Byte, USInt. Đặt PV bằng 1, luân phiên En tắt rồi bật, đếm lên với CTU và CTUD, đếm xuống với CTD. Cả 18 chuỗi đạt đến biên và cả 18 lần vượt biên đều báo lỗi CV khi chỉ kiểm Q ở bước cuối. [Kiểm PV](tests/counter_presets.js) đạt 228/228 ca và [kiểm chân điều khiển](tests/counter_controls.js) đạt 420/420 ca.
+
+Linux, Node 24.22.3, đạt 120 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt. Chưa thử trên Siemens.
+
 ## R57 · CO · Đích ET của bộ định thời
 
 [Bộ thử](tests/timer_elapsed.js) tạo XML V16 và V20 cho TON, TONR, TP và TOF. CN nhận sai 48 ca Real, LReal hoặc Int ở 50 hoặc 100 ms, 8 ca hằng, 8 ca lát byte và 16 ca thời gian 0,5 hoặc 2147483648 ms ghi vào Time. CO bác đủ 80 ca, đạt 72 đối chứng gồm Time, LTime và chế độ không nghiêm ngặt. Các ca thông thường dùng chu kỳ 50 ms. Ca sát giới hạn Time dùng chu kỳ bằng PT để thử trong vài vòng. TOF bắt đầu đếm từ sườn xuống.
