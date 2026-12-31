@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R56 · CN
+
+Kế thừa [CM](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/259d8d27654a1137116f2d9dd5e8bf109b293fe5) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CN kiểm kiểu nguồn và miền PT khi lấy mẫu trong strictSymbols. Chạy `node tests/timer_presets.js`, `node tests/v3_presets.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm đích ET trên V16 và V20. Dùng `NO(#En) => TON(#T, PT=T#100ms, ET=#Value) => COIL(#Q)`, thử thêm TONR, TP và TOF. Đặt PT bằng 50 hoặc 100 ms, chu kỳ 50 ms. Vòng đầu bật En, kiểm Value bằng 0 và Q chỉ bật với TP và TOF. Chạy tiếp PT/50 vòng, giữ En bật trừ TOF. Cuối bước, Q chỉ tắt với TP. Value bằng PT, riêng TOF bằng PT trừ 50 ms. Cả 48 ca đích Real, LReal hoặc Int đều qua strictSymbols như 16 đối chứng Time. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R55 · CM
 
 Kế thừa [CL](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/b550143ba0d336baa24ca05176a7b101ab4554d8) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CM kiểm nguồn của PV trong strictSymbols. Chạy `node tests/counter_presets.js`, `node tests/v3_presets.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

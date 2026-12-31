@@ -1,5 +1,11 @@
 # Kết quả thực nghiệm
 
+## R56 · CN · Nguồn PT của bộ định thời
+
+[Bộ thử](tests/timer_presets.js) tạo XML V16 và V20 cho TON, TONR, TP và TOF, chu kỳ 50 ms. CM nhận sai 48 ca Real, LReal hoặc Int cho thời gian 50 hoặc 100 ms, 16 ca lát byte, 16 ca hằng thiếu đơn vị và 8 ca tiền tố LT# trái với kiểu Time trong XML. CN bác đủ 88 ca, đạt 80 đối chứng gồm Time, LTime, hằng có đơn vị và chế độ không nghiêm ngặt. Đổi giá trị đầu vào về 0 khi đang đếm để kiểm thời gian đã lấy mẫu. [Kiểm miền](tests/v3_presets.js) đạt 16 đối chứng, bác 36 ca sai. [Kiểm chân](tests/timer_pins.js) đạt 50 đối chứng, bác 74 ca sai.
+
+Linux, Node 24.22.3, đạt 118 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt, rà soát độc lập đạt 45/45, phát hiện 15/15 đột biến trên năm đối chứng. Đạt 6/6 bài LAD. Đã đo phản hồi MCP với 2b4ab6c và cửa sổ quét với 25247c5. Hai ví dụ inspection và typed-inspection đều đạt 3/3. Chưa thử trên Siemens.
+
 ## R55 · CM · Nguồn PV của bộ đếm
 
 [Bộ thử](tests/counter_presets.js) dùng CTU, CTD và CTUD trên XML V16 và V20, kiểm đồng thời CV và Q khi En tắt và bật. CL cho qua 48 ca Real hoặc LReal mang giá trị nguyên, 24 ca biến Time, 24 ca hằng 1.0 hoặc T#1ms và 12 ca đọc lát byte chưa khởi tạo. CM bác đủ 108 ca, đạt 120 đối chứng gồm Int ở hai biên, lát byte, hằng thập phân và thập lục phân cùng chế độ không nghiêm ngặt. [Bộ thử miền](tests/v3_presets.js) giữ 16 đối chứng và bác 36 ca sai.

@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CN · Thời gian đặt trước của bộ định thời
+
+Với strictSymbols, mỗi lần TON, TONR, TP hoặc TOF lấy mẫu PT, nguồn phải là Time hoặc LTime có giá trị dương trong miền của cả nguồn và bộ định thời. Time dùng mili giây nguyên đến 2147483647. LTime giới hạn ở số nano giây biểu diễn an toàn trong mô hình. Hằng phải ghi đơn vị và có kiểu từ XML hoặc tiền tố T#, TIME#, LT# hay LTIME#. Nếu có cả hai, kiểu phải khớp. Ví dụ, dùng `PT=T#100ms` thay cho `PT=100`.
+
+Giữ các thời điểm lấy mẫu hiện có. Thay đổi PT trong lúc bộ định thời đang chạy không rút ngắn khoảng đã lấy mẫu. Ngoài strictSymbols vẫn dùng cách đọc cũ. Quy tắc chỉ áp dụng cho mô phỏng ngoại tuyến.
+
 ## CM · Giá trị đặt trước của bộ đếm
 
 Với strictSymbols, CTU, CTD và CTUD kiểm toán hạng PV mỗi vòng quét, kể cả khi ngõ đếm tắt. Nguồn phải thuộc nhóm số nguyên hoặc chuỗi bit có miền nguyên được bộ mô phỏng hỗ trợ. Kiểm cú pháp và miền của hằng theo kiểu nguồn, kiểm giá trị của biến và yêu cầu dữ liệu gốc khi đọc lát. Từ chối nguồn Real, LReal hoặc Time ngay cả khi giá trị là 1.

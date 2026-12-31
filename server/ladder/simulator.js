@@ -60,6 +60,12 @@ function parseTime(s) {
   const ns = durationNs(s);
   return ns === null ? null : Number(ns) / 1e6;
 }
+function validTimerPreset(type, ms) {
+  if (!(ms > 0)) return false;
+  if (type === 'Time') return Number.isInteger(ms) && ms <= 2147483647;
+  return type === 'LTime' && Number.isFinite(ms) && ms * 1e6 <= Number.MAX_SAFE_INTEGER &&
+    Math.round(ms * 1e6) / 1e6 === ms;
+}
 function timeoutScans(value, scanMs) {
   // Numeric timeouts are milliseconds, unlike numeric run counts.
   return typeof value === 'number' ? Math.floor(value / scanMs)
@@ -832,18 +838,31 @@ class Simulator {
   }
 
   timerPreset(a, f) {
-    const pt = a.params.PT && this.paramVal(a.params.PT, f);
-    if (this.strictProject) {
-      const type = C.dataType(a.type);
-      const supported = type === 'Time' ? Number.isInteger(pt) && pt <= 2147483647
-        : type === 'LTime' && Number.isFinite(pt) && pt * 1e6 <= Number.MAX_SAFE_INTEGER &&
-          Math.round(pt * 1e6) / 1e6 === pt;
-      if (!supported || pt <= 0) {
-        throw new Error(this.currentNetwork.block + ' NW' + this.currentNetwork.network + ': ' + a.name +
-          ' requires initialized positive PT in supported ' + a.type + ' range, got ' + pt);
+    const pin = a.params.PT;
+    if (!this.strictProject) return num(pin && this.paramVal(pin, f));
+    const op = pin?.v === 'op' && pin.op;
+    let source, pt;
+    if (op && op.k === 'lit') {
+      // XML constants may carry the time type only in the literal prefix.
+      const prefix = /^(L?)(?:TIME|T)#/i.exec(op.value);
+      const inferred = prefix && (prefix[1] ? 'LTime' : 'Time');
+      source = op.type === 'auto' ? inferred : C.dataType(op.type);
+      if (!op.value.includes('#') || inferred === source) {
+        const ns = durationNs(op.value);
+        if (ns !== null && ns > 0n && ns <= BigInt(Number.MAX_SAFE_INTEGER)) {
+          const ms = Number(ns) / 1e6;
+          if (Math.round(ms * 1e6) === Number(ns)) pt = ms;
+        }
       }
+    } else if (op) {
+      source = C.dataType(this.program.blocks[f.name].resolveType(op));
+      pt = this.read(op, f);
     }
-    return num(pt);
+    if (!validTimerPreset(source, pt) || !validTimerPreset(C.dataType(a.type), pt)) {
+      throw new Error('invalid ' + a.name + ' PT: expected an initialized positive Time or LTime in ' +
+        a.type + ' range at ' + this.currentNetwork.block + ' NW' + this.currentNetwork.network);
+    }
+    return pt;
   }
   counterPreset(a, f, type) {
     const pin = a.params.PV;
