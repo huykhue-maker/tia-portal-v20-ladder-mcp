@@ -170,12 +170,17 @@ function wideMath(fn, type, values) {
   }
 }
 
+const INTEGER_PREFIXES = { B: 'Byte', W: 'Word', DW: 'DWord', LW: 'LWord' };
+function integerLiteralType(text) {
+  const prefix = /^([A-Z]+)#/i.exec(text)?.[1].toUpperCase();
+  return prefix && (INTEGER_PREFIXES[prefix] || C.dataType(prefix));
+}
+
 function integerStart(type, value) {
   const token = /^(?:([A-Z]+)#)?([+-]?\d(?:_?\d)*|(?:2|8|10|16)#[A-F0-9](?:_?[A-F0-9])*)$/i.exec(value);
   if (!token) return undefined;
   const prefix = token[1]?.toUpperCase();
-  const alias = { Byte: 'B', Word: 'W', DWord: 'DW', LWord: 'LW' }[type];
-  if (prefix && prefix !== type.toUpperCase() && prefix !== alias) return undefined;
+  if (prefix && prefix !== type.toUpperCase() && INTEGER_PREFIXES[prefix] !== type) return undefined;
   const [min, max] = START_RANGES[type];
   let n;
   try { n = litValue(O.lit(type, token[2].replace(/_/g, ''))); }
@@ -573,11 +578,13 @@ class Simulator {
       const sourceType = op.type === 'auto' ? type : C.dataType(op.type);
       if (Object.hasOwn(START_RANGES, sourceType)) input = integerStart(sourceType, String(op.value));
     } else {
-      input = this.read(op, f);
+      // An enabled MOVE must not synthesize zero from a missing slice base.
+      input = this.read(op, f, fn === 'MOVE');
     }
     const [min, max] = START_RANGES[type];
     if (!Number.isSafeInteger(input) || input < min || input > max) {
-      throw new Error('invalid ' + fn + ' ' + kind + ' input: expected ' + type + ' in simulator range');
+      const expected = fn === 'MOVE' && op.k === 'lit' ? type + ' integer literal' : type;
+      throw new Error('invalid ' + fn + ' ' + kind + ' input: expected ' + expected + ' in simulator range');
     }
     return input;
   }
@@ -610,14 +617,15 @@ class Simulator {
           const type = this.strictProject &&
             (src.k === 'lit' ? src.type : this.program.blocks[f.name].resolveType(src));
           const auto = src.k === 'lit' && type === 'auto';
+          const integer = auto ? integerLiteralType(src.value) : arithmeticType(type);
           const duration = auto ? durationLiteralType(src.value) : type;
           // Validate all destinations before the first write, including slices.
           let value;
           if (/^Bool$/i.test(type) || (auto && /^(BOOL#|TRUE$|FALSE$)/i.test(src.value))) {
             value = this.conditionBit(src, f, 'MOVE input');
             for (const d of a.dst) this.checkBitDestination(d, f, 'MOVE destination', d.slice);
-          } else if (/^Int$/i.test(type) || (auto && /^INT#/i.test(src.value))) {
-            value = this.integerInput(src, f, 'Int', 'MOVE', 'integer');
+          } else if (Object.hasOwn(START_RANGES, integer)) {
+            value = this.integerInput(src, f, integer, 'MOVE', 'integer');
             for (const d of a.dst) this.checkIntegerDestination(d, f, 'MOVE destination', value);
           } else if (/^L?Real$/i.test(type) || (auto && /^L?REAL#/i.test(src.value))) {
             value = src.k === 'lit' ? realLiteral(src) : this.read(src, f);

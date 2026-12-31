@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DC · MOVE nguồn DInt và các kiểu nguyên cùng cơ chế
+
+Khi strictSymbols và EN cùng bật, MOVE kiểm miền của SInt, Int, DInt, LInt, USInt, UInt, UDInt, ULInt, Byte, Word, DWord và LWord. DInt nhận số nguyên từ −2147483648 đến 2147483647. Với kiểu 64 bit, chỉ mô phỏng số nguyên an toàn của JavaScript. Hằng có kiểu khai báo phải khớp tiền tố nếu có. Khi thiếu ConstantType, chỉ suy ra kiểu nguyên từ tiền tố kiểu, kể cả B#, W#, DW# và LW#. Nguồn chưa khởi tạo, hằng sai hoặc lát cắt thiếu giá trị nền gây lỗi `invalid MOVE integer input`.
+
+Kiểm mọi đích trước khi ghi. Chỉ chấp nhận biến thuộc các kiểu trên chứa được giá trị nguồn. Ví dụ DInt bằng 32767 ghi được vào Int, còn 32768 gây lỗi `invalid MOVE destination`. Lát cắt đích cần giá trị nền nguyên đã khởi tạo để giữ các bit khác. EN tắt giữ đích. strictSymbols tắt giữ xử lý cũ. Chưa xác minh trên Siemens.
+
 ## DB · MOVE nguồn S5Time
 
 Khi strictSymbols và EN cùng bật, MOVE dùng quy tắc S5Time của SEL. Giá trị trong bộ nhớ tính theo mili giây. Nguồn phải được khởi tạo và biểu diễn chính xác bằng 0 đến 999 bước ở ít nhất một thang 10, 100, 1000 hoặc 10000 mili giây. Ví dụ 9990 và 10000 hợp lệ, 10010 bị từ chối. Không làm tròn. Tiền tố S5T# hoặc S5TIME# xác định kiểu khi XML thiếu ConstantType và phải khớp khi có ConstantType. Nguồn sai gây lỗi `invalid MOVE duration input`.

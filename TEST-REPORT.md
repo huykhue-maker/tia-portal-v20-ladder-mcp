@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R71 · DC · MOVE nguồn DInt và các kiểu nguyên cùng cơ chế
+
+Chạy `node tests/move_int.js`. Trên XML V16 và V20, [bộ thử](tests/move_int.js) dùng 36 cặp có thứ tự từ −2147483648, −1, 0, 1, 32768 và 2147483647 cho DInt. Bật En một vòng cho từng giá trị rồi tắt một vòng và đặt X bằng 90. Khi chỉ kiểm Healthy ở mạng thứ hai, DB cho qua 216 chuỗi sai với đích Bool, Real hoặc Time. Thêm đích String và các kiểu nguồn còn lại, riêng ma trận ghép cặp có 608 chuỗi sai lọt qua DB. DC chặn đủ 608. Toàn bộ tệp kiểm cả hằng, biến và lát cắt đạt 1034 ca chặn đúng và 356 đối chứng.
+
+Kiểm riêng 12 × 12 cặp kiểu trên hai phiên bản, dùng `MOVE(#X, #Echo, #Dest)` với Echo cùng kiểu X. Lấy các giá trị biên nguồn, 0, 1, hai biên đích và hai số liền ngoài biên đích. Bỏ số trùng và số ngoài miền nguồn. Đạt 896 ca sao chép và giữ cả hai đích sau khi tắt En, chặn 392 ca vượt miền đích thứ hai.
+
+Lượt hồi quy đầu phát hiện [mẫu FC và FB](tests/slice_frame.js) ghi Byte vào lát cắt của UInt chưa khởi tạo. Giữ mẫu này để kiểm lỗi, rồi đặt giá trị nền khối cha bằng 0 và kiểm lại kết quả 32768 ở khối cha, −32768 ở đầu ra khối con. Chạy lại trên Linux, Node 24.22.3 đạt 131 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đã kiểm README, hai ví dụ inspection và typed-inspection, sáu bài benchmark reference và sáu đối chứng âm. Chưa thử trên Siemens.
+
 ## R70 · DB · MOVE nguồn S5Time
 
 Chạy `node tests/move_duration.js`. [Bộ thử](tests/move_duration.js) dùng XML V16 và V20. Với S5Time, thử 36 cặp từ 0, 10, 100, 250, 9990 và 10000 mili giây. Bật En một vòng cho từng giá trị rồi tắt một vòng và đổi X thành 90. Khi chỉ kiểm Healthy ở mạng thứ hai, DA cho qua 216 chuỗi có đích Bool, Real hoặc Int, 144 chuỗi có đích Time hoặc LTime và 34 ca khác có nguồn hoặc đích sai.

@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DC, 01-01-2027 giờ Việt Nam.** Mô phỏng strictSymbols kiểm nguồn và các đích MOVE cho 12 kiểu số nguyên và chuỗi bit. Đạt 131 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc DB, 31-12-2026.** Mô phỏng strictSymbols kiểm độ phân giải của nguồn S5Time và kiểu từng đích MOVE trước khi ghi. Đạt 131 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc DA, 31-12-2026.** Mô phỏng strictSymbols kiểm nguồn Time hoặc LTime và từng đích MOVE trước khi ghi. Đạt 131 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

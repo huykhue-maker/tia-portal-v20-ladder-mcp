@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R71 · DC
+
+Kế thừa [DB](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e1bce87658ced2023d9ad3aa1f2063783b1498dc) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. DC kiểm MOVE với DInt và các kiểu cùng dùng bảng miền nguyên khi strictSymbols và EN cùng bật. Chạy `node tests/move_int.js`, `node tests/wide_literals.js`, `node tests/slice_frame.js`, `node tests/slice_array.js`, `node tests/slice_signed.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [miền giá trị](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm MOVE nguồn String, Char và WChar. Dùng FB trên V16 và V20 với En, Healthy kiểu Bool và hai mạng `NO(#En) => MOVE(#X, #Dest)`, `NO(#En) => COIL(#Healthy)`. Thử 36 cặp có thứ tự từ các chuỗi `0`, `1`, `A`, `B`, `C`, `D`. Sau mỗi vòng bật, tắt En và đặt X bằng `E`. Khi chỉ kiểm Healthy theo En, strictSymbols cho qua 648 chuỗi sai với Dest kiểu Bool, Int hoặc Time. Với Dest cùng kiểu X, 216 đối chứng sao chép đúng và giữ đích khi En tắt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R70 · DB
 
 Kế thừa [DA](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/9a07fc3b1a0d24c578e53a7a59e1e46c2a569f73) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. DB kiểm nguồn S5Time và mọi đích MOVE khi strictSymbols và EN cùng bật. Chạy `node tests/move_duration.js`, `node tests/selection_s5time.js`, `node tests/selection_duration.js`, `node tests/timer_presets.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [miền giá trị](TECHNICAL-SPEC.md).

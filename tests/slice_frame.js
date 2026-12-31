@@ -16,6 +16,12 @@ function test() {
     const documents = [parent, child].map(b => ({ name: b.name + '.xml', xml: createBlockXml(b, { callCatalog }).xml }));
     const manifest = { entry: 'Line', strictSymbols: true, cases: [{ name: type,
       steps: [{ run: 1, expect: { '#Packed': 32768, '#Result': -32768 } }] }] };
+    // A slice write needs the untouched low byte in the parent. The child
+    // initializes its own backing value with a full MOVE before its slice.
+    const unset = runProject('suite.json', { manifest, candidate: { documents } }).cases[0];
+    assert.equal(unset.status, 'error');
+    assert.match(unset.message, /invalid MOVE destination: expected initialized slice backing value/);
+    manifest.cases[0].init = { '#Packed': 0 };
     const result = runProject('suite.json', { manifest, candidate: { documents } });
     assert.equal(result.ok, true, JSON.stringify(result.cases[0].result?.expects || result.cases[0].message));
   }
