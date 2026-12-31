@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R70 · DB · MOVE nguồn S5Time
+
+Chạy `node tests/move_duration.js`. [Bộ thử](tests/move_duration.js) dùng XML V16 và V20. Với S5Time, thử 36 cặp từ 0, 10, 100, 250, 9990 và 10000 mili giây. Bật En một vòng cho từng giá trị rồi tắt một vòng và đổi X thành 90. Khi chỉ kiểm Healthy ở mạng thứ hai, DA cho qua 216 chuỗi có đích Bool, Real hoặc Int, 144 chuỗi có đích Time hoặc LTime và 34 ca khác có nguồn hoặc đích sai.
+
+DB chặn 1028 ca sai, giữ 420 đối chứng trong bộ chung Time, LTime và S5Time. Trên DA cùng bộ này chặn 634, bỏ sót 394 và đạt 420 đối chứng. Kiểm riêng `MOVE(#X, #Dest, #Echo)` với hai đích S5Time. Ở từng phiên bản, lấy 0 đến 999 nhân lần lượt với 10, 100, 1000 và 10000 mili giây. Cả 8000 lượt sao chép đều chính xác và giữ hai đích sau khi tắt En rồi tăng X một mili giây. Khi bật En với X tăng một mili giây, cả 8000 lượt đều báo lỗi đầu vào.
+
+Linux, Node 24.22.3. Đạt 131 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đã kiểm README, hai ví dụ inspection và typed-inspection, sáu bài benchmark reference và sáu đối chứng âm. Chưa thử trên Siemens.
+
 ## R69 · DA · MOVE nguồn Time và LTime
 
 [Bộ thử](tests/move_duration.js) tạo XML V16 và V20. Với mỗi kiểu nguồn, thử 36 cặp từ 0, 1, 100, 250, 1000 và 65535 mili giây. Mỗi giá trị được giữ thêm một vòng tắt En dù X đổi thành 99. CZ cho qua 432 chuỗi có đích Bool, Real hoặc Int khi chỉ kiểm Healthy và 48 ca sai khác về nguồn hoặc đích. Tám ca hằng sai đã báo lỗi chung.

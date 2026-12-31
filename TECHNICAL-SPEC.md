@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DB · MOVE nguồn S5Time
+
+Khi strictSymbols và EN cùng bật, MOVE dùng quy tắc S5Time của SEL. Giá trị trong bộ nhớ tính theo mili giây. Nguồn phải được khởi tạo và biểu diễn chính xác bằng 0 đến 999 bước ở ít nhất một thang 10, 100, 1000 hoặc 10000 mili giây. Ví dụ 9990 và 10000 hợp lệ, 10010 bị từ chối. Không làm tròn. Tiền tố S5T# hoặc S5TIME# xác định kiểu khi XML thiếu ConstantType và phải khớp khi có ConstantType. Nguồn sai gây lỗi `invalid MOVE duration input`.
+
+Mọi đích phải là biến S5Time. Kiểm tất cả trước khi ghi. Hằng, lát cắt và đích khác kiểu kể cả Time hoặc LTime gây lỗi `invalid MOVE destination`. Khi EN tắt, đích giữ nguyên. Khi strictSymbols tắt, giữ xử lý cũ. Chưa xác minh chuyển kiểu trên Siemens.
+
 ## DA · MOVE nguồn Time và LTime
 
 Khi strictSymbols và EN cùng bật, MOVE dùng chung quy tắc thời lượng với SEL. Biến nguồn phải được khởi tạo. Time nhận số nguyên mili giây từ −2147483648 đến 2147483647. LTime yêu cầu giá trị quy đổi được sang số nguyên nano giây an toàn của JavaScript và đổi ngược đúng giá trị ban đầu. Tiền tố T#, TIME#, LT# hoặc LTIME# xác định kiểu khi XML thiếu ConstantType và phải khớp khi có ConstantType. Nguồn sai gây lỗi `invalid MOVE duration input`.

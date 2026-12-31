@@ -224,3 +224,7 @@ Từ CY 1679c95 đã xác minh trên GitHub, `node tests/move_real.js` tái hi�
 ## DA · R69 · 31/12/2026
 
 Từ CZ 95a8d48 đã xác minh trên GitHub, `node tests/move_duration.js` tái hiện 480 ca MOVE nguồn Time hoặc LTime bị bỏ sót. DA đạt 810/810 ca, 131 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DB · R70 · 31/12/2026
+
+Từ DA 9a07fc3 đã xác minh trên GitHub, `node tests/move_duration.js` tái hiện 394 trường hợp MOVE nguồn S5Time bị bỏ sót. DB đạt 1448/1448 ca trong bộ thời lượng, 131 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -74,6 +74,9 @@ function validS5Time(type, ms) {
   return type === 'S5Time' && Number.isInteger(ms) && ms >= 0 &&
     [10, 100, 1000, 10000].some(tick => ms % tick === 0 && ms / tick <= 999);
 }
+function durationValidator(type) {
+  return type === 'S5Time' ? validS5Time : validDuration;
+}
 function timeoutScans(value, scanMs) {
   // Numeric timeouts are milliseconds, unlike numeric run counts.
   return typeof value === 'number' ? Math.floor(value / scanMs)
@@ -516,7 +519,7 @@ class Simulator {
 
   checkDurationDestination(dst, f, pin, type, value) {
     const target = dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
-    const valid = type === 'S5Time' ? validS5Time : validDuration;
+    const valid = durationValidator(type);
     if (!valid(target, value)) {
       const expected = type === 'S5Time' ? type : 'Time or LTime';
       throw new Error('invalid ' + pin + ': expected writable ' + expected + ' in range');
@@ -620,9 +623,9 @@ class Simulator {
             value = src.k === 'lit' ? realLiteral(src) : this.read(src, f);
             if (!Number.isFinite(value)) throw new Error('invalid MOVE real input: expected an initialized finite number');
             for (const d of a.dst) this.checkRealDestination(d, f, 'MOVE destination');
-          } else if (/^L?Time$/i.test(duration)) {
+          } else if (/^(?:L|S5)?Time$/i.test(duration)) {
             const source = C.dataType(duration);
-            value = this.durationInput(src, f, source);
+            value = this.durationInput(src, f, source, durationValidator(source));
             if (value === undefined) {
               throw new Error('invalid MOVE duration input: expected an initialized duration in ' + source + ' range');
             }
@@ -660,7 +663,7 @@ class Simulator {
             this.checkRealDestination(a.dst, f, 'SEL destination');
             this.write(a.dst, value, f);
           } else if (this.strictProject && (type === 'Time' || type === 'LTime' || type === 'S5Time')) {
-            const valid = type === 'S5Time' ? validS5Time : validDuration;
+            const valid = durationValidator(type);
             const value = this.durationInput(selected, f, type, valid);
             if (value === undefined) {
               throw new Error('invalid SEL IN' + index + ': expected an initialized duration in ' + type + ' range');
