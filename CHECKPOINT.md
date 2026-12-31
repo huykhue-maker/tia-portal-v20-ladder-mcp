@@ -208,3 +208,7 @@ Từ CU 2b5a26c đã xác minh trên GitHub, `node tests/selection_duration.js` 
 ## CW · R65 · 31/12/2026
 
 Từ CV ab46d13 đã xác minh trên GitHub, `node tests/selection_s5time.js` tái hiện 1.578 ca nhận sai đích hoặc nguồn SEL S5Time. CW đạt 2.132/2.132 ca, 127 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CX · R66 · 31/12/2026
+
+Từ CW b5e3366 đã xác minh trên GitHub, `node tests/move_bool.js` tái hiện 114 ca MOVE nguồn Bool bị bỏ sót. CX đạt 158/158 ca, 128 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

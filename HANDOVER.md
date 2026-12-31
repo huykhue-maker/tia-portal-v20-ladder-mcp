@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R66 · CX
+
+Kế thừa [CW](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/b5e3366d1937af270fefa6d8d8c1426c9c4e7bae) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CX kiểm nguồn Bool và mọi đích MOVE khi strictSymbols và EN cùng bật. Chạy `node tests/move_bool.js`, `node tests/selection_bool.js`, `node tests/slice_signed.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm đích MOVE khi nguồn Int. Trên V16 và V20 dùng hai mạng `NO(#En) => MOVE(#X, #Dest)` và `NO(#En) => COIL(#Healthy)` với En, Healthy kiểu Bool và X kiểu Int. Thử 36 cặp có thứ tự từ −32768, −1, 0, 1, 2 và 32767. Với mỗi giá trị, bật En một vòng rồi tắt một vòng. Khi chỉ kiểm Healthy theo En, strictSymbols cho qua 216 chuỗi dù Dest là Bool, Time hoặc String. Với Dest kiểu Int, 72 đối chứng sao chép đúng và giữ đích khi tắt En dù X đổi thành 99. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R65 · CW
 
 Kế thừa [CV](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/ab46d138b9065327a6c9526135c0a32f34b18dfc) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CW kiểm nguồn được chọn, miền biểu diễn và đích của SEL S5Time trong strictSymbols. Chạy `node tests/selection_s5time.js`, `node tests/selection_duration.js`, `node tests/timer_presets.js`, `node tests/timer_elapsed.js`, `node tests/timer_pins.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

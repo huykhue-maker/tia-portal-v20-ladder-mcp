@@ -575,7 +575,16 @@ class Simulator {
         return;
       }
       case 'move': {
-        if (rlo) { const v = this.read(a.src, f); for (const d of a.dst) this.write(d, v === undefined ? 0 : v, f); }
+        if (rlo) {
+          const src = a.src;
+          const bit = this.strictProject && (src.k === 'lit'
+            ? /^Bool$/i.test(src.type) || (src.type === 'auto' && /^(BOOL#|TRUE$|FALSE$)/i.test(src.value))
+            : /^Bool$/i.test(this.program.blocks[f.name].resolveType(src)));
+          const value = bit ? this.conditionBit(src, f, 'MOVE input') : this.read(src, f);
+          // Check all outputs before writing the first one. A slice needs its backing word.
+          if (bit) for (const d of a.dst) this.checkBitDestination(d, f, 'MOVE destination', d.slice);
+          for (const d of a.dst) this.write(d, value === undefined ? 0 : value, f);
+        }
         return this.next(a, rlo, f);
       }
       case 'select': {

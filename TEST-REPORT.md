@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R66 · CX · MOVE nguồn Bool
+
+[Bộ thử](tests/move_bool.js) tạo XML V16 và V20. Ví dụ `NO(#En) => MOVE(#X, #Dest)` với En và X bằng TRUE, Dest kiểu Int và mạng thứ hai sao chép En vào Healthy. CW cho qua ngay vòng đầu khi chỉ kiểm Healthy. CX trả lỗi đích. Với Dest kiểu Bool, vòng đầu ghi TRUE và vòng tiếp theo giữ TRUE khi cả En và X chuyển thành FALSE.
+
+CW cho qua 114 ca sai, gồm 96 chuỗi bốn lần bật và bốn lần tắt EN khi đích là Int, Real hoặc Time. Các ca còn lại kiểm nguồn chưa khởi tạo, hằng sai, đích thứ hai sai và bit thiếu giá trị nền. CX chặn cả 114 ca và giữ 44 đối chứng. Kiểm riêng từng bit i của 256 giá trị Byte qua hai đích, một Bool và bit 7−i của Byte ban đầu bằng 16#55 hoặc 16#AA. Giữ cả hai đích khi đảo byte nguồn và tắt EN ở vòng sau. Đạt 8.192/8.192 ca trên hai phiên bản.
+
+Linux, Node 24.22.3, đạt 128 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README, hai ví dụ inspection và typed-inspection cùng sáu bài benchmark reference đều đạt. Chưa thử trên Siemens.
+
 ## R65 · CW · SEL S5Time
 
 [Bộ thử](tests/selection_s5time.js) tạo XML V16 và V20. CV cho qua 1.578 ca sai, gồm 1.536 chuỗi khi đích là Bool, Int hoặc Real và 42 ca khác về kiểu, đầu vào chưa gán hoặc giá trị không biểu diễn được. CW bác đủ 1.578 ca và giữ 554 đối chứng. Trong đó 512 chuỗi kiểm giá trị khi G đổi và giữ đích ở vòng tắt EN. Các bộ thử SEL Time và LTime, PT, ET và chân Bool của timer vẫn đạt.

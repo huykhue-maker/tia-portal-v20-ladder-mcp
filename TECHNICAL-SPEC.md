@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CX · MOVE nguồn Bool
+
+Khi bật strictSymbols và EN, MOVE đọc một lần giá trị nguồn Bool đã khởi tạo. Hằng Bool nhận TRUE, FALSE, 1 hoặc 0 với tiền tố BOOL# tùy chọn. Khi XML không khai báo kiểu hằng, chỉ nhận diện nguồn Bool qua TRUE, FALSE hoặc tiền tố BOOL#. Nguồn Bool không hợp lệ gây lỗi `invalid MOVE input`.
+
+Mọi đích phải là biến Bool hoặc bit của một giá trị nguyên đã khởi tạo. Không cho ghi vào hằng. Nếu một đích sai kiểu, báo `invalid MOVE destination` trước khi ghi đích đầu tiên. Với EN tắt, MOVE giữ nguyên đích. Giữ cách xử lý cũ khi tắt strictSymbols hoặc khi nguồn có kiểu khác. Đây là quy tắc mô phỏng ngoại tuyến, chưa xác nhận khả năng biên dịch trên Siemens.
+
 ## CW · SEL S5Time
 
 Khi strictSymbols và EN cùng bật, SEL S5Time yêu cầu nguồn được G chọn đã khởi tạo và đích ghi được, cả hai cùng kiểu S5Time. Hằng có thể mang kiểu qua XML hoặc tiền tố S5T# hay S5TIME#. Nếu có cả hai thì kiểu phải khớp. Mô phỏng lưu mili giây và chỉ nhận giá trị bằng 0 đến 999 lần một đơn vị 10, 100, 1.000 hoặc 10.000 mili giây. Ví dụ 10.000 ms hợp lệ với 100 nhịp 100 ms, còn 10.010 ms gây lỗi đầu vào do không có cách biểu diễn chính xác.
