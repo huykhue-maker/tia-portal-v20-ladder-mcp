@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R63 · CU · SEL String, Char và WChar
+
+[Bộ thử](tests/selection_text.js) tạo XML V16 và V20. CT bỏ sót 384 ca khi chỉ theo dõi cuộn Healthy. Trong đó có 288 đích không hợp lệ gồm Bool, Int, Time, biến văn bản khác loại, hằng và lát byte. Còn 96 ca chọn nguồn khác loại, hằng Bool hoặc biến chưa gán. CU bác đủ 384 ca và giữ 276 đối chứng, gồm đầu vào không được chọn bị lỗi, EN tắt và chế độ không bật strictSymbols.
+
+Kiểm riêng 3.456 chuỗi tám vòng quét trên hai phiên bản và ba kiểu. Với String, ghép đủ 36 cặp từ `001`, chuỗi rỗng, `true`, `T#1s`, ` 1` và `<ok>`. Với Char và WChar, ghép 36 cặp từ 0, 1, dấu cách, A, a và dấu hỏi. Mỗi cặp thử đủ 16 tổ hợp G cho bốn vòng bật EN, sau mỗi vòng tắt EN và đảo G để kiểm giá trị được giữ lại. Đạt cả 3.456 chuỗi.
+
+Linux, Node 24.22.3, đạt 125 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README, hai ví dụ inspection và typed-inspection cùng sáu bài benchmark reference đều đạt. Chưa thử trên Siemens.
+
 ## R62 · CT · SEL Real và LReal
 
 [Bộ thử](tests/selection_real.js) tạo XML V16 và V20. CS bỏ sót 224 ca khi chỉ kiểm cuộn Healthy. Có 160 ca đích sai gồm Bool, Int, Time, hằng và lát byte. Còn 64 ca chọn đầu vào Bool, Time, biến chưa gán hoặc lát thiếu giá trị gốc. CT chặn đủ 224 ca và giữ 192 đối chứng, gồm cả lúc dữ liệu thiếu nằm ở đầu vào không được chọn. Kiểm thêm vòng quét kế khi tắt EN và đảo G.

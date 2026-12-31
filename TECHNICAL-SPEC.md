@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CU · SEL văn bản
+
+Khi bật strictSymbols và EN, SEL String, Char và WChar chỉ đọc biến do G chọn. Biến này phải có giá trị chuỗi và cùng loại văn bản với SEL. Đích phải là biến cùng loại, có thể ghi lần đầu khi chưa khởi tạo. Không tự đổi Char sang String hoặc ngược lại. Lỗi `invalid SEL IN0` hoặc `invalid SEL IN1` chỉ đầu vào không hợp lệ. Đích sai kiểu, hằng hoặc lát gây lỗi `invalid SEL destination` trước khi ghi.
+
+Khi EN tắt, đích giữ nguyên. Chế độ không bật strictSymbols giữ cách xử lý cũ. Mô hình sao chép chính xác chuỗi JavaScript, gồm khoảng trắng, số 0 ở đầu và chuỗi rỗng. String[8] và String[12] cùng được xem là String. Chưa kiểm độ dài, cách đệm, cắt chuỗi, mã hóa PLC hay hằng văn bản. Chưa đối chiếu Siemens.
+
 ## CT · SEL Real và LReal
 
 Trong strictSymbols, khi EN bật, SEL Real và LReal chỉ đọc đầu vào do G chọn. Cho phép số hữu hạn từ Real, LReal, nhóm số nguyên, chuỗi bit và hằng số. Lát cần giá trị gốc đã khởi tạo. Nếu chọn Bool, thời lượng hoặc biến chưa gán, báo lỗi ở IN0 hoặc IN1. Đích phải là biến Real hoặc LReal, có thể ghi lần đầu dù chưa khởi tạo. Đích là hằng, lát hoặc biến khác kiểu đều gây lỗi `invalid SEL destination` trước khi ghi.

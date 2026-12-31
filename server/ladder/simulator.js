@@ -91,7 +91,8 @@ function litValue(op) {
   }
   const n = Number(v); return Number.isNaN(n) ? v : n;
 }
-const isText = type => /^(W?String|W?Char)(?:\[|$)/i.test(type);
+const textKind = type => /^(W?String|W?Char)(?:\[|$)/i.exec(type)?.[1].toLowerCase();
+const isText = type => textKind(type) !== undefined;
 
 function boolStart(value) {
   const token = /^(?:BOOL#)?(TRUE|FALSE|1|0)$/i.exec(value);
@@ -598,6 +599,19 @@ class Simulator {
             }
             if (a.dst.k === 'lit' || !/^L?Real$/i.test(resolve(a.dst))) {
               throw new Error('invalid SEL destination: expected writable Real or LReal');
+            }
+            this.write(a.dst, value, f);
+          } else if (this.strictProject && isText(type)) {
+            const resolve = this.program.blocks[f.name].resolveType;
+            const kind = textKind(type);
+            // Text stays exact. Do not coerce a number or a missing input into a code.
+            const value = selected.k !== 'lit' && textKind(resolve(selected)) === kind
+              ? this.read(selected, f) : undefined;
+            if (typeof value !== 'string') {
+              throw new Error('invalid SEL IN' + index + ': expected initialized ' + type);
+            }
+            if (a.dst.k === 'lit' || textKind(resolve(a.dst)) !== kind) {
+              throw new Error('invalid SEL destination: expected writable ' + type);
             }
             this.write(a.dst, value, f);
           } else {

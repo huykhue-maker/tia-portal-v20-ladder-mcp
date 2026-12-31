@@ -145,6 +145,7 @@ async function main() {
   await test('Validate only the selected integer operand of enabled SEL', require('./selection_input'));
   await test('Check writable destinations and range for enabled integer SEL in strict projects', require('./selection_destination'));
   await test('Check enabled Real and LReal SEL destination and selected input in strict projects', require('./selection_real'));
+  await test('Check enabled text SEL destination and selected input in strict projects', require('./selection_text'));
   await test('Check enabled Bool SEL destination and selected input in strict projects', require('./selection_bool'));
   await test('Validate direct SEL gate G in enabled strict projects', require('./selection_gate'));
   await test('Validate contacts and edge memory inside strict SEL gates', require('./selection_contacts'));

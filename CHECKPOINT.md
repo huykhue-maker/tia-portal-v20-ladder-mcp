@@ -196,3 +196,7 @@ Từ CR a623ca8 đã xác minh trên GitHub, `node tests/selection_destination.j
 ## CT · R62 · 31/12/2026
 
 Từ CS f181271 đã xác minh trên GitHub, `node tests/selection_real.js` tái hiện 224 ca nhận sai đích hoặc nguồn SEL Real và LReal. CT đạt 416/416 ca, 124 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CU · R63 · 31/12/2026
+
+Từ CT 8d50d2b đã xác minh trên GitHub, `node tests/selection_text.js` tái hiện 384 ca nhận sai đích hoặc nguồn SEL String, Char và WChar. CU đạt 660/660 ca, 125 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
