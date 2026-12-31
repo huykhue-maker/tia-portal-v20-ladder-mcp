@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R67 · CY
+
+Kế thừa [CX](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/46b4a29a92fb84955b9372e6ec04c9cd9434c958) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CY kiểm nguồn Int và mọi đích MOVE khi strictSymbols và EN cùng bật. Chạy `node tests/move_int.js`, `node tests/move_bool.js`, `node tests/selection_destination.js`, `node tests/slice_signed.js`, `node tests/v3_arrays.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.
+
+Tiếp theo kiểm MOVE nguồn Real và LReal. Trên V16 và V20 dùng hai mạng `NO(#En) => MOVE(#X, #Dest)` và `NO(#En) => COIL(#Healthy)` với En, Healthy kiểu Bool. Thử riêng từng kiểu nguồn X, mỗi kiểu dùng 36 cặp có thứ tự từ −1,5, −1, 0, 0,25, 1 và 1024,5. Với mỗi giá trị, bật En một vòng rồi tắt một vòng và đổi X thành 99. Khi chỉ kiểm Healthy theo En, strictSymbols cho qua 576 chuỗi dù Dest là Bool, String, Time hoặc Int. Với Dest là Real hoặc LReal, 288 đối chứng sao chép đúng và giữ giá trị khi En tắt. Chưa thử trên Siemens.
+
 ## MCP TIA Portal · ASTRA 2 R66 · CX
 
 Kế thừa [CW](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/b5e3366d1937af270fefa6d8d8c1426c9c4e7bae) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. CX kiểm nguồn Bool và mọi đích MOVE khi strictSymbols và EN cùng bật. Chạy `node tests/move_bool.js`, `node tests/selection_bool.js`, `node tests/slice_signed.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`.

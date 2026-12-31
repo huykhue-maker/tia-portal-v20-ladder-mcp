@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CY · MOVE nguồn Int
+
+Khi bật strictSymbols và EN, MOVE yêu cầu nguồn Int đã khởi tạo, nguyên và trong khoảng −32768 đến 32767. Áp dụng cho biến Int, hằng khai báo Int và hằng có tiền tố INT# khi XML bỏ kiểu. Không tự gán kiểu Int cho hằng thiếu cả kiểu lẫn tiền tố. Nguồn sai gây lỗi `invalid MOVE integer input`.
+
+Trước khi ghi, kiểm từng đích theo quy tắc đích nguyên của SEL. Giá trị phải nằm trong miền của từng đích. Ghi vào lát cắt cần giá trị nền nguyên đã khởi tạo. Ví dụ 255 có thể ghi vào một Byte, còn 256 bị chặn. Đích là hằng, khác kiểu nguyên hoặc ngoài miền đều gây lỗi `invalid MOVE destination`. EN tắt giữ đích, strictSymbols tắt giữ xử lý cũ. Quy tắc này áp dụng cho mô phỏng ngoại tuyến, chưa xác nhận chuyển kiểu trên Siemens.
+
 ## CX · MOVE nguồn Bool
 
 Khi bật strictSymbols và EN, MOVE đọc một lần giá trị nguồn Bool đã khởi tạo. Hằng Bool nhận TRUE, FALSE, 1 hoặc 0 với tiền tố BOOL# tùy chọn. Khi XML không khai báo kiểu hằng, chỉ nhận diện nguồn Bool qua TRUE, FALSE hoặc tiền tố BOOL#. Nguồn Bool không hợp lệ gây lỗi `invalid MOVE input`.

@@ -577,12 +577,20 @@ class Simulator {
       case 'move': {
         if (rlo) {
           const src = a.src;
-          const bit = this.strictProject && (src.k === 'lit'
-            ? /^Bool$/i.test(src.type) || (src.type === 'auto' && /^(BOOL#|TRUE$|FALSE$)/i.test(src.value))
-            : /^Bool$/i.test(this.program.blocks[f.name].resolveType(src)));
-          const value = bit ? this.conditionBit(src, f, 'MOVE input') : this.read(src, f);
-          // Check all outputs before writing the first one. A slice needs its backing word.
-          if (bit) for (const d of a.dst) this.checkBitDestination(d, f, 'MOVE destination', d.slice);
+          const type = this.strictProject &&
+            (src.k === 'lit' ? src.type : this.program.blocks[f.name].resolveType(src));
+          const auto = src.k === 'lit' && type === 'auto';
+          // Validate all destinations before the first write, including slices.
+          let value;
+          if (/^Bool$/i.test(type) || (auto && /^(BOOL#|TRUE$|FALSE$)/i.test(src.value))) {
+            value = this.conditionBit(src, f, 'MOVE input');
+            for (const d of a.dst) this.checkBitDestination(d, f, 'MOVE destination', d.slice);
+          } else if (/^Int$/i.test(type) || (auto && /^INT#/i.test(src.value))) {
+            value = this.integerInput(src, f, 'Int', 'MOVE', 'integer');
+            for (const d of a.dst) this.checkIntegerDestination(d, f, 'MOVE destination', value);
+          } else {
+            value = this.read(src, f);
+          }
           for (const d of a.dst) this.write(d, value === undefined ? 0 : value, f);
         }
         return this.next(a, rlo, f);

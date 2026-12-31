@@ -149,6 +149,7 @@ async function main() {
   await test('Check S5Time SEL types and exact tick counts in strict projects', require('./selection_s5time'));
   await test('Check enabled text SEL destination and selected input in strict projects', require('./selection_text'));
   await test('Validate enabled Bool MOVE input and every destination in strict projects', require('./move_bool'));
+  await test('Validate enabled Int MOVE input and every destination in strict projects', require('./move_int'));
   await test('Check enabled Bool SEL destination and selected input in strict projects', require('./selection_bool'));
   await test('Validate direct SEL gate G in enabled strict projects', require('./selection_gate'));
   await test('Validate contacts and edge memory inside strict SEL gates', require('./selection_contacts'));

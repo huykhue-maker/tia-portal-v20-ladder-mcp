@@ -212,3 +212,7 @@ Từ CV ab46d13 đã xác minh trên GitHub, `node tests/selection_s5time.js` t�
 ## CX · R66 · 31/12/2026
 
 Từ CW b5e3366 đã xác minh trên GitHub, `node tests/move_bool.js` tái hiện 114 ca MOVE nguồn Bool bị bỏ sót. CX đạt 158/158 ca, 128 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CY · R67 · 31/12/2026
+
+Từ CX 46b4a29 đã xác minh trên GitHub, `node tests/move_int.js` tái hiện 242 ca MOVE nguồn Int bị bỏ sót và hai ca hằng INT#-1 sai giá trị. CY đạt 336/336 ca, 129 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

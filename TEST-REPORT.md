@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R67 · CY · MOVE nguồn Int
+
+[Bộ thử](tests/move_int.js) tạo XML V16 và V20. Trên CX, với En bật và X kiểu Int, 216 chuỗi hai giá trị qua đích Bool, Time hoặc String vẫn đạt khi chỉ kiểm Healthy. Thử 36 cặp từ −32768, −1, 0, 1, 2 và 32767 trên từng đích và từng phiên bản. Mỗi giá trị được giữ thêm một vòng tắt En với X đổi thành 99. CX còn bỏ sót 26 ca về nguồn, đích thứ hai, đích là hằng, miền đích hoặc lát cắt. Hai ca XML thiếu kiểu của hằng INT#-1 lưu chuỗi thay vì số −1.
+
+CY chặn cả 242 ca sai, sửa hai ca hằng có tiền tố và giữ 92 đối chứng. Kiểm riêng bằng `MOVE(#X, #Dest, #Echo)` qua toàn miền Int với hai đích Int và DInt. Chia thành nhóm 256 số liên tiếp, sau mỗi nhóm tắt En một vòng và đảo mọi bit của X. Đạt 131.072 lượt sao chép và 512 lượt giữ trên hai phiên bản.
+
+Linux, Node 24.22.3, đạt 129 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README, hai ví dụ inspection và typed-inspection cùng sáu bài benchmark reference đều đạt. Chưa thử trên Siemens.
+
 ## R66 · CX · MOVE nguồn Bool
 
 [Bộ thử](tests/move_bool.js) tạo XML V16 và V20. Ví dụ `NO(#En) => MOVE(#X, #Dest)` với En và X bằng TRUE, Dest kiểu Int và mạng thứ hai sao chép En vào Healthy. CW cho qua ngay vòng đầu khi chỉ kiểm Healthy. CX trả lỗi đích. Với Dest kiểu Bool, vòng đầu ghi TRUE và vòng tiếp theo giữ TRUE khi cả En và X chuyển thành FALSE.
