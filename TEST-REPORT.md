@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R59 · CQ · Đích QU, QD và Q
+
+[Bộ thử](tests/box_bit_outputs.js) tạo XML V16 và V20 cho CTU, CTD, CTUD và bốn bộ định thời TON, TONR, TOF, TP. Khi chỉ kiểm CV hoặc ET, CP bỏ sót 96 ca đích Real, Int hoặc Time của bộ đếm, 48 ca tương tự của bộ định thời và 96 ca hằng, lát byte hoặc lát bit thiếu giá trị gốc. CQ bác cả 240 ca. Đạt 144 đối chứng gồm biến Bool, lát bit đã khởi tạo và chế độ không nghiêm ngặt.
+
+Kiểm riêng CTUD với PV bằng 1. Ghi QU và QD vào hai bit i và 15 − i cùng một Word. Thử i từ 0 đến 15, bốn giá trị đầu 0, 0xAAAA, 0x5555 và 65535 trên cả hai phiên bản. Đạt 128 chuỗi bốn vòng quét với CV lần lượt bằng 0, 1, 1, 0. Các bit khác giữ nguyên.
+
+Linux, Node 24.22.3, đạt 121 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Kiểm README đạt. Chưa thử trên Siemens.
+
 ## R58 · CP · Đích CV của bộ đếm
 
 [Bộ thử](tests/counter_values.js) tạo XML V16 và V20 cho CTU, CTD và CTUD với En tắt hoặc bật. CO nhận sai 72 ca Real, LReal hoặc Time, 48 ca Bool, hằng, lát bit hoặc lát byte chưa khởi tạo và 16 ca CTD nạp giá trị vượt miền đích. CP bác đủ 136 ca. Đạt 68 đối chứng gồm cả biến nguyên, lát byte đã khởi tạo và chế độ không nghiêm ngặt.

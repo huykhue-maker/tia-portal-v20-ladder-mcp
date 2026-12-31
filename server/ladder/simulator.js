@@ -491,6 +491,14 @@ class Simulator {
     }
   }
 
+  writeBoxBit(a, pin, value, f) {
+    const output = a.params[pin];
+    if (!output) return;
+    const dst = output.op;
+    if (this.strictProject) this.checkBitDestination(dst, f, a.name + ' ' + pin, dst.slice);
+    this.write(dst, value, f);
+  }
+
   // ---------------------------------------------------------------- execution
   flow(fl, inSig, f) {
     const rlo = fl.cond ? this.cond(fl.cond, inSig, f) : inSig;
@@ -946,7 +954,7 @@ class Simulator {
         }
         this.write(dst, t.et, f);
       }
-      if (a.params.Q) this.write(a.params.Q.op, t.q, f);
+      this.writeBoxBit(a, 'Q', t.q, f);
       return this.next(a, t.q, f);
     }
     let c = st.counters.get(key);
@@ -991,8 +999,8 @@ class Simulator {
       }
       this.write(dst, c.cv, f);
     }
-    if (a.params.QU) this.write(a.params.QU.op, c.qu, f);
-    if (a.params.QD) this.write(a.params.QD.op, c.qd, f);
+    this.writeBoxBit(a, 'QU', c.qu, f);
+    this.writeBoxBit(a, 'QD', c.qd, f);
     return this.next(a, a.name === 'CTD' ? c.qd : c.qu, f);
   }
   // The decoded interface stays fixed for this simulator. Never cache values,

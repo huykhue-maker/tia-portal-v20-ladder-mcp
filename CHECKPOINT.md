@@ -180,3 +180,7 @@ Từ CN c64fdce đã xác minh trên GitHub, `node tests/timer_elapsed.js` tái 
 ## CP · R58 · 31/12/2026
 
 Từ CO 09b504f đã xác minh trên GitHub, `node tests/counter_values.js` tái hiện 136 ca nhận sai CV. CP đạt 204/204 ca, 120 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## CQ · R59 · 31/12/2026
+
+Từ CP a4f9f0a đã xác minh trên GitHub, `node tests/box_bit_outputs.js` tái hiện 240 ca nhận sai đích QU, QD và Q. CQ đạt 384/384 ca, 121 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

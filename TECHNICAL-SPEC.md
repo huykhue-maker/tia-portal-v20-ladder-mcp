@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## CQ · Đầu ra Bool của bộ đếm và bộ định thời
+
+Trong strictSymbols, kiểm kiểu đích tại mỗi lần ghi QU hoặc QD của bộ đếm và Q của bộ định thời, kể cả khi đầu vào tắt. Cho phép ghi vào biến Bool nguyên vẹn chưa gán hoặc lát bit có dữ liệu gốc đã khởi tạo. Từ chối hằng, biến sai kiểu và lát bit thiếu dữ liệu gốc. Lỗi nêu tên lệnh và chân.
+
+Giữ quy tắc tính giá trị, nhánh logic nối tiếp, chân bỏ trống và chế độ không nghiêm ngặt. Đầu ra Q thay thế của CTU hoặc CTD trong XML tiếp tục dùng ánh xạ QU hoặc QD của bộ đọc mô phỏng. Chưa xác nhận trên Siemens.
+
 ## CP · Đầu ra giá trị đếm
 
 Trong strictSymbols, mỗi lần CTU, CTD hoặc CTUD ghi CV, đích phải là biến số nguyên hoặc chuỗi bit được mô phỏng hỗ trợ và chứa được giá trị đếm hiện tại. Ví dụ bộ đếm Int có thể ghi 127 vào SInt nhưng khi tăng lên 128 sẽ báo lỗi trước khi ghi. Giá trị âm không ghi được vào đích không dấu. Đích 64 bit vẫn giới hạn ở số nguyên an toàn của Number.
