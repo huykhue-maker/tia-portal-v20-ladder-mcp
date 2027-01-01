@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R87 · DS · Kiểu Bool ở đầu vào CALL
+
+Trên XML V16 và V20 tự tạo theo [bàn giao DR](HANDOVER.md), FC_Copy chỉ bật Q và không đọc A. DR bỏ lọt 36 ca truyền Int vào chân Bool. DS chặn đủ 36. Cả hai phiên bản đạt 4 ca đối chứng với false và true.
+
+Chạy `node tests/call_bool_input.js`. [Bộ thử](tests/call_bool_input.js) kết hợp hai phiên bản XML, FC và FB, Input và InOut, biến đơn và phần tử mảng. Với 21 giá trị Int từ −10 đến 10, DR bỏ lọt 336 ca, DS chặn đủ 336. Cả hai đạt 416 đối chứng gồm 32 ca truyền Bool khi EN bật, 368 ca tắt EN và 16 ca tắt strictSymbols.
+
+DS còn đạt 32 lần kiểm trạng thái khi bật lại EN với Int hoặc Bool chưa khởi tạo, 8 lần kiểm vùng nhớ FB sau một lần gọi hợp lệ và 10 ca toán hạng gồm hằng, biến, bit trong từ nhớ và tiếp điểm. Lần chạy đầu phát hiện mẫu kiểm tra sản phẩm bỏ trống Enabled trong ca vô hiệu hóa. Đã đặt Enabled bằng 0 trong [mẫu](examples/inspection/suite.json) và khởi tạo cả Present lẫn Enabled bằng false ở [phép kiểm nơi ghi](tests/scan_checks.js).
+
+Trên Linux với Node 24.22.3, `node server/tia_profile.js --check-readme` đạt. Chạy `npm --offline run test:offline` đạt 147 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chưa thử trên Siemens.
+
 ## R86 · DR · Miền số nguyên ở đầu vào CALL
 
 Trên XML V16 và V20 tự tạo theo [bàn giao DQ](HANDOVER.md), FC_Copy chỉ bật Q và không đọc A. Khi truyền Int vào chân SInt, DQ bỏ lọt 36 ca ngoài miền và DR chặn đủ 36. Cả hai bản đều đạt 36 đối chứng trong miền.

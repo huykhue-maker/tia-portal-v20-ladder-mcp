@@ -292,3 +292,7 @@ Từ DP c570ec8 đã đối chiếu với PR nháp #5, tái hiện 288 lần CAL
 ## DR · R86 · 01/01/2027 giờ Việt Nam
 
 Từ DQ de48217 đã đối chiếu với PR nháp #5, tái hiện 288 lần CALL nhận số nguyên vượt miền SInt. DR đạt 1.168/1.168 ca chính, 24 lần kiểm trạng thái và 9 ca kiểm toán hạng trong `node tests/call_integer_input.js`. Đạt 146 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DS · R87 · 02/01/2027 giờ Việt Nam
+
+Từ DR 6a148d2 đã đối chiếu với PR nháp #5, tái hiện 336 lần CALL nhận Int ở chân Bool. DS đạt 752/752 ca chính, 40 lần kiểm trạng thái và 10 ca kiểm toán hạng trong `node tests/call_bool_input.js`. Đạt 147 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

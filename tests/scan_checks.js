@@ -45,7 +45,8 @@ async function projectChecks(withMcpServer) {
   ]);
   assert.equal(retained.cases[0].result.expects[1].lastWrite, null);
   const caller = runProject(path.resolve(__dirname, '../examples/inspection/suite.json'), {
-    manifest: { ...suite([{ run: 1, expectEachScan: { '#Ready': true } }]), entry: 'FB_Inspection' },
+    manifest: { ...suite([{ set: { '#Present': false, '#Enabled': false }, run: 1,
+      expectEachScan: { '#Ready': true } }]), entry: 'FB_Inspection' },
   });
   assert.deepEqual(caller.cases[0].result.expects[0].lastWrite, { block: 'FB_Inspection', network: 2 });
   assert.equal(run(xml, [{ run: 1, expectEachScan: { '#Q': false } }]).ok, true);

@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DS · Chân Bool khi truyền vào CALL
+
+Khi strictSymbols và EN cùng bật, CALL kiểm mỗi chân Input và InOut khai báo Bool theo quy tắc của `paramBool`. Biến phải có kiểu Bool và đã khởi tạo. Mô phỏng chấp nhận true, false và giá trị 0 hoặc 1 lưu trong biến Bool. Biến Int chứa 0 hoặc 1 vẫn sai kiểu. Hằng và điều kiện dùng chung quy tắc với chân điều khiển của SEL. Khi đọc một bit trong từ nhớ, từ nền phải có sẵn.
+
+Mỗi lần gọi đều đọc lại dữ liệu theo chỉ số hiện tại. Nếu một chân sai, lỗi nêu tên khối con, chân và mạng gọi. Mô phỏng chưa tạo vùng nhớ FB mới, chưa cập nhật các chân đã lưu, chưa chạy FC hoặc FB và chưa ghi trả cho khối gọi. Nhánh tắt bỏ qua phép kiểm. Khi tắt strictSymbols, CALL giữ cách đọc cũ. DS chưa kiểm kiểu đích cho chân chỉ ghi Output kiểu Bool.
+
 ## DR · Miền số nguyên khi truyền vào CALL
 
 Khi strictSymbols và EN cùng bật, trước mỗi lần gọi FC hoặc FB, mô phỏng đọc lại từng chân Input và InOut theo chỉ số hiện tại. Với chân thuộc bảng miền số nguyên của MOVE, nguồn phải có kiểu nguyên và giá trị đã khởi tạo. Giá trị phải là số nguyên an toàn của JavaScript, nằm trong miền của cả nguồn và chân nhận. Hằng số được kiểm theo kiểu và cơ số. Khi đọc một phần của từ nhớ, giá trị nền phải có sẵn.

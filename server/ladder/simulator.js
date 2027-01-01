@@ -1177,7 +1177,7 @@ class Simulator {
       const formal = O.local([pin || input || name]);
       const localKey = O.text(formal);
       let capacity = Infinity;
-      let integerType, sourceType;
+      let integerType, sourceType, boolPin;
       if (this.strictProject) {
         // InOut shares the same two declarations on entry and return.
         const actual = arg.v !== 'op' ? 'Bool' : arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
@@ -1194,6 +1194,7 @@ class Simulator {
             ': expected ' + (writable ? 'writable ' : '') + declared);
         }
         capacity = Math.min(stringCapacity(actual), stringCapacity(declared));
+        if (input && /^Bool$/i.test(declared)) boolPin = 'CALL ' + action.name + '.' + input;
         const type = arithmeticType(declared);
         if (Object.hasOwn(START_RANGES, type)) {
           integerType = type;
@@ -1202,7 +1203,7 @@ class Simulator {
         }
       }
       if (!pin || input) {
-        plan.reads.push({ key: localKey, arg, input: input || name, capacity, integerType, sourceType });
+        plan.reads.push({ key: localKey, arg, input: input || name, capacity, integerType, sourceType, boolPin });
       }
       if (pin && arg.v === 'op') {
         // Store positions so checks use this scan's resolved destinations.
@@ -1221,7 +1222,8 @@ class Simulator {
     if (!callee) throw new Error('missing CALL target ' + a.name);
     const plan = this.callPlan(a, callee, this.program.blocks[f.name]);
     // Snapshot all inputs before allocating or mutating the callee's frame.
-    const values = plan.reads.map(({ arg, input, capacity, integerType, sourceType }) => {
+    const values = plan.reads.map(({ arg, input, capacity, integerType, sourceType, boolPin }) => {
+      if (boolPin) return this.paramBool(arg, f, boolPin + ' at ' + this.currentNetwork.block + ' NW' + this.currentNetwork.network);
       if (integerType) {
         const range = Object.hasOwn(START_RANGES, sourceType) && START_RANGES[sourceType];
         const [min, max] = START_RANGES[integerType];
