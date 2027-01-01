@@ -527,8 +527,26 @@ class Simulator {
   }
 
   checkTextDestination(dst, f, pin, type) {
-    if (dst.k === 'lit' || textKind(this.program.blocks[f.name].resolveType(dst)) !== textKind(type)) {
+    const target = dst.k === 'lit' ? undefined : this.program.blocks[f.name].resolveType(dst);
+    if (!target || textKind(target) !== textKind(type)) {
       throw new Error('invalid ' + pin + ': expected writable ' + type);
+    }
+    return target;
+  }
+
+  checkMoveTextDestinations(destinations, f, type, value) {
+    let capacity = Infinity;
+    for (const dst of destinations) {
+      const target = this.checkTextDestination(dst, f, 'MOVE destination', type);
+      const bound = /^String\[\s*(\d+)\s*\]$/i.exec(target);
+      if (bound) capacity = Math.min(capacity, Number(bound[1]));
+    }
+    // Count Unicode code points once, without allocating a second copy of the text.
+    // This simulator rule makes no assumptions about PLC byte encoding.
+    if (value.length <= capacity) return;
+    let count = 0;
+    for (const _ of value) {
+      if (++count > capacity) throw new Error('invalid MOVE destination: String capacity exceeded (' + capacity + ')');
     }
   }
 
@@ -656,7 +674,7 @@ class Simulator {
             for (const d of a.dst) this.checkDurationDestination(d, f, 'MOVE destination', source, value);
           } else if (isText(type) || (auto && /^W?(?:STRING|CHAR)#/i.test(src.value))) {
             value = this.textInput(src, f, 'MOVE text input', type);
-            for (const d of a.dst) this.checkTextDestination(d, f, 'MOVE destination', type);
+            this.checkMoveTextDestinations(a.dst, f, type, value);
           } else {
             value = this.read(src, f);
           }

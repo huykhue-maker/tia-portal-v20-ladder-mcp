@@ -149,6 +149,7 @@ async function main() {
   await test('Check S5Time SEL types and exact tick counts in strict projects', require('./selection_s5time'));
   await test('Check enabled text SEL destination and selected input in strict projects', require('./selection_text'));
   await test('Validate enabled text MOVE input and every destination in strict projects', require('./move_text'));
+  await test('Check strict MOVE String capacities before writing any destination', require('./move_capacity'));
   await test('Validate enabled Bool MOVE input and every destination in strict projects', require('./move_bool'));
   await test('Validate enabled integer and word MOVE inputs and every destination in strict projects', require('./move_int'));
   await test('Validate enabled Real and LReal MOVE inputs and all destinations in strict projects', require('./move_real'));

@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DE · Sức chứa của đích MOVE
+
+Với strictSymbols và EN cùng bật, MOVE kiểm từng biến đích rồi so độ dài giá trị nguồn với giới hạn nhỏ nhất trong các đích `String[n]`. Mô phỏng đếm điểm mã Unicode, giữ nguyên khoảng trắng và không chuẩn hóa chuỗi. Ví dụ `Á😀` vừa `String[2]`, còn `001` vượt giới hạn. Khi quá dài, lệnh báo `invalid MOVE destination` trước khi ghi bất kỳ đích nào. Không cắt chuỗi.
+
+Chỉ áp dụng giới hạn khi đích khai báo n bằng chữ số thập phân. Giữ nguyên cách xử lý String không ghi độ dài, Char, WChar, SEL, EN tắt và strictSymbols tắt. Chưa kiểm sức chứa của biến nguồn. Đây là quy ước thử ngoại tuyến. Chưa mô phỏng bảng mã, số byte hay cách PLC xử lý tràn.
+
 ## DD · MOVE nguồn văn bản
 
 Khi strictSymbols và EN cùng bật, MOVE yêu cầu biến nguồn String, Char hoặc WChar đã có giá trị chuỗi. Dùng chung quy tắc với SEL. Giữ nguyên chuỗi rỗng, chữ hoa và thường, khoảng trắng và số 0 đầu. Nguồn chưa khởi tạo hoặc hằng XML có kiểu văn bản gây lỗi `invalid MOVE text input`. Khi thiếu ConstantType, tiền tố STRING#, CHAR# hay WCHAR# cũng bị từ chối.

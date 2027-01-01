@@ -236,3 +236,7 @@ Từ DB e1bce87 đã xác minh trên GitHub, tái hiện 608 chuỗi MOVE bị b
 ## DD · R72 · 01/01/2027 giờ Việt Nam
 
 Từ DC 3d46927 đã xác minh trên GitHub, tái hiện 690 ca MOVE văn bản bị bỏ sót. DD đạt 974/974 ca trong `node tests/move_text.js`, 132 nhóm ngoại tuyến đạt, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DE · R73 · 01/01/2027 giờ Việt Nam
+
+Từ DD d0628f8 đã xác minh trên GitHub, tái hiện 40 ca MOVE vượt giới hạn String[n] bị bỏ sót. DE đạt 70/70 ca trong `node tests/move_capacity.js`, kiểm thêm bộ nhớ sau lỗi. Đạt 133 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

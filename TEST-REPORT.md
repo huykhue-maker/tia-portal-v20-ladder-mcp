@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R73 · DE · Đích MOVE kiểu String[n]
+
+Chạy `node tests/move_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/move_capacity.js) dùng `MOVE(#X, #Echo, #Dest)` với X và Echo kiểu String[8], Dest từ String[1] đến String[3], X chứa 0 đến 8 chữ A. DD cho qua 36 ca vượt sức chứa và sao chép đúng 18 ca đủ chỗ. Đảo thứ tự đích và thử thêm số 0 đầu, khoảng trắng, Unicode, đích String không ghi độ dài, EN tắt và strictSymbols tắt. Trong cả bộ, DD bỏ sót 40 ca. DE chặn đủ 40 và giữ 30 đối chứng. Khi đích thứ hai quá ngắn, kiểm trực tiếp bộ nhớ mô phỏng sau lỗi cho thấy cả hai đích giữ giá trị cũ.
+
+Kiểm độc lập trên hai phiên bản với 64 cặp giới hạn của Echo và Dest từ 1 đến 8, X chứa 0 đến 8 chữ A hoặc 0 đến 8 ký tự 😀. Bật EN một vòng, sau đó tắt EN và đổi X thành E. Đạt 1072 ca sao chép và giữ nguyên cả hai đích, chặn 1232 ca vượt ít nhất một giới hạn.
+
+Trên Linux, Node 24.22.3, kiểm README và chạy lại các bộ MOVE văn bản, SEL văn bản và v3_text. Chạy `npm run test:offline` đạt 133 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa đối chiếu thiết bị Siemens.
+
 ## R72 · DD · MOVE nguồn văn bản
 
 Chạy `node tests/move_text.js`. Trên cả XML V16 và V20, [bộ thử](tests/move_text.js) dùng ba kiểu nguồn String, Char, WChar và 36 cặp có thứ tự từ các ký tự 0, 1, A, B, C, D. Bật En một vòng cho từng giá trị rồi tắt một vòng và đổi X thành E. Khi chỉ kiểm Healthy ở mạng thứ hai, DC bỏ sót 648 ca sai kiểu đích Bool, Int hoặc Time. Thêm các ca hai đích, lát cắt, hằng, nguồn chưa khởi tạo và đối chứng. DC bỏ sót tổng cộng 690 ca. DD chặn đủ 690 và giữ 284 đối chứng.

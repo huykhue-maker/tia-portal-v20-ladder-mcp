@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R73 · DE
+
+Kế thừa [DD](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/d0628f8d2b9968deb44230a20240bf227c359662) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. DE kiểm sức chứa của từng đích MOVE kiểu String[n] theo số điểm mã Unicode. Chạy `node tests/move_capacity.js`, `node tests/move_text.js`, `node tests/selection_text.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm đích SEL kiểu String[n] với strictSymbols. Trên XML V16 và V20 dùng `NO(#En) => SEL(#G, #X, #B, #Dest, String)`, X và B kiểu String[8], Dest từ String[1] đến String[8]. Cho X và B cùng chứa 0 đến 8 chữ A khi G tắt hoặc 0 đến 8 ký tự 😀 khi G bật. Bật En một vòng rồi tắt En và đổi X, B. SEL cho qua 112 ca vượt sức chứa, 176 đối chứng đủ chỗ giữ đúng giá trị. Khi sửa cần kiểm thêm trường hợp chỉ nhánh không được chọn quá dài.
+
 ## MCP TIA Portal · ASTRA 2 R72 · DD
 
 Kế thừa [DC](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/3d46927342b651d12cce35ae225ae6314144346f) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. DD kiểm biến nguồn và mọi đích MOVE cho String, Char, WChar khi strictSymbols và EN cùng bật. Chạy `node tests/move_text.js`, `node tests/selection_text.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
