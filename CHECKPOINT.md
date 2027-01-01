@@ -284,3 +284,7 @@ Từ DN c3ac752 đã xác minh trên GitHub, tái hiện 1.296 lần CALL bỏ l
 ## DP · R84 · 01/01/2027 giờ Việt Nam
 
 Từ DO 3a52913 đã xác minh trên GitHub, tái hiện 800 lần CALL cho phép chân Output không phải văn bản ghi vào biến văn bản. DP đạt 4.128/4.128 ca và 48 ca kiểm trạng thái sau lỗi trong `node tests/call_text_destination.js`. Đạt 144 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DQ · R85 · 01/01/2027 giờ Việt Nam
+
+Từ DP c570ec8 đã đối chiếu với PR nháp #5, tái hiện 288 lần CALL ghi số nguyên vượt miền SInt. DQ đạt 1.168/1.168 ca và 16 ca kiểm trạng thái sau lỗi trong `node tests/call_integer_destination.js`. Đạt 145 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

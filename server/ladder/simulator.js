@@ -581,7 +581,7 @@ class Simulator {
   checkIntegerDestination(dst, f, pin, value) {
     const target = dst && dst.k !== 'lit' && C.dataType(this.program.blocks[f.name].resolveType(dst));
     const range = Object.hasOwn(START_RANGES, target) && START_RANGES[target];
-    if (!range || value < range[0] || value > range[1]) {
+    if (!range || !Number.isSafeInteger(value) || value < range[0] || value > range[1]) {
       throw new Error('invalid ' + pin + ': expected writable integer in range at ' +
         this.currentNetwork.block + ' NW' + this.currentNetwork.network);
     }
@@ -1177,6 +1177,7 @@ class Simulator {
       const formal = O.local([pin || input || name]);
       const localKey = O.text(formal);
       let capacity = Infinity;
+      let integer = false;
       if (this.strictProject) {
         // InOut shares the same two declarations on entry and return.
         const actual = arg.v !== 'op' ? 'Bool' : arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
@@ -1193,13 +1194,15 @@ class Simulator {
             ': expected ' + (writable ? 'writable ' : '') + declared);
         }
         capacity = Math.min(stringCapacity(actual), stringCapacity(declared));
+        integer = Object.hasOwn(START_RANGES, arithmeticType(declared));
       }
       if (!pin || input) {
         plan.reads.push({ key: localKey, arg, input: input || name, capacity });
       }
       if (pin && arg.v === 'op') {
-        plan.writes.push({ pin, key: localKey, op: arg.op });
-        if (Number.isFinite(capacity)) plan.boundedWrites.push({ pin, key: localKey, capacity });
+        // Store positions so checks use this scan's resolved destinations.
+        if (integer || Number.isFinite(capacity)) plan.boundedWrites.push(plan.writes.length);
+        plan.writes.push({ pin, key: localKey, op: arg.op, integer, capacity });
         if (arg.op.idx) plan.indexed = true;
       }
     }
@@ -1237,9 +1240,11 @@ class Simulator {
       plan.checked = true;
     }
     // Check each new result before copying back any sibling output.
-    for (const { key, pin, capacity } of plan.boundedWrites) {
+    for (const index of plan.boundedWrites) {
+      const { key, pin, op, integer, capacity } = writes[index];
       const value = child.locals.get(key);
-      if (typeof value === 'string') checkStringCapacity(value, capacity, 'CALL ' + a.name + '.' + pin);
+      if (integer) this.checkIntegerDestination(op, f, 'CALL ' + a.name + '.' + pin, value);
+      else if (typeof value === 'string') checkStringCapacity(value, capacity, 'CALL ' + a.name + '.' + pin);
     }
     for (const { key, op } of writes) {
       const value = child.locals.get(key);

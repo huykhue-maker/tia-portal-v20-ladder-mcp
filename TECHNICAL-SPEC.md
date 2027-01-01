@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DQ · Miền số nguyên khi CALL ghi trả
+
+Khi strictSymbols và EN cùng bật, mỗi lần FC hoặc FB chạy xong, CALL xác định các đích theo chỉ số hiện tại và kiểm chồng lấn trước khi ghi trả. Với chân Output hoặc InOut thuộc bảng miền nguyên của MOVE, kết quả phải là số nguyên biểu diễn chính xác trong miền an toàn của JavaScript và nằm trong miền nguyên của đích. Ví dụ, chân Int có thể ghi −128 hoặc 127 vào SInt. Nếu đích là một phần của từ nhớ, giá trị nền phải được khởi tạo.
+
+Khi một kết quả vượt miền, lỗi nêu tên khối con, tên chân và mạng gọi. Không chân nào của lần gọi đó được ghi trả. Khối con đã chạy, mô phỏng không hoàn tác các thay đổi bên trong khối. Nhánh tắt và chế độ không bật strictSymbols giữ nguyên hành vi. Việc kiểm miền khi truyền đầu vào nằm ngoài phạm vi DQ.
+
 ## DP · Chân Output không phải văn bản ghi vào biến văn bản
 
 Khi bật strictSymbols, ở lần đầu CALL có EN bật, mô phỏng kiểm kiểu khai báo của cả chân Output và biến nhận. Nếu một trong hai là văn bản, cả hai phải cùng loại String, WString, Char hoặc WChar. Với đích có chỉ số, dùng kiểu phần tử. String và String[n] cùng loại, sức chứa vẫn được kiểm riêng theo từng giá trị.

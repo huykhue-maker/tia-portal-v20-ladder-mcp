@@ -124,6 +124,7 @@ async function main() {
   await test('Check text types before entering a strict CALL', require('./call_input_type'));
   await test('Check both strict String bounds at enabled CALL inputs', require('./call_input_capacity'));
   await test('Check strict String bounds before CALL writes back outputs', require('./call_output_capacity'));
+  await test('Check integer ranges before strict CALL writes back outputs', require('./call_integer_destination'));
   await test('Reject non-text CALL outputs bound to text destinations', require('./call_text_destination'));
   await test('Check text destinations before strict CALL writes back outputs', require('./call_output_type'));
   await test('Observe InOut between two CALLs in one scan', require('./call_inout'));

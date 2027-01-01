@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R85 · DQ · Miền số nguyên của đích khi CALL ghi trả
+
+Trên XML V16 và V20 tự tạo theo [bàn giao DP](HANDOVER.md), DP cho qua 36 lần FC_Copy ghi giá trị Int vượt miền SInt khi chỉ kiểm Q bật. DQ và MOVE trực tiếp đều chặn đủ 36 ca. Với 36 giá trị trong miền, cả hai phiên bản đều sao chép đúng Dest và bật Q ở cả hai cách thử.
+
+Chạy `node tests/call_integer_destination.js`. [Bộ thử](tests/call_integer_destination.js) kết hợp FC và FB, Output và InOut, biến đơn và phần tử mảng. Sau một vòng ghi thành công, đổi giá trị và chuyển chỉ số mảng từ 0 sang 1. DP bỏ lọt 288 lần ghi vượt miền, DQ chặn đủ 288. Cả hai bản đạt 880 đối chứng gồm 288 lần ghi hợp lệ, 576 lần tắt EN và 16 lần tắt strictSymbols. Kiểm riêng 16 lần chuyển từ 127 sang 128 trên DQ. Sau lỗi, Q vẫn tắt và Dest vẫn bằng 127 dù Q đứng trước B.
+
+Trên Linux với Node 24.22.3, đã kiểm README bằng `node server/tia_profile.js --check-readme`. Chạy `npm run test:offline` đạt 145 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chưa thử trên Siemens.
+
 ## R84 · DP · Đích văn bản khi CALL ghi trả
 
 Trên XML V16 và V20 tự tạo theo ví dụ FC_Copy ở [bàn giao DO](HANDOVER.md), DO cho qua 40 ca ghi Bool, Int hoặc Time vào String[8] khi chỉ kiểm Q bật. DP chặn cả 40. Với A và B cùng kiểu String[8], cả hai bản đều đạt 18 ca kiểm đồng thời Dest bằng A và Q bật.
