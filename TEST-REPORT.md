@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R74 · DF · Đích SEL kiểu String[n]
+
+Chạy `node tests/selection_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/selection_capacity.js) dùng A và B kiểu String[8], Dest từ String[1] đến String[8], cả hai đầu vào cùng chứa từ 0 đến 8 chữ A khi G tắt hoặc ký tự 😀 khi G bật. DE cho qua 112 ca vượt sức chứa. DF chặn đủ 112 ca và giữ 176 ca vừa chỗ. Thêm 152 đối chứng cho trường hợp nhánh còn lại quá dài, số 0, khoảng trắng, đích không ghi độ dài và strictSymbols tắt. Mỗi đối chứng chạy thêm một vòng tắt EN và đổi nguồn. Tổng cộng đạt 440/440 ca.
+
+Kiểm độc lập 2592 ca với hai phiên bản, cả hai trạng thái G, tám giới hạn đích, chín độ dài mỗi đầu vào. Dùng tiền tố chuỗi hỗn hợp gồm chữ có dấu, ký tự ngoài BMP, dấu tổ hợp, khoảng trắng và chữ số cho nhánh được chọn. Nhánh còn lại chứa chữ B. Đạt 1584 ca sao chép và giữ nguyên đích khi tắt EN, chặn 1008 ca vượt giới hạn.
+
+Trên Linux, Node 24.22.3, đã kiểm README và chạy lại các bộ SEL văn bản, MOVE sức chứa, MOVE văn bản và v3_text. Chạy `npm run test:offline` đạt 134 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R73 · DE · Đích MOVE kiểu String[n]
 
 Chạy `node tests/move_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/move_capacity.js) dùng `MOVE(#X, #Echo, #Dest)` với X và Echo kiểu String[8], Dest từ String[1] đến String[3], X chứa 0 đến 8 chữ A. DD cho qua 36 ca vượt sức chứa và sao chép đúng 18 ca đủ chỗ. Đảo thứ tự đích và thử thêm số 0 đầu, khoảng trắng, Unicode, đích String không ghi độ dài, EN tắt và strictSymbols tắt. Trong cả bộ, DD bỏ sót 40 ca. DE chặn đủ 40 và giữ 30 đối chứng. Khi đích thứ hai quá ngắn, kiểm trực tiếp bộ nhớ mô phỏng sau lỗi cho thấy cả hai đích giữ giá trị cũ.

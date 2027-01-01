@@ -148,6 +148,7 @@ async function main() {
   await test('Check signed duration range and types of enabled Time and LTime SEL', require('./selection_duration'));
   await test('Check S5Time SEL types and exact tick counts in strict projects', require('./selection_s5time'));
   await test('Check enabled text SEL destination and selected input in strict projects', require('./selection_text'));
+  await test('Check strict SEL String capacity for the selected input only', require('./selection_capacity'));
   await test('Validate enabled text MOVE input and every destination in strict projects', require('./move_text'));
   await test('Check strict MOVE String capacities before writing any destination', require('./move_capacity'));
   await test('Validate enabled Bool MOVE input and every destination in strict projects', require('./move_bool'));

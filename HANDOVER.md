@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R74 · DF
+
+Kế thừa [DE](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/1294fbd4a288ddae9cc43e67003dd21ae28a1e59) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols và EN, SEL kiểm sức chứa của đích String[n] theo giá trị được chọn. Chạy `node tests/selection_capacity.js`, `node tests/selection_text.js`, `node tests/move_capacity.js`, `node tests/move_text.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm sức chứa của biến nguồn được chọn. Trên XML V16 và V20, dùng `NO(#En) => SEL(#G, #A, #B, #Dest, String)` với A và B cùng kiểu String[n], n từ 1 đến 8, Dest kiểu String[8]. Với mỗi trạng thái G, gán biến được chọn lần lượt 0 đến 8 điểm mã đầu của `Á😀e\u0301 010` (thay `\u0301` bằng dấu sắc tổ hợp U+0301), biến còn lại để chuỗi rỗng. Bật En một vòng rồi tắt En và đổi cả hai nguồn thành Z. DF cho qua 112 ca vượt sức chứa nguồn và giữ đúng 176 ca vừa chỗ. Khi sửa cần giữ nguyên cách bỏ qua nguồn không được chọn và kiểm lại MOVE vì hai lệnh dùng chung hàm đọc văn bản.
+
 ## MCP TIA Portal · ASTRA 2 R73 · DE
 
 Kế thừa [DD](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/d0628f8d2b9968deb44230a20240bf227c359662) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. DE kiểm sức chứa của từng đích MOVE kiểu String[n] theo số điểm mã Unicode. Chạy `node tests/move_capacity.js`, `node tests/move_text.js`, `node tests/selection_text.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).

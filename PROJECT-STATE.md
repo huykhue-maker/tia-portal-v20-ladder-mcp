@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DF, 01-01-2027 giờ Việt Nam.** Mô phỏng strictSymbols chặn SEL ghi chuỗi quá dài vào đích String[n]. Đạt 134 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa kiểm giới hạn của nguồn được chọn hoặc thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
+
 **Mốc DE, 01-01-2027 giờ Việt Nam.** Khi strictSymbols bật, MOVE từ chối chuỗi vượt sức chứa của bất kỳ đích String[n] nào trước khi ghi. Đạt 133 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. SEL chưa kiểm giới hạn này. Chưa thử trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).
 
 **Mốc DD, 01-01-2027 giờ Việt Nam.** Mô phỏng strictSymbols kiểm nguồn văn bản và mọi đích MOVE, giữ nguyên mã sản phẩm. Đạt 132 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Chưa kiểm giới hạn String[n] trong bộ mô phỏng hay chạy trên Siemens. [Bàn giao](HANDOVER.md) · [Kết quả](TEST-REPORT.md).

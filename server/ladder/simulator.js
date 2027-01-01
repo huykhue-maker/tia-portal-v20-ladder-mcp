@@ -534,10 +534,10 @@ class Simulator {
     return target;
   }
 
-  checkMoveTextDestinations(destinations, f, type, value) {
+  checkTextDestinations(destinations, f, pin, type, value) {
     let capacity = Infinity;
     for (const dst of destinations) {
-      const target = this.checkTextDestination(dst, f, 'MOVE destination', type);
+      const target = this.checkTextDestination(dst, f, pin, type);
       const bound = /^String\[\s*(\d+)\s*\]$/i.exec(target);
       if (bound) capacity = Math.min(capacity, Number(bound[1]));
     }
@@ -546,7 +546,7 @@ class Simulator {
     if (value.length <= capacity) return;
     let count = 0;
     for (const _ of value) {
-      if (++count > capacity) throw new Error('invalid MOVE destination: String capacity exceeded (' + capacity + ')');
+      if (++count > capacity) throw new Error('invalid ' + pin + ': String capacity exceeded (' + capacity + ')');
     }
   }
 
@@ -674,7 +674,7 @@ class Simulator {
             for (const d of a.dst) this.checkDurationDestination(d, f, 'MOVE destination', source, value);
           } else if (isText(type) || (auto && /^W?(?:STRING|CHAR)#/i.test(src.value))) {
             value = this.textInput(src, f, 'MOVE text input', type);
-            this.checkMoveTextDestinations(a.dst, f, type, value);
+            this.checkTextDestinations(a.dst, f, 'MOVE destination', type, value);
           } else {
             value = this.read(src, f);
           }
@@ -717,7 +717,7 @@ class Simulator {
             this.write(a.dst, value, f);
           } else if (this.strictProject && isText(type)) {
             const value = this.textInput(selected, f, 'SEL IN' + index, type);
-            this.checkTextDestination(a.dst, f, 'SEL destination', type);
+            this.checkTextDestinations([a.dst], f, 'SEL destination', type, value);
             this.write(a.dst, value, f);
           } else {
             const value = this.read(selected, f);

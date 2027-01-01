@@ -240,3 +240,7 @@ Từ DC 3d46927 đã xác minh trên GitHub, tái hiện 690 ca MOVE văn bản 
 ## DE · R73 · 01/01/2027 giờ Việt Nam
 
 Từ DD d0628f8 đã xác minh trên GitHub, tái hiện 40 ca MOVE vượt giới hạn String[n] bị bỏ sót. DE đạt 70/70 ca trong `node tests/move_capacity.js`, kiểm thêm bộ nhớ sau lỗi. Đạt 133 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DF · R74 · 01/01/2027 giờ Việt Nam
+
+Từ DE 1294fbd đã xác minh trên GitHub, tái hiện 112 ca SEL vượt giới hạn đích String[n]. DF đạt 440/440 ca trong `node tests/selection_capacity.js`. Đạt 134 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

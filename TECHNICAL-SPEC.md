@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DF · Sức chứa của đích SEL
+
+Khi strictSymbols và EN cùng bật, SEL chọn IN0 nếu G tắt hoặc IN1 nếu G bật. Với đích `String[n]` có giới hạn thập phân, SEL dùng cùng phép đếm điểm mã Unicode như MOVE. Nếu giá trị được chọn dài quá n, lệnh báo `invalid SEL destination` trước khi ghi. Chuỗi vừa chỗ giữ nguyên khoảng trắng, dấu tổ hợp và số 0 đầu. Không kiểm độ dài nhánh còn lại.
+
+Khi EN tắt, giữ nguyên giá trị đích. Không thay đổi chế độ strictSymbols tắt, String không ghi độ dài, Char hoặc WChar. Chưa kiểm sức chứa của biến nguồn. Quy ước mô phỏng này chưa đối chiếu bảng mã hay cách xử lý tràn của Siemens.
+
 ## DE · Sức chứa của đích MOVE
 
 Với strictSymbols và EN cùng bật, MOVE kiểm từng biến đích rồi so độ dài giá trị nguồn với giới hạn nhỏ nhất trong các đích `String[n]`. Mô phỏng đếm điểm mã Unicode, giữ nguyên khoảng trắng và không chuẩn hóa chuỗi. Ví dụ `Á😀` vừa `String[2]`, còn `001` vượt giới hạn. Khi quá dài, lệnh báo `invalid MOVE destination` trước khi ghi bất kỳ đích nào. Không cắt chuỗi.
