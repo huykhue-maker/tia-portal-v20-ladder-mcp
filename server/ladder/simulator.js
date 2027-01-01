@@ -1184,11 +1184,13 @@ class Simulator {
         // The plan is built only on an enabled call. Match MOVE's text kinds
         // even when neither side has an explicit capacity.
         const differentTextKinds = textKind(actual) !== textKind(declared);
-        if (pin && isText(declared) && (arg.v !== 'op' || arg.op.k === 'lit' || differentTextKinds)) {
-          throw new Error('invalid CALL ' + action.name + '.' + pin + ': expected writable ' + declared);
-        }
-        if (input && differentTextKinds) {
-          throw new Error('invalid CALL ' + action.name + '.' + input + ': expected ' + declared);
+        const unwritableText = pin && isText(declared) && (arg.v !== 'op' || arg.op.k === 'lit');
+        if (unwritableText || ((pin || input) && differentTextKinds)) {
+          // Preserve InOut diagnostics: text formals report the write side,
+          // non-text formals report the incompatible incoming text.
+          const writable = pin && (!input || isText(declared));
+          throw new Error('invalid CALL ' + action.name + '.' + (pin || input) +
+            ': expected ' + (writable ? 'writable ' : '') + declared);
         }
         capacity = Math.min(stringCapacity(actual), stringCapacity(declared));
       }

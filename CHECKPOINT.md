@@ -280,3 +280,7 @@ Từ DM 9a0b36b đã xác minh trên GitHub, tái hiện 1.728 lần CALL ghi ch
 ## DO · R83 · 01/01/2027 giờ Việt Nam
 
 Từ DN c3ac752 đã xác minh trên GitHub, tái hiện 1.296 lần CALL bỏ lọt lỗi kiểu văn bản ở Input hoặc InOut. DO đạt 4.864/4.864 ca và 32 ca kiểm trạng thái sau lỗi trong `node tests/call_input_type.js`. Đạt 143 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DP · R84 · 01/01/2027 giờ Việt Nam
+
+Từ DO 3a52913 đã xác minh trên GitHub, tái hiện 800 lần CALL cho phép chân Output không phải văn bản ghi vào biến văn bản. DP đạt 4.128/4.128 ca và 48 ca kiểm trạng thái sau lỗi trong `node tests/call_text_destination.js`. Đạt 144 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R84 · DP · Đích văn bản khi CALL ghi trả
+
+Trên XML V16 và V20 tự tạo theo ví dụ FC_Copy ở [bàn giao DO](HANDOVER.md), DO cho qua 40 ca ghi Bool, Int hoặc Time vào String[8] khi chỉ kiểm Q bật. DP chặn cả 40. Với A và B cùng kiểu String[8], cả hai bản đều đạt 18 ca kiểm đồng thời Dest bằng A và Q bật.
+
+Chạy `node tests/call_text_destination.js`. [Bộ thử](tests/call_text_destination.js) kết hợp FC và FB, chân Output và InOut, đích đơn hoặc phần tử mảng, EN bật và tắt. Thử cả hai giá trị Bool và từ 0 đến 8 cho Int và Time (ms). Mỗi kiểu có một đích cùng kiểu và năm đích văn bản gồm String[8], String, WString, Char và WChar. Thử thêm một giá trị cho mỗi cấu hình khi tắt strictSymbols.
+
+Trong 4.128 ca, DO đã chặn 800 ca InOut nhưng bỏ lọt 800 ca Output. DP chặn đủ 1.600 ca sai kiểu và giữ đúng 2.528 đối chứng. Kiểm riêng 48 lần chuyển EN từ tắt sang bật với đích String[8]. Khi báo lỗi, Q và Dest giữ nguyên, chưa tạo vùng nhớ FB và chưa ghi nhận khối con đã chạy.
+
+Trên Linux, Node 24.22.3, đã kiểm README bằng `node server/tia_profile.js --check-readme`. Chạy `npm run test:offline` đạt 144 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chưa thử trên Siemens.
+
 ## R83 · DO · Kiểu văn bản khi truyền vào CALL
 
 Dùng XML V16 và V20 tự tạo theo ví dụ FC_Read ở [bàn giao DN](HANDOVER.md). DN cho qua 54 lần truyền String[8] vào chân Input kiểu Bool, Int hoặc Time. DO chặn cả 54 khi bật strictSymbols. Cả hai bản đều đạt 18 ca đối chứng với Input kiểu String[8].

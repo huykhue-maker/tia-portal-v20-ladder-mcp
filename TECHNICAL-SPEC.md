@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DP · Chân Output không phải văn bản ghi vào biến văn bản
+
+Khi bật strictSymbols, ở lần đầu CALL có EN bật, mô phỏng kiểm kiểu khai báo của cả chân Output và biến nhận. Nếu một trong hai là văn bản, cả hai phải cùng loại String, WString, Char hoặc WChar. Với đích có chỉ số, dùng kiểu phần tử. String và String[n] cùng loại, sức chứa vẫn được kiểm riêng theo từng giá trị.
+
+Nếu chân Output có kiểu khác loại văn bản của đích, mô phỏng báo tên khối, tên chân và kiểu cần ghi trước khi tạo vùng nhớ FB, chạy khối con hoặc ghi bất kỳ chân nào. Với InOut, giữ thông báo lỗi đầu vào khi chân không phải văn bản và lỗi đích khi chân là văn bản. Không đổi cách xử lý khi EN tắt, khi tắt strictSymbols hoặc khi cả hai phía đều không phải văn bản.
+
 ## DO · Kiểu văn bản ở đầu vào CALL
 
 Khi bật strictSymbols, lần đầu nhánh CALL có EN bật, mô phỏng đối chiếu kiểu của từng nguồn với khai báo Input hoặc InOut của FC hoặc FB. Nếu một phía là văn bản, hai phía phải cùng loại String, WString, Char hoặc WChar. String và String[n] cùng loại. Với mảng, dùng kiểu phần tử. Biểu thức logic có kiểu Bool. Các cặp đều không phải văn bản nằm ngoài phép kiểm này.
