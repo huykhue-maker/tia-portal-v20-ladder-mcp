@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R88 · DT · Đích Bool khi CALL ghi trả
+
+Trên XML V16 và V20 tự tạo theo [bàn giao DS](HANDOVER.md), FC_Copy bật B và Q. DS bỏ lọt 36 ca nối B kiểu Bool với Dest kiểu Int. DT chặn đủ 36. Cả hai phiên bản đạt 4 ca đối chứng khi Dest kiểu Bool.
+
+Chạy `node tests/call_bool_destination.js`. [Bộ thử](tests/call_bool_destination.js) kết hợp hai phiên bản XML, FC và FB, biến đơn và phần tử mảng. Với 21 giá trị Int từ −10 đến 10, DS bỏ lọt 168 ca và DT chặn đủ 168. Cả hai đạt 224 đối chứng gồm 24 ca ghi Bool khi EN bật, 192 ca tắt EN và 8 ca tắt strictSymbols.
+
+DT còn từ chối 12 lần ghi vào hằng. Trong 16 phép kiểm trực tiếp bộ nhớ khối gọi, Q đứng trước B. Q giữ nguyên nếu B nối sai kiểu, chưa nhận giá trị hoặc ghi vào bit của phần tử mảng chưa khởi tạo. Khởi tạo từ nền của phần tử đó rồi chạy lại thì Q bật và chỉ bit đã chọn thay đổi.
+
+Trên Linux với Node 24.22.3, `node server/tia_profile.js --check-readme` đạt. Chạy `npm --offline run test:offline` đạt 148 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chưa thử trên Siemens.
+
 ## R87 · DS · Kiểu Bool ở đầu vào CALL
 
 Trên XML V16 và V20 tự tạo theo [bàn giao DR](HANDOVER.md), FC_Copy chỉ bật Q và không đọc A. DR bỏ lọt 36 ca truyền Int vào chân Bool. DS chặn đủ 36. Cả hai phiên bản đạt 4 ca đối chứng với false và true.

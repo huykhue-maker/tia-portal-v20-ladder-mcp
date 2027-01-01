@@ -296,3 +296,7 @@ Từ DQ de48217 đã đối chiếu với PR nháp #5, tái hiện 288 lần CAL
 ## DS · R87 · 02/01/2027 giờ Việt Nam
 
 Từ DR 6a148d2 đã đối chiếu với PR nháp #5, tái hiện 336 lần CALL nhận Int ở chân Bool. DS đạt 752/752 ca chính, 40 lần kiểm trạng thái và 10 ca kiểm toán hạng trong `node tests/call_bool_input.js`. Đạt 147 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DT · R88 · 02/01/2027 giờ Việt Nam
+
+Từ DS 55ce8ce đã đối chiếu với PR nháp #5, tái hiện 168 lần CALL ghi Bool vào đích Int. DT đạt 392/392 ca chính, 16 lần kiểm trạng thái và 12 ca ghi vào hằng trong `node tests/call_bool_destination.js`. Đạt 148 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

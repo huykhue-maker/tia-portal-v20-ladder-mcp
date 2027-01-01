@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DT · Chân Bool khi CALL ghi trả
+
+Khi strictSymbols và EN cùng bật, sau khi FC hoặc FB chạy, mô phỏng kiểm từng chân Output và InOut kiểu Bool được nối. Giá trị trả về phải là true, false, 0 hoặc 1. Đích phải là biến Bool ghi được hoặc một bit trong từ nhớ đã khởi tạo. Có thể ghi lần đầu vào một biến Bool chưa có giá trị. Biến Int chứa 0 hoặc 1 vẫn sai kiểu.
+
+Mỗi vòng quét kiểm lại kết quả và từ nền của phần tử mảng được chọn. Nếu có lỗi, CALL chưa ghi trả bất kỳ đầu ra nào về khối gọi. Những thay đổi bên trong khối con đã chạy không được hoàn tác. Nhánh tắt bỏ qua lệnh gọi. Khi tắt strictSymbols, CALL giữ cách ghi cũ.
+
 ## DS · Chân Bool khi truyền vào CALL
 
 Khi strictSymbols và EN cùng bật, CALL kiểm mỗi chân Input và InOut khai báo Bool theo quy tắc của `paramBool`. Biến phải có kiểu Bool và đã khởi tạo. Mô phỏng chấp nhận true, false và giá trị 0 hoặc 1 lưu trong biến Bool. Biến Int chứa 0 hoặc 1 vẫn sai kiểu. Hằng và điều kiện dùng chung quy tắc với chân điều khiển của SEL. Khi đọc một bit trong từ nhớ, từ nền phải có sẵn.

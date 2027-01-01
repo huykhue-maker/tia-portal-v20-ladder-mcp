@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DT, 02-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm kết quả Bool và đích ghi trước khi trả đầu ra về khối gọi. Đã chặn 168 ca ghi sai kiểu và đạt 224 đối chứng. Đạt 148 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp chân Output kiểu Real ghi vào biến Int. Xem [bàn giao](HANDOVER.md).
+
 **Mốc DS, 02-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm kiểu và giá trị Bool trước khi truyền vào Input hoặc InOut của FC và FB. Đã chặn 336 ca sai kiểu và đạt 416 đối chứng. Đạt 147 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp chân Output kiểu Bool ghi vào biến Int. Xem [bàn giao](HANDOVER.md).
 
 **Mốc DR, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL chặn số nguyên vượt miền Input hoặc InOut trước khi vào FC hoặc FB. Đã chặn 288 ca vượt miền SInt và đạt 880 đối chứng. Đạt 146 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp truyền Int vào chân Bool. Xem [bàn giao](HANDOVER.md).

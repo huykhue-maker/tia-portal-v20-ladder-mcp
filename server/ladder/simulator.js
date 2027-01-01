@@ -1194,7 +1194,10 @@ class Simulator {
             ': expected ' + (writable ? 'writable ' : '') + declared);
         }
         capacity = Math.min(stringCapacity(actual), stringCapacity(declared));
-        if (input && /^Bool$/i.test(declared)) boolPin = 'CALL ' + action.name + '.' + input;
+        if ((pin || input) && /^Bool$/i.test(declared)) {
+          boolPin = 'CALL ' + action.name + '.' + (pin || input);
+          if (pin && arg.v !== 'op') throw new Error('invalid ' + boolPin + ': expected writable Bool');
+        }
         const type = arithmeticType(declared);
         if (Object.hasOwn(START_RANGES, type)) {
           integerType = type;
@@ -1208,8 +1211,8 @@ class Simulator {
       if (pin && arg.v === 'op') {
         // Store positions so checks use this scan's resolved destinations.
         const integer = !!integerType;
-        if (integer || Number.isFinite(capacity)) plan.boundedWrites.push(plan.writes.length);
-        plan.writes.push({ pin, key: localKey, op: arg.op, integer, capacity });
+        if (integer || boolPin || Number.isFinite(capacity)) plan.boundedWrites.push(plan.writes.length);
+        plan.writes.push({ pin, key: localKey, op: arg.op, integer, boolPin, capacity });
         if (arg.op.idx) plan.indexed = true;
       }
     }
@@ -1262,9 +1265,15 @@ class Simulator {
     }
     // Check each new result before copying back any sibling output.
     for (const index of plan.boundedWrites) {
-      const { key, pin, op, integer, capacity } = writes[index];
+      const { key, pin, op, integer, boolPin, capacity } = writes[index];
       const value = child.locals.get(key);
-      if (integer) this.checkIntegerDestination(op, f, 'CALL ' + a.name + '.' + pin, value);
+      if (boolPin) {
+        const site = boolPin + ' at ' + this.currentNetwork.block + ' NW' + this.currentNetwork.network;
+        this.checkBitDestination(op, f, site, op.slice);
+        if (typeof value !== 'boolean' && value !== 0 && value !== 1) {
+          throw new Error('invalid ' + site + ': expected an initialized Bool result');
+        }
+      } else if (integer) this.checkIntegerDestination(op, f, 'CALL ' + a.name + '.' + pin, value);
       else if (typeof value === 'string') checkStringCapacity(value, capacity, 'CALL ' + a.name + '.' + pin);
     }
     for (const { key, op } of writes) {
