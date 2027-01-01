@@ -1179,7 +1179,13 @@ class Simulator {
       if (this.strictProject && arg.v === 'op') {
         // InOut shares the same two declarations on entry and return.
         const actual = arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
-        capacity = Math.min(stringCapacity(actual), stringCapacity(callee.resolveType(formal)));
+        const declared = callee.resolveType(formal);
+        // The plan is built only on an enabled call. Match MOVE's text kinds
+        // even when neither side has an explicit capacity.
+        if (pin && isText(declared) && (arg.op.k === 'lit' || textKind(actual) !== textKind(declared))) {
+          throw new Error('invalid CALL ' + action.name + '.' + pin + ': expected writable ' + declared);
+        }
+        capacity = Math.min(stringCapacity(actual), stringCapacity(declared));
       }
       if (!pin || inputs.has(key)) {
         plan.reads.push({ key: localKey, arg, input: inputs.get(key) || name, capacity });

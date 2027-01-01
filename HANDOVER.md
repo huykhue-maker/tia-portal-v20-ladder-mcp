@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R82 · DN
+
+Kế thừa [DM](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/9a0b36b040c2977b753251dcd012741aafba96b8) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, CALL kiểm kiểu biến nhận cho chân Output và InOut kiểu văn bản ở lần gọi đầu tiên có EN bật. Chạy `node tests/call_output_type.js`, `node tests/call_output_capacity.js`, `node tests/call_input_capacity.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm kiểu khi truyền chuỗi vào chân Input của CALL. Trên XML V16 và V20, khai báo FB Line có A kiểu String[8], Q kiểu Bool và `CALL("FC_Read", A=#A, Q=#Q)`. Trong FC_Read, đặt Input A lần lượt là Bool, Int và Time, Output Q là Bool. Chỉ chạy `TRUE => COIL(#Q)`. Bật strictSymbols, gán A từ 0 đến 8 chữ A, chạy một vòng và kiểm Q bật. DN cho qua 54 ca sai kiểu đầu vào. Đổi A của FC_Read thành String[8] thì cả 18 đối chứng đạt. Cần giữ nguyên nhánh tắt CALL.
+
 ## MCP TIA Portal · ASTRA 2 R81 · DM
 
 Kế thừa [DL](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/46786e6da52639af2027f5f98e1ae4e5ba42c585) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, CALL kiểm sức chứa String[n] của các chân Output và InOut trước khi ghi trả cho khối gọi. Chạy `node tests/call_output_capacity.js`, `node tests/call_input_capacity.js`, `node tests/call_inout.js`, `node tests/call_indexed.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).

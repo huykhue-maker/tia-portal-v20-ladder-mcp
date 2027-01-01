@@ -272,3 +272,7 @@ Từ DK e504499 đã xác minh trên GitHub, tái hiện 896 lần truyền chu�
 ## DM · R81 · 01/01/2027 giờ Việt Nam
 
 Từ DL 46786e6 đã xác minh trên GitHub, tái hiện 896 lần ghi trả chuỗi vượt sức chứa qua CALL. DM đạt 5.760/5.760 ca và tám ca kiểm giá trị sau lỗi trong `node tests/call_output_capacity.js`. Đạt 141 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DN · R82 · 01/01/2027 giờ Việt Nam
+
+Từ DM 9a0b36b đã xác minh trên GitHub, tái hiện 1.728 lần CALL ghi chuỗi sai kiểu đích. DN đạt 4.864/4.864 ca và 32 ca kiểm giá trị sau lỗi trong `node tests/call_output_type.js`. Đạt 142 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

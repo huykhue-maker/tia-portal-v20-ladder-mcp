@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R82 · DN · Kiểu đích khi CALL ghi trả chuỗi
+
+Trên XML V16 và V20 tự tạo, chạy lại ví dụ FC_Copy ở bàn giao DM. Khi chỉ kiểm Q bật, DM cho qua 54 lần ghi String[8] vào Bool, Int hoặc Time. DN chặn đủ 54. Với đích String[8], cả hai phiên bản đều đạt 18 ca kiểm đồng thời Dest bằng A và Q bật.
+
+Chạy `node tests/call_output_type.js`. [Bộ thử](tests/call_output_type.js) dùng FC và FB, chân Output và InOut kiểu String hoặc String[8], đích đơn hoặc phần tử mảng. Bật strictSymbols, truyền từ 0 đến 8 chữ A vào nhánh bật và nhánh tắt. Đích sai kiểu gồm Bool, Int, Time, Char, WChar và WString. Khi nhánh bật và sai kiểu, chỉ kiểm Q để tránh lỗi do so sánh Dest. Với nhánh tắt, kiểm cả Dest giữ nguyên. Khi tắt strictSymbols, thử thêm ABC với từng đích.
+
+Trong 4.864 ca, DM bỏ lọt 1.728 lần ghi sai kiểu. DN chặn đủ 1.728 và giữ đúng 3.136 đối chứng. Kiểm trực tiếp thêm 32 lần quét có đích Int, Q và Dest đều giữ giá trị trước khi gọi dù Q đứng trước B trong danh sách tham số. Kiểm riêng FC_Copy trên V16 và V20 với từng cặp trong bốn kiểu String, WString, Char và WChar, truyền một chữ R. Cả 8 cặp cùng kiểu đạt và 24 cặp khác kiểu bị chặn.
+
+Trên Linux, Node 24.22.3, đã kiểm README, call_output_capacity, call_input_capacity, call_direction, call_inout, call_alias, call_indexed, call_db_index và v3_text. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chạy `npm run test:offline` đạt 142 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R81 · DM · Chuỗi ghi trả qua CALL
 
 Trên XML V16 và V20 tự tạo, chạy lại ví dụ FC_Copy ở bàn giao DL. Khi chỉ kiểm Q bật, DL cho qua 56 lần ghi quá dài vào Dest. DM chặn đủ 56 và giữ nguyên 88 ca hợp lệ.

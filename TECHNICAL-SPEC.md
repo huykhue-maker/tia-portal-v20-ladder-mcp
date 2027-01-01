@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DN · Kiểu biến nhận chuỗi qua CALL
+
+Khi bật strictSymbols, ở lần đầu nhánh CALL được bật, mô phỏng đối chiếu kiểu khai báo của từng chân Output hoặc InOut kiểu văn bản với kiểu đích trong khối gọi. Với mảng, dùng kiểu phần tử. Như với MOVE, String, WString, Char và WChar là bốn kiểu riêng. String và String[n] cùng kiểu, kể cả khi hai bên khác sức chứa. Mô phỏng vẫn kiểm sức chứa của giá trị trong từng lần truyền theo quy tắc DM.
+
+Nếu kiểu không khớp, CALL báo tên khối, tên chân và kiểu cần ghi, không kèm giá trị. Lỗi xảy ra trước khi chạy các mạng của FC hoặc FB nên chưa chân nào ghi trả cho khối gọi. Nhánh tắt bỏ qua phép kiểm. Quy tắc này chưa kiểm kiểu truyền vào chân chỉ có chiều Input.
+
 ## DM · Ghi trả chuỗi qua CALL
 
 Khi bật strictSymbols, sau mỗi lần FC hoặc FB chạy, mô phỏng kiểm chuỗi trả về qua Output và InOut theo sức chứa String[n] của cả chân và biến nhận. Mỗi phía có khai báo giới hạn đều phải chứa đủ số điểm mã Unicode của chuỗi. InOut được kiểm riêng khi truyền vào và khi ghi trả vì giá trị có thể thay đổi trong khối.
