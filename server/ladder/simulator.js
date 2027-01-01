@@ -109,6 +109,16 @@ function stringCapacity(type) {
   return bound ? Number(bound[1]) : Infinity;
 }
 
+// Count Unicode code points only when the UTF-16 length cannot prove a fit.
+// This simulator rule does not model PLC byte encoding.
+function checkStringCapacity(value, capacity, pin) {
+  if (value.length <= capacity) return;
+  let count = 0;
+  for (const _ of value) {
+    if (++count > capacity) throw new Error('invalid ' + pin + ': String capacity exceeded (' + capacity + ')');
+  }
+}
+
 function boolStart(value) {
   const token = /^(?:BOOL#)?(TRUE|FALSE|1|0)$/i.exec(value);
   return token ? /^(TRUE|1)$/i.test(token[1]) : undefined;
@@ -469,6 +479,13 @@ class Simulator {
           if (typeof left !== 'string' || typeof right !== 'string' || !['EQ', 'NE'].includes(n.rel)) {
             throw new Error('Text comparison requires EQ or NE with two initialized text operands');
           }
+          // Each variable has its own declared capacity, independent of the
+          // comparison template or the type of the other operand.
+          const block = this.program.blocks[f.name];
+          const leftType = n.a.k === 'lit' ? n.a.type : block.resolveType(n.a);
+          const rightType = n.b.k === 'lit' ? n.b.type : block.resolveType(n.b);
+          checkStringCapacity(left, stringCapacity(leftType), n.rel + ' IN1');
+          checkStringCapacity(right, stringCapacity(rightType), n.rel + ' IN2');
           return n.rel === 'EQ' ? left === right : left !== right;
         }
         const a = num(left), b = num(right);
@@ -530,8 +547,7 @@ class Simulator {
     const value = textKind(source) === kind ? this.read(op, f) : undefined;
     if (typeof value !== 'string') throw new Error('invalid ' + inputPin + ': expected initialized ' + type);
 
-    // Check the actual selected variable and all outputs with one pass over
-    // Unicode code points. This simulator rule does not model PLC byte encoding.
+    // The tightest bound covers the selected variable and all outputs in one pass.
     const inputCapacity = stringCapacity(source);
     let capacity = inputCapacity;
     for (const dst of destinations) {
@@ -541,15 +557,7 @@ class Simulator {
       }
       capacity = Math.min(capacity, stringCapacity(target));
     }
-    if (value.length > capacity) {
-      let count = 0;
-      for (const _ of value) {
-        if (++count > capacity) {
-          const pin = capacity === inputCapacity ? inputPin : outputPin;
-          throw new Error('invalid ' + pin + ': String capacity exceeded (' + capacity + ')');
-        }
-      }
-    }
+    checkStringCapacity(value, capacity, capacity === inputCapacity ? inputPin : outputPin);
     return value;
   }
 

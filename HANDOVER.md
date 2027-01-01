@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R76 · DH
+
+Kế thừa [DG](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/7d4de67f2387e33a7a1dac30f999a4a5abe1ba0d) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, EQ và NE kiểm sức chứa riêng của từng toán hạng String[n] nếu có dòng logic đi vào. Chạy `node tests/comparison_capacity.js`, `node tests/comparison_input.js`, `node tests/text_source_capacity.js`, `node tests/selection_capacity.js`, `node tests/move_capacity.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm sức chứa giá trị mong đợi của `expect` và `until`. Trên XML V16 và V20 dùng `NO(#En) => COIL(#Active)`, thêm biến vào A kiểu String[n], n từ 1 đến 8. Với strictSymbols, bật En, gán A từ 0 đến 8 chữ A rồi chạy một vòng và kiểm Active bật. Bước sau kiểm A bằng đúng chuỗi vừa gán với `expect` khi chạy một vòng hoặc `until` với timeout bằng 0. DH cho qua 112 ca mong đợi chuỗi vượt sức chứa và giữ đúng 176 ca vừa chỗ. Khi sửa cần phân biệt giá trị mong đợi với đầu vào chưa được dùng trên nhánh tắt.
+
 ## MCP TIA Portal · ASTRA 2 R75 · DG
 
 Kế thừa [DF](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/fe024b59cb73f46ebbef4cc4c8057198fd56b3e7) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols và EN, SEL và MOVE kiểm sức chứa của biến nguồn String[n] trước khi ghi. Chạy `node tests/text_source_capacity.js`, `node tests/selection_capacity.js`, `node tests/move_capacity.js`, `node tests/selection_text.js`, `node tests/move_text.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).

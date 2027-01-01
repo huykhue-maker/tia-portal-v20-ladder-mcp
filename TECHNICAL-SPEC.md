@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DH · Sức chứa của toán hạng EQ và NE
+
+Trong mô phỏng strictSymbols, khi kết quả logic đầu vào là đúng, EQ và NE kiểm chuỗi bên trái theo giới hạn khai báo riêng của IN1 và bên phải theo giới hạn riêng của IN2. Dùng chung cách đếm điểm mã Unicode của SEL và MOVE cho `String[n]` có n thập phân. Nếu vượt giới hạn, báo lỗi tại toán hạng tương ứng trước khi so sánh, kể cả khi hai chuỗi bằng nhau. Giữ nguyên khoảng trắng, số 0 ở đầu và dấu tổ hợp.
+
+Khi tiếp điểm phía trước tắt, phép so sánh không đọc hai toán hạng. Không thêm giới hạn cho String không ghi độ dài, Char hoặc WChar. Chưa kiểm sức chứa của giá trị mong đợi trong expect và until. Đây là quy ước mô phỏng, chưa đối chiếu mã hóa trên Siemens.
+
 ## DG · Sức chứa của nguồn SEL và MOVE
 
 Khi strictSymbols và EN cùng bật, SEL lấy giới hạn từ biến IN0 hoặc IN1 mà G chọn. MOVE lấy giới hạn từ biến nguồn. Với mỗi biến kiểu `String[n]` có n thập phân, lệnh dùng giới hạn nhỏ nhất của nguồn và các đích. Mô phỏng đếm điểm mã Unicode tối đa một lượt, giữ nguyên chuỗi nếu vừa chỗ. Nếu vượt giới hạn, lệnh báo lỗi trước khi ghi. Khi nguồn có giới hạn nhỏ nhất, kể cả khi bằng đích, thông báo chỉ rõ `SEL IN0`, `SEL IN1` hoặc `MOVE text input`. Nếu đích hẹp hơn thì báo lỗi đích.

@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R76 · DH · Hai toán hạng String[n] trong EQ và NE
+
+Chạy `node tests/comparison_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/comparison_capacity.js) đặt nguồn String[n] lần lượt ở bên trái và bên phải, n từ 1 đến 8. Với hai chuỗi bằng nhau từ 0 đến 8 chữ A và nguồn còn lại String[8], DG cho qua 224 ca vượt giới hạn. Với chuỗi hỗn hợp gồm Á, 😀, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010 so với chữ Z ở nguồn String không ghi giới hạn, DG bỏ sót thêm 224 ca. DH chặn đủ 448 ca và giữ 1316 đối chứng, kể cả khi tiếp điểm trước phép so sánh tắt hoặc strictSymbols tắt. Tổng cộng đạt 1764/1764.
+
+Kiểm độc lập với A kiểu String[n], B kiểu String[9−n] trên hai phiên bản. A chứa 0 đến 8 ký tự 😀, B chứa 0 đến 8 chữ đ. Với cả EQ và NE, chặn đúng 1792 ca vượt giới hạn và trả đúng kết quả cho 800 ca còn lại.
+
+Trên Linux, Node 24.22.3, đã kiểm README và chạy lại các bộ thử so sánh số nguyên, sức chứa SEL và MOVE cùng v3_text. Chạy `npm run test:offline` đạt 136 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R75 · DG · Nguồn SEL và MOVE kiểu String[n]
 
 Chạy `node tests/text_source_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/text_source_capacity.js) lấy từ 0 đến 8 điểm mã đầu của chuỗi gồm Á, 😀, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010. Đích String[8] đủ chỗ, nguồn từ String[1] đến String[8]. DF cho qua 112 ca SEL vượt giới hạn khi hai nguồn cùng kiểu, 28 ca khi ghép String[1] với String[8] theo cả hai thứ tự và 56 ca MOVE. DG chặn đủ 196 ca, giữ 464 đối chứng, tổng cộng đạt 660/660. Đối chứng có nguồn không được chọn quá dài, EN tắt, nguồn không ghi giới hạn và strictSymbols tắt.
