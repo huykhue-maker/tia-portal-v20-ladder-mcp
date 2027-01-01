@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DJ, 01-01-2027 giờ Việt Nam.** Mô phỏng strictSymbols báo lỗi khi mẫu chuỗi thực tế đem so sánh trong expect hoặc until vượt sức chứa String[n]. Đạt 138 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp watch chỉ định biến có chuỗi quá dài. Xem [bàn giao](HANDOVER.md).
+
 **Mốc DI, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, mô phỏng báo lỗi nếu chuỗi mong đợi trong expect hoặc until vượt sức chứa String[n]. Đạt 137 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp until đọc chuỗi quá dài trước khi có giá trị hợp lệ ở vòng sau. Xem [bàn giao](HANDOVER.md).
 
 **Mốc DH, 01-01-2027 giờ Việt Nam.** EQ và NE trong mô phỏng strictSymbols kiểm giới hạn String[n] của từng biến khi phép so sánh được thực hiện. Đạt 136 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Giá trị mong đợi trong expect và until vẫn có thể vượt sức chứa. Xem [bàn giao](HANDOVER.md).

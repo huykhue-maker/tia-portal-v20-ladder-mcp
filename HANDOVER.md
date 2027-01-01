@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R78 · DJ
+
+Kế thừa [DI](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/add17869df6487510e23a4345b6593578bcaec80) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, `expect` và `until` kiểm cả mẫu chuỗi thực tế theo sức chứa String[n]. Chạy `node tests/sample_capacity.js`, `node tests/expectation_capacity.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm biến được chỉ định trong `watch`. Trên XML V16 và V20, dùng `NO(#En) => COIL(#Active)`, thêm đầu vào A kiểu String[n], n từ 1 đến 8. Với strictSymbols và watch gồm #A, bật En và gán A từ 0 đến 8 chữ A trong vòng đầu. Gán A bằng Z trong vòng sau. Chỉ kiểm Active bật sau mỗi vòng. DJ cho qua 56 mẫu đầu quá dài và 88 mẫu hợp lệ với mỗi chế độ trace bật hoặc tắt. Cần phân biệt watch do người dùng chỉ định với biến chưa dùng chỉ xuất hiện trong báo cáo tự động.
+
 ## MCP TIA Portal · ASTRA 2 R77 · DI
 
 Kế thừa [DH](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/742491bd3c14837f01826fcda45c37fff0e2285d) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, `expect` và `until` kiểm sức chứa String[n] của chuỗi mong đợi. Chạy `node tests/expectation_capacity.js`, `node tests/comparison_capacity.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).

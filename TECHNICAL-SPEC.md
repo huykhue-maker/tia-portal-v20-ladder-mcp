@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DJ · Chuỗi thực tế trong expect và until
+
+Khi bật strictSymbols, mỗi lần so sánh trong `expect` hoặc `until` đều kiểm mẫu chuỗi theo sức chứa String[n] của biến. Nếu vượt giới hạn, báo `error` kèm bước, loại kiểm tra, tên biến, chữ `actual` và sức chứa. Một vòng sau ghi đè giá trị không làm mất lỗi. Nếu vừa đổi đầu vào và chưa quét, `until` vẫn đợi một vòng trước khi so sánh. Giữ nguyên phép kiểm giá trị mong đợi của DI.
+
+Không kiểm thêm khi chỉ gán bằng init, set hoặc khi biến nằm trên nhánh tắt và không được so sánh. Chưa kiểm riêng mẫu do watch yêu cầu. Đếm điểm mã Unicode trong mô phỏng, chưa đối chiếu với mã hóa trên Siemens.
+
 ## DI · Sức chứa của giá trị mong đợi trong expect và until
 
 Khi bật strictSymbols, mô phỏng kiểm chuỗi mong đợi theo kiểu String[n] của biến tại khối vào. Đếm điểm mã Unicode như EQ và NE. Kiểm một lần trước khi so sánh, kể cả khi `until` đặt thời gian chờ bằng 0. Vượt giới hạn thì trả `error` kèm bước, loại kiểm tra, tên biến và sức chứa. Chuỗi hợp lệ nhưng khác giá trị thực tế vẫn cho kết quả `failed` nếu điều kiện chưa đạt khi hết thời gian chờ.

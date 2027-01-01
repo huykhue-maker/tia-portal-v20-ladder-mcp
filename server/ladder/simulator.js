@@ -1359,8 +1359,15 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     const type = typeof expected === 'string' && sim.textType(D.parseOperandString(key));
     if (type) {
       // Validate the target once, even if until never advances a scan.
-      checkStringCapacity(expected, stringCapacity(type), 'step ' + stepNo + ' ' + kind + ' ' + key);
-      return actual => actual === expected;
+      const capacity = stringCapacity(type);
+      const pin = 'step ' + stepNo + ' ' + kind + ' ' + key;
+      checkStringCapacity(expected, capacity, pin);
+      // Check each compared sample before a later scan can overwrite it.
+      const samplePin = pin + ' actual';
+      return actual => {
+        if (typeof actual === 'string') checkStringCapacity(actual, capacity, samplePin);
+        return actual === expected;
+      };
     }
     const target = expectedValue(expected);
     return actual => approxEq(norm(actual), target, tolerance);

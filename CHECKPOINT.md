@@ -256,3 +256,7 @@ Từ DG 7d4de67 đã xác minh trên GitHub, tái hiện 448 ca EQ và NE cho qu
 ## DI · R77 · 01/01/2027 giờ Việt Nam
 
 Từ DH 742491b đã xác minh trên GitHub, tái hiện 336 ca thiếu kiểm tra sức chứa của chuỗi mong đợi. DI đạt 1028/1028 ca trong `node tests/expectation_capacity.js`. Đạt 137 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DJ · R78 · 01/01/2027 giờ Việt Nam
+
+Từ DI add1786 đã xác minh trên GitHub, tái hiện 224 ca báo đạt sai và 224 ca chỉ báo sai khác khi mẫu thực tế quá dài. DJ đạt 1.728/1.728 ca trong `node tests/sample_capacity.js`. Đạt 138 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

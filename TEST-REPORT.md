@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R78 · DJ · Mẫu chuỗi thực tế trong expect và until
+
+Chạy `node tests/sample_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/sample_capacity.js) ghi Z vào Dest kiểu String[n] từ vòng thứ hai. Với n từ 1 đến 8, khởi tạo Dest bằng 0 đến 8 chữ A hoặc từng đoạn đầu tương ứng của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010.
+
+DI cho qua 224 mẫu quá dài khi until chờ đến vòng thứ hai, gồm cả lúc bắt đầu chờ ngay từ đầu kịch bản. DI chỉ báo sai khác cho 224 mẫu quá dài trong expect hoặc until có thời gian chờ bằng 0. DJ chặn đúng cả 448 mẫu và giữ nguyên 1.280 đối chứng, đạt 1.728/1.728. Đối chứng gồm giá trị vừa chỗ, giá trị cũ được bỏ qua khi vừa gán đầu vào, String không ghi giới hạn và strictSymbols tắt.
+
+Trên Linux, Node 24.22.3, đã kiểm README, các bộ thử expectation_capacity, comparison_capacity và v3_text. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json` và 6/6 với `node benchmarks/lad/run.js reference`. Chạy `npm run test:offline` đạt 138 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R77 · DI · Chuỗi mong đợi trong expect và until
 
 Chạy `node tests/expectation_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/expectation_capacity.js) đặt biến A kiểu String[n], n từ 1 đến 8. Sau một vòng bật cuộn dây độc lập, kiểm A bằng expect sau một vòng nữa hoặc until với thời gian chờ bằng 0. Thử từ 0 đến 8 chữ A và từ 0 đến 8 điểm mã đầu của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010.

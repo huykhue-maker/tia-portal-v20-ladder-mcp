@@ -150,6 +150,7 @@ async function main() {
   await test('Check enabled text SEL destination and selected input in strict projects', require('./selection_text'));
   await test('Check selected SEL and MOVE String source capacities', require('./text_source_capacity'));
   await test('Check strict String targets in expect and until', require('./expectation_capacity'));
+  await test('Check strict String samples in expect and until', require('./sample_capacity'));
   await test('Check both strict EQ and NE String operand capacities', require('./comparison_capacity'));
   await test('Check strict SEL String capacity for the selected input only', require('./selection_capacity'));
   await test('Validate enabled text MOVE input and every destination in strict projects', require('./move_text'));
