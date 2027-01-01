@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R75 · DG
+
+Kế thừa [DF](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/fe024b59cb73f46ebbef4cc4c8057198fd56b3e7) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols và EN, SEL và MOVE kiểm sức chứa của biến nguồn String[n] trước khi ghi. Chạy `node tests/text_source_capacity.js`, `node tests/selection_capacity.js`, `node tests/move_capacity.js`, `node tests/selection_text.js`, `node tests/move_text.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm sức chứa của hai toán hạng văn bản khi so sánh. Trên XML V16 và V20, dùng riêng `EQ(#A, #B) => COIL(#Match)` và `NE(#A, #B) => COIL(#Match)`. Đặt một nguồn kiểu String[n] với n từ 1 đến 8 và nguồn kia kiểu String[8], thử cả hai thứ tự. Trong một vòng bật strictSymbols, gán hai nguồn cùng chuỗi từ 0 đến 8 chữ A. DG cho qua 224 ca vượt sức chứa và giữ đúng 352 ca vừa chỗ. Khi sửa, kiểm thêm trường hợp chuỗi khác nhau và tiếp điểm trước phép so sánh tắt.
+
 ## MCP TIA Portal · ASTRA 2 R74 · DF
 
 Kế thừa [DE](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/1294fbd4a288ddae9cc43e67003dd21ae28a1e59) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols và EN, SEL kiểm sức chứa của đích String[n] theo giá trị được chọn. Chạy `node tests/selection_capacity.js`, `node tests/selection_text.js`, `node tests/move_capacity.js`, `node tests/move_text.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).

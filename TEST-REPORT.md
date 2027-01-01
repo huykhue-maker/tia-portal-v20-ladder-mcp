@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R75 · DG · Nguồn SEL và MOVE kiểu String[n]
+
+Chạy `node tests/text_source_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/text_source_capacity.js) lấy từ 0 đến 8 điểm mã đầu của chuỗi gồm Á, 😀, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010. Đích String[8] đủ chỗ, nguồn từ String[1] đến String[8]. DF cho qua 112 ca SEL vượt giới hạn khi hai nguồn cùng kiểu, 28 ca khi ghép String[1] với String[8] theo cả hai thứ tự và 56 ca MOVE. DG chặn đủ 196 ca, giữ 464 đối chứng, tổng cộng đạt 660/660. Đối chứng có nguồn không được chọn quá dài, EN tắt, nguồn không ghi giới hạn và strictSymbols tắt.
+
+Kiểm độc lập trên hai phiên bản với nguồn A kiểu String[n], B kiểu String[9−n], n từ 1 đến 8. A chứa 0 đến 8 ký tự 😀, B chứa 0 đến 8 chữ đ. Với cả hai trạng thái G, chặn đúng 1008 ca và sao chép đúng 1584 ca còn lại.
+
+Trên Linux, Node 24.22.3, đã kiểm README và chạy lại các bộ thử sức chứa đích, kiểu văn bản của SEL và MOVE cùng v3_text. Chạy `npm run test:offline` đạt 135 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R74 · DF · Đích SEL kiểu String[n]
 
 Chạy `node tests/selection_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/selection_capacity.js) dùng A và B kiểu String[8], Dest từ String[1] đến String[8], cả hai đầu vào cùng chứa từ 0 đến 8 chữ A khi G tắt hoặc ký tự 😀 khi G bật. DE cho qua 112 ca vượt sức chứa. DF chặn đủ 112 ca và giữ 176 ca vừa chỗ. Thêm 152 đối chứng cho trường hợp nhánh còn lại quá dài, số 0, khoảng trắng, đích không ghi độ dài và strictSymbols tắt. Mỗi đối chứng chạy thêm một vòng tắt EN và đổi nguồn. Tổng cộng đạt 440/440 ca.

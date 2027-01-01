@@ -104,6 +104,10 @@ function litValue(op) {
 }
 const textKind = type => /^(W?String|W?Char)(?:\[|$)/i.exec(type)?.[1].toLowerCase();
 const isText = type => textKind(type) !== undefined;
+function stringCapacity(type) {
+  const bound = /^String\[\s*(\d+)\s*\]$/i.exec(type);
+  return bound ? Number(bound[1]) : Infinity;
+}
 
 function boolStart(value) {
   const token = /^(?:BOOL#)?(TRUE|FALSE|1|0)$/i.exec(value);
@@ -516,38 +520,37 @@ class Simulator {
     }
   }
 
-  textInput(op, f, pin, type) {
+  textTransfer(op, f, type, inputPin, destinations, outputPin) {
     // Preserve exact text. Neither an uninitialized variable nor a numeric
     // literal can stand in for an empty string or a product code.
-    if (op.k === 'lit') throw new Error('invalid ' + pin + ': expected a text variable');
-    const value = textKind(this.program.blocks[f.name].resolveType(op)) === textKind(type)
-      ? this.read(op, f) : undefined;
-    if (typeof value !== 'string') throw new Error('invalid ' + pin + ': expected initialized ' + type);
-    return value;
-  }
+    if (op.k === 'lit') throw new Error('invalid ' + inputPin + ': expected a text variable');
+    const block = this.program.blocks[f.name];
+    const source = block.resolveType(op);
+    const kind = textKind(type);
+    const value = textKind(source) === kind ? this.read(op, f) : undefined;
+    if (typeof value !== 'string') throw new Error('invalid ' + inputPin + ': expected initialized ' + type);
 
-  checkTextDestination(dst, f, pin, type) {
-    const target = dst.k === 'lit' ? undefined : this.program.blocks[f.name].resolveType(dst);
-    if (!target || textKind(target) !== textKind(type)) {
-      throw new Error('invalid ' + pin + ': expected writable ' + type);
-    }
-    return target;
-  }
-
-  checkTextDestinations(destinations, f, pin, type, value) {
-    let capacity = Infinity;
+    // Check the actual selected variable and all outputs with one pass over
+    // Unicode code points. This simulator rule does not model PLC byte encoding.
+    const inputCapacity = stringCapacity(source);
+    let capacity = inputCapacity;
     for (const dst of destinations) {
-      const target = this.checkTextDestination(dst, f, pin, type);
-      const bound = /^String\[\s*(\d+)\s*\]$/i.exec(target);
-      if (bound) capacity = Math.min(capacity, Number(bound[1]));
+      const target = dst.k === 'lit' ? undefined : block.resolveType(dst);
+      if (!target || textKind(target) !== kind) {
+        throw new Error('invalid ' + outputPin + ': expected writable ' + type);
+      }
+      capacity = Math.min(capacity, stringCapacity(target));
     }
-    // Count Unicode code points once, without allocating a second copy of the text.
-    // This simulator rule makes no assumptions about PLC byte encoding.
-    if (value.length <= capacity) return;
-    let count = 0;
-    for (const _ of value) {
-      if (++count > capacity) throw new Error('invalid ' + pin + ': String capacity exceeded (' + capacity + ')');
+    if (value.length > capacity) {
+      let count = 0;
+      for (const _ of value) {
+        if (++count > capacity) {
+          const pin = capacity === inputCapacity ? inputPin : outputPin;
+          throw new Error('invalid ' + pin + ': String capacity exceeded (' + capacity + ')');
+        }
+      }
     }
+    return value;
   }
 
   checkRealDestination(dst, f, pin) {
@@ -673,8 +676,7 @@ class Simulator {
             }
             for (const d of a.dst) this.checkDurationDestination(d, f, 'MOVE destination', source, value);
           } else if (isText(type) || (auto && /^W?(?:STRING|CHAR)#/i.test(src.value))) {
-            value = this.textInput(src, f, 'MOVE text input', type);
-            this.checkTextDestinations(a.dst, f, 'MOVE destination', type, value);
+            value = this.textTransfer(src, f, type, 'MOVE text input', a.dst, 'MOVE destination');
           } else {
             value = this.read(src, f);
           }
@@ -716,8 +718,7 @@ class Simulator {
             this.checkDurationDestination(a.dst, f, 'SEL destination', type, value);
             this.write(a.dst, value, f);
           } else if (this.strictProject && isText(type)) {
-            const value = this.textInput(selected, f, 'SEL IN' + index, type);
-            this.checkTextDestinations([a.dst], f, 'SEL destination', type, value);
+            const value = this.textTransfer(selected, f, type, 'SEL IN' + index, [a.dst], 'SEL destination');
             this.write(a.dst, value, f);
           } else {
             const value = this.read(selected, f);

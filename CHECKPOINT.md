@@ -244,3 +244,7 @@ Từ DD d0628f8 đã xác minh trên GitHub, tái hiện 40 ca MOVE vượt gi�
 ## DF · R74 · 01/01/2027 giờ Việt Nam
 
 Từ DE 1294fbd đã xác minh trên GitHub, tái hiện 112 ca SEL vượt giới hạn đích String[n]. DF đạt 440/440 ca trong `node tests/selection_capacity.js`. Đạt 134 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DG · R75 · 01/01/2027 giờ Việt Nam
+
+Từ DF fe024b5 đã xác minh trên GitHub, tái hiện 140 ca SEL và 56 ca MOVE vượt sức chứa nguồn String[n]. DG đạt 660/660 ca trong `node tests/text_source_capacity.js`. Đạt 135 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
