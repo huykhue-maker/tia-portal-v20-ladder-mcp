@@ -412,13 +412,15 @@ class Simulator {
     if (op.k === 'local' && frame !== this.root) return;
     this.scanWrites.set(key, this.currentNetwork);
   }
-  textOperand(op) {
-    return this.strictProject && isText(this.program.blocks[this.entry].resolveType?.(op));
+  textType(op) {
+    if (!this.strictProject) return;
+    const type = this.program.blocks[this.entry].resolveType?.(op);
+    if (isText(type)) return type;
   }
   setInput(key, value) {
     const op = D.parseOperandString(key);
     let v = value;
-    if (typeof v === 'string' && !this.textOperand(op)) {
+    if (typeof v === 'string' && !this.textType(op)) {
       if (/^(?:L?(?:TIME|T)|S5TIME|S5T)#/i.test(v)) v = parseTime(v);
       else if (/^(true|false)$/i.test(v)) v = /^true$/i.test(v);
       else if (!Number.isNaN(Number(v))) v = Number(v);
@@ -1353,8 +1355,11 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     sim.prev = new Map(Object.entries(results.initial));
   }
   // A product code such as "001" is data. Only normalize numeric/time assertions.
-  function matcher(key, expected, tolerance) {
-    if (typeof expected === 'string' && sim.textOperand(D.parseOperandString(key))) {
+  function matcher(key, expected, tolerance, kind) {
+    const type = typeof expected === 'string' && sim.textType(D.parseOperandString(key));
+    if (type) {
+      // Validate the target once, even if until never advances a scan.
+      checkStringCapacity(expected, stringCapacity(type), 'step ' + stepNo + ' ' + kind + ' ' + key);
       return actual => actual === expected;
     }
     const target = expectedValue(expected);
@@ -1446,7 +1451,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
       if (!Number.isFinite(limit) || limit < 0) throw new Error('step ' + stepNo + ': invalid timeout ' + st.timeout);
       const t0 = sim.time;
       const maxScans = timeoutScans(timeout, sim.scanMs);
-      const match = matcher(k, v, st.tolerance);
+      const match = matcher(k, v, st.tolerance, 'until');
       const matches = () => match(sim.get(k));
       // Do not treat the previous output image as a response to newly set inputs.
       let hit = !(strictProject && pendingScan) && matches();
@@ -1463,7 +1468,7 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
       }
       for (const [k, v] of Object.entries(st.expect)) {
         const actual = sim.get(k);
-        const ok = matcher(k, v, st.tolerance)(actual);
+        const ok = matcher(k, v, st.tolerance, 'expect')(actual);
         results.expects.push({ step: stepNo, key: k, expected: v, actual: actual === undefined ? 0 : actual, ok, t: sim.time });
         if (!ok) results.ok = false;
       }

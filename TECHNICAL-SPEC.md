@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DI · Sức chứa của giá trị mong đợi trong expect và until
+
+Khi bật strictSymbols, mô phỏng kiểm chuỗi mong đợi theo kiểu String[n] của biến tại khối vào. Đếm điểm mã Unicode như EQ và NE. Kiểm một lần trước khi so sánh, kể cả khi `until` đặt thời gian chờ bằng 0. Vượt giới hạn thì trả `error` kèm bước, loại kiểm tra, tên biến và sức chứa. Chuỗi hợp lệ nhưng khác giá trị thực tế vẫn cho kết quả `failed` nếu điều kiện chưa đạt khi hết thời gian chờ.
+
+Không thêm kiểm tra độ dài cho `init`, `set`, biến chưa dùng trên nhánh tắt, String không ghi giới hạn, Char hoặc WChar. Chưa kiểm sức chứa của mẫu thực tế mà `until` đọc trước khi có giá trị hợp lệ. Cách đếm này chỉ dùng trong mô phỏng, chưa đối chiếu với mã hóa của Siemens.
+
 ## DH · Sức chứa của toán hạng EQ và NE
 
 Trong mô phỏng strictSymbols, khi kết quả logic đầu vào là đúng, EQ và NE kiểm chuỗi bên trái theo giới hạn khai báo riêng của IN1 và bên phải theo giới hạn riêng của IN2. Dùng chung cách đếm điểm mã Unicode của SEL và MOVE cho `String[n]` có n thập phân. Nếu vượt giới hạn, báo lỗi tại toán hạng tương ứng trước khi so sánh, kể cả khi hai chuỗi bằng nhau. Giữ nguyên khoảng trắng, số 0 ở đầu và dấu tổ hợp.

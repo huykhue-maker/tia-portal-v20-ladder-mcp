@@ -252,3 +252,7 @@ Từ DF fe024b5 đã xác minh trên GitHub, tái hiện 140 ca SEL và 56 ca MO
 ## DH · R76 · 01/01/2027 giờ Việt Nam
 
 Từ DG 7d4de67 đã xác minh trên GitHub, tái hiện 448 ca EQ và NE cho qua chuỗi vượt sức chứa. DH đạt 1764/1764 ca trong `node tests/comparison_capacity.js`. Đạt 136 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DI · R77 · 01/01/2027 giờ Việt Nam
+
+Từ DH 742491b đã xác minh trên GitHub, tái hiện 336 ca thiếu kiểm tra sức chứa của chuỗi mong đợi. DI đạt 1028/1028 ca trong `node tests/expectation_capacity.js`. Đạt 137 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

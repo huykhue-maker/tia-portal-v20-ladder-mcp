@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R77 · DI · Chuỗi mong đợi trong expect và until
+
+Chạy `node tests/expectation_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/expectation_capacity.js) đặt biến A kiểu String[n], n từ 1 đến 8. Sau một vòng bật cuộn dây độc lập, kiểm A bằng expect sau một vòng nữa hoặc until với thời gian chờ bằng 0. Thử từ 0 đến 8 chữ A và từ 0 đến 8 điểm mã đầu của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010.
+
+Khi hai chuỗi trùng nhau, DH cho qua 112 ca chữ A và 112 ca hỗn hợp vượt giới hạn. Khi giá trị thực là Z, DH coi 112 đích quá dài là sai khác thông thường. DI báo lỗi đúng cả 336 ca, giữ 692 đối chứng, tổng cộng 1028/1028. Đối chứng gồm chuỗi vừa chỗ, sai khác hợp lệ, String không ghi giới hạn, tắt strictSymbols và biến chưa dùng trên nhánh tắt.
+
+Trên Linux, Node 24.22.3, đã kiểm README, các bộ thử EQ/NE, SEL, MOVE và v3_text. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json` và 6/6 với `node benchmarks/lad/run.js reference`. Chạy `npm run test:offline` đạt 137 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R76 · DH · Hai toán hạng String[n] trong EQ và NE
 
 Chạy `node tests/comparison_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/comparison_capacity.js) đặt nguồn String[n] lần lượt ở bên trái và bên phải, n từ 1 đến 8. Với hai chuỗi bằng nhau từ 0 đến 8 chữ A và nguồn còn lại String[8], DG cho qua 224 ca vượt giới hạn. Với chuỗi hỗn hợp gồm Á, 😀, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010 so với chữ Z ở nguồn String không ghi giới hạn, DG bỏ sót thêm 224 ca. DH chặn đủ 448 ca và giữ 1316 đối chứng, kể cả khi tiếp điểm trước phép so sánh tắt hoặc strictSymbols tắt. Tổng cộng đạt 1764/1764.
