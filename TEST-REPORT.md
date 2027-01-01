@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R83 · DO · Kiểu văn bản khi truyền vào CALL
+
+Dùng XML V16 và V20 tự tạo theo ví dụ FC_Read ở [bàn giao DN](HANDOVER.md). DN cho qua 54 lần truyền String[8] vào chân Input kiểu Bool, Int hoặc Time. DO chặn cả 54 khi bật strictSymbols. Cả hai bản đều đạt 18 ca đối chứng với Input kiểu String[8].
+
+Chạy `node tests/call_input_type.js`. [Bộ thử](tests/call_input_type.js) dùng FC và FB, chân Input và InOut, nguồn đơn hoặc phần tử mảng kiểu String hoặc String[8]. Với nhánh bật và tắt, truyền từ 0 đến 8 chữ A vào từng kiểu Bool, Int, Time, Char, WChar, WString, String và String[8]. Khối con chỉ bật Q, không đọc A. Khi tắt strictSymbols, thử thêm ABC cho mỗi cấu hình.
+
+Trong 4.864 ca, DN đã chặn 432 ca nhờ kiểm đích InOut nhưng bỏ lọt 1.296 ca. DO chặn đủ 1.728 ca sai kiểu và giữ đúng 3.136 đối chứng. Kiểm riêng 32 lần chuyển từ nhánh tắt sang bật với chân Int. Sau lỗi, A và Q giữ nguyên, chưa tạo vùng nhớ FB hay ghi nhận khối con đã chạy. Thử thêm FC_Read với mọi cặp trong năm kiểu String[8], WString, Char, WChar, Bool và thêm nguồn `NO(#A)` cho từng kiểu chân. Trên hai phiên bản XML, đủ 12 ca cùng kiểu đạt và 48 ca khác kiểu bị chặn.
+
+Trên Linux, Node 24.22.3, đã kiểm README. Chạy `npm run test:offline` đạt 143 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chưa thử trên Siemens.
+
 ## R82 · DN · Kiểu đích khi CALL ghi trả chuỗi
 
 Trên XML V16 và V20 tự tạo, chạy lại ví dụ FC_Copy ở bàn giao DM. Khi chỉ kiểm Q bật, DM cho qua 54 lần ghi String[8] vào Bool, Int hoặc Time. DN chặn đủ 54. Với đích String[8], cả hai phiên bản đều đạt 18 ca kiểm đồng thời Dest bằng A và Q bật.

@@ -121,6 +121,7 @@ async function main() {
   await test('Validate CALL pins against one unambiguous CallInfo', require('./call_pins'));
   await test('Compare CALL sections with target interface', require('./call_direction'));
   await test('Reject multiple instances in one CallInfo', require('./call_instance'));
+  await test('Check text types before entering a strict CALL', require('./call_input_type'));
   await test('Check both strict String bounds at enabled CALL inputs', require('./call_input_capacity'));
   await test('Check strict String bounds before CALL writes back outputs', require('./call_output_capacity'));
   await test('Check text destinations before strict CALL writes back outputs', require('./call_output_type'));

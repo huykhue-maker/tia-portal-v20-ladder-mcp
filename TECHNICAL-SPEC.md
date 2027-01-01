@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DO · Kiểu văn bản ở đầu vào CALL
+
+Khi bật strictSymbols, lần đầu nhánh CALL có EN bật, mô phỏng đối chiếu kiểu của từng nguồn với khai báo Input hoặc InOut của FC hoặc FB. Nếu một phía là văn bản, hai phía phải cùng loại String, WString, Char hoặc WChar. String và String[n] cùng loại. Với mảng, dùng kiểu phần tử. Biểu thức logic có kiểu Bool. Các cặp đều không phải văn bản nằm ngoài phép kiểm này.
+
+Khi sai kiểu, lỗi nêu tên khối, chân và kiểu cần có, không ghi giá trị. Với InOut, lỗi đích văn bản theo quy tắc DN vẫn được báo trước. Mô phỏng kiểm xong các khai báo mới tạo hoặc dùng lại vùng nhớ FB, ghi nhận khối đã chạy và truyền giá trị. Nhánh tắt bỏ qua kiểm kiểu. Các lần gọi sau vẫn tính lại chỉ số và kiểm sức chứa theo giá trị từng lần.
+
 ## DN · Kiểu biến nhận chuỗi qua CALL
 
 Khi bật strictSymbols, ở lần đầu nhánh CALL được bật, mô phỏng đối chiếu kiểu khai báo của từng chân Output hoặc InOut kiểu văn bản với kiểu đích trong khối gọi. Với mảng, dùng kiểu phần tử. Như với MOVE, String, WString, Char và WChar là bốn kiểu riêng. String và String[n] cùng kiểu, kể cả khi hai bên khác sức chứa. Mô phỏng vẫn kiểm sức chứa của giá trị trong từng lần truyền theo quy tắc DM.

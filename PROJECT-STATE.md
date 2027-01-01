@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DO, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm kiểu văn bản trước khi truyền vào Input và InOut. Đạt 143 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp Output kiểu Bool, Int hoặc Time ghi trả vào String[8]. Xem [bàn giao](HANDOVER.md).
+
 **Mốc DN, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL chặn ghi trả chuỗi từ Output hoặc InOut vào biến khác kiểu. Đạt 142 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp CALL truyền chuỗi vào chân Input kiểu Bool, Int hoặc Time. Xem [bàn giao](HANDOVER.md).
 
 **Mốc DM, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm sức chứa chuỗi trước khi ghi trả Output và InOut của FC hoặc FB. Đạt 141 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp CALL ghi chuỗi vào đích Bool, Int hoặc Time. Xem [bàn giao](HANDOVER.md).

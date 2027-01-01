@@ -1173,22 +1173,27 @@ class Simulator {
     for (const [name, arg] of Object.entries(action.args)) {
       const key = name.toLowerCase();
       const pin = outputs.get(key);
-      const formal = O.local([pin || inputs.get(key) || name]);
+      const input = inputs.get(key);
+      const formal = O.local([pin || input || name]);
       const localKey = O.text(formal);
       let capacity = Infinity;
-      if (this.strictProject && arg.v === 'op') {
+      if (this.strictProject) {
         // InOut shares the same two declarations on entry and return.
-        const actual = arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
+        const actual = arg.v !== 'op' ? 'Bool' : arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
         const declared = callee.resolveType(formal);
         // The plan is built only on an enabled call. Match MOVE's text kinds
         // even when neither side has an explicit capacity.
-        if (pin && isText(declared) && (arg.op.k === 'lit' || textKind(actual) !== textKind(declared))) {
+        const differentTextKinds = textKind(actual) !== textKind(declared);
+        if (pin && isText(declared) && (arg.v !== 'op' || arg.op.k === 'lit' || differentTextKinds)) {
           throw new Error('invalid CALL ' + action.name + '.' + pin + ': expected writable ' + declared);
+        }
+        if (input && differentTextKinds) {
+          throw new Error('invalid CALL ' + action.name + '.' + input + ': expected ' + declared);
         }
         capacity = Math.min(stringCapacity(actual), stringCapacity(declared));
       }
-      if (!pin || inputs.has(key)) {
-        plan.reads.push({ key: localKey, arg, input: inputs.get(key) || name, capacity });
+      if (!pin || input) {
+        plan.reads.push({ key: localKey, arg, input: input || name, capacity });
       }
       if (pin && arg.v === 'op') {
         plan.writes.push({ pin, key: localKey, op: arg.op });
@@ -1203,6 +1208,7 @@ class Simulator {
     if (!rlo) return this.next(a, false, f);
     const callee = this.program.blocks[a.name];
     if (!callee) throw new Error('missing CALL target ' + a.name);
+    const plan = this.callPlan(a, callee, this.program.blocks[f.name]);
     let child;
     if (callee.type === 'FB' && a.inst) {
       const st = a.inst.k === 'local' ? f.inst : this.gInst; const k = this.resolveKey(a.inst, f);
@@ -1211,7 +1217,6 @@ class Simulator {
     } else child = this.createFrame(callee);
     this.executedBlocks.add(callee.name);
     this.resetTemps(callee, child);
-    const plan = this.callPlan(a, callee, this.program.blocks[f.name]);
     for (const { key, arg, input, capacity } of plan.reads) {
       const value = this.paramVal(arg, f);
       if (typeof value === 'string' && Number.isFinite(capacity)) {
