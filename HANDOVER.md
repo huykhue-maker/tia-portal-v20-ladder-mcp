@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R79 · DK
+
+Kế thừa [DJ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/9550d75d0b5e521c032926cb4036378807d7e821) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, mô phỏng kiểm sức chứa String[n] của biến được chỉ định trong `watch`. Chạy `node tests/watch_capacity.js`, `node tests/sample_capacity.js`, `node tests/v3_arrays.js`, `node tests/db_watch.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm sức chứa khi CALL truyền đầu vào cho FC. Trên XML V16 và V20, dùng FB Line có A kiểu String[8], Q kiểu Bool và `CALL("FC_Read", A=#A, Q=#Q)`. Trong FC_Read, khai báo A kiểu String[n], n từ 1 đến 8, Q kiểu Bool và `TRUE => COIL(#Q)`. Với strictSymbols, gán A từ 0 đến 8 chữ A, chạy một vòng và kiểm Q bật. DK cho qua 56 trường hợp chuỗi vượt sức chứa đầu vào FC và 88 trường hợp hợp lệ. Cần giữ nguyên nhánh không thực hiện CALL.
+
 ## MCP TIA Portal · ASTRA 2 R78 · DJ
 
 Kế thừa [DI](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/add17869df6487510e23a4345b6593578bcaec80) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, `expect` và `until` kiểm cả mẫu chuỗi thực tế theo sức chứa String[n]. Chạy `node tests/sample_capacity.js`, `node tests/expectation_capacity.js`, `node tests/v3_text.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).

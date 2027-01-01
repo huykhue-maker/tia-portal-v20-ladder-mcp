@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DK · Mẫu String[n] trong watch
+
+Khi bật strictSymbols, mỗi biến String[n] trong danh sách `watch` được kiểm theo sức chứa đã khai báo sau từng vòng quét, kể cả khi tắt trace hoặc bảng sự kiện đã đầy. Kiểm cả giá trị cuối nếu bước gán cuối có `run` bằng 0. Khi so sánh với bản đối chứng, kiểm cả giá trị khởi tạo được lấy mẫu trước vòng đầu tiên. Lỗi ghi tên biến và sức chứa, không ghi nội dung chuỗi.
+
+Khi danh sách trống hoặc không khai báo watch, các biến tự động đưa vào báo cáo không chịu thêm phép kiểm này. Việc gán một giá trị chưa được đọc rồi thay thế trước mẫu đầu vẫn được phép. Giữ nguyên kiểm chỉ số động. Mô phỏng đếm điểm mã Unicode, chưa đối chiếu với mã hóa trên Siemens.
+
 ## DJ · Chuỗi thực tế trong expect và until
 
 Khi bật strictSymbols, mỗi lần so sánh trong `expect` hoặc `until` đều kiểm mẫu chuỗi theo sức chứa String[n] của biến. Nếu vượt giới hạn, báo `error` kèm bước, loại kiểm tra, tên biến, chữ `actual` và sức chứa. Một vòng sau ghi đè giá trị không làm mất lỗi. Nếu vừa đổi đầu vào và chưa quét, `until` vẫn đợi một vòng trước khi so sánh. Giữ nguyên phép kiểm giá trị mong đợi của DI.

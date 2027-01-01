@@ -1237,12 +1237,19 @@ class Simulator {
     this.resetTemps(entry, this.root);
     if (entry.type === 'OB' && entry.inputs.includes('Initial_Call')) this.root.locals.set('#Initial_Call', this.scans === 0);
     this.runFlows(entry.flows, this.root);
-    // Validate explicit dynamic watches even in compact reports and after truncation.
+    // Keep index and String checks active even without a stored timeline.
     if (this.trace && !this.timelineTruncated) this.sample();
     if (!this.trace || this.timelineTruncated) {
-      for (const key of this.indexedWatches || []) this.get(key);
+      for (const key of this.checkedWatches || []) this.watchValue(key);
     }
     this.time += this.scanMs; this.scans++;
+  }
+  watchValue(key) {
+    const value = this.get(key);
+    if (typeof value === 'string' && this.watchLimits?.has(key)) {
+      checkStringCapacity(value, this.watchLimits.get(key), 'watch ' + key);
+    }
+    return value;
   }
   watchKeys(extra) {
     const keys = new Set(extra || []);
@@ -1259,7 +1266,7 @@ class Simulator {
   sample() {
     for (const k of (this.watch && this.watch.length ? this.watch : this.watchKeys())) {
       let v;
-      try { v = this.get(k); } catch (e) {
+      try { v = this.watchValue(k); } catch (e) {
         if (this.root.validateIndex && this.watch?.length) throw e;
         continue;
       }
@@ -1346,12 +1353,22 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
     if (!strictProject) throw new Error('requireOutputs needs an offline project with strictSymbols: true');
     sim.outputEvidence = new OutputEvidence(scenario.requireOutputs, program.blocks[program.entry]);
   }
-  sim.watch = (scenario.watch || []).map(k => O.text(D.parseOperandString(k)));
-  if (strictProject) sim.indexedWatches = sim.watch.filter(key => D.parseOperandString(key).idx);
+  sim.watchLimits = new Map();
+  sim.checkedWatches = new Set();
+  sim.watch = (scenario.watch || []).map(k => {
+    const op = D.parseOperandString(k);
+    const key = O.text(op);
+    if (strictProject) {
+      const limit = stringCapacity(sim.textType(op));
+      if (Number.isFinite(limit)) sim.watchLimits.set(key, limit);
+      if (op.idx || Number.isFinite(limit)) sim.checkedWatches.add(key);
+    }
+    return key;
+  });
   const results = { expects: [], ok: true, scans: 0, scanMs: sim.scanMs };
   for (const [k, v] of Object.entries(scenario.init || {})) sim.setInput(k, v);
   if (traceFromInit) {
-    results.initial = Object.fromEntries(sim.watch.map(key => [key, traceValue(sim.get(key))]));
+    results.initial = Object.fromEntries(sim.watch.map(key => [key, traceValue(sim.watchValue(key))]));
     sim.prev = new Map(Object.entries(results.initial));
   }
   // A product code such as "001" is data. Only normalize numeric/time assertions.
@@ -1498,10 +1515,14 @@ function runScenario(program, scenario, types, { traceFromInit = false, trace = 
   results.scans = sim.scans; results.time = sim.time;
   results.warnings = [...sim.warnings];
   results.skipped = Object.values(program.blocks).filter(b => b.skipped.length).map(b => b.name + ': NW' + b.skipped.join(',NW') + ' skipped (non-LAD or incomplete LAD)');
+  // A final set with run: 0 changes the image without generating a scan.
+  if (!trace && pendingScan) {
+    for (const key of sim.watchLimits.keys()) sim.watchValue(key);
+  }
   if (trace) {
     results.timeline = sim.timeline;
     if (sim.timelineTruncated) results.timelineTruncated = true;
-    results.final = Object.fromEntries([...sim.watchKeys(sim.watch)].map(key => [key, traceValue(sim.get(key))]));
+    results.final = Object.fromEntries([...sim.watchKeys(sim.watch)].map(key => [key, traceValue(sim.watchValue(key))]));
   }
   return results;
 }

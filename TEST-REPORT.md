@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R79 · DK · Mẫu String[n] trong watch
+
+Chạy `node tests/watch_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/watch_capacity.js) dùng 0 đến 8 chữ A hoặc đoạn đầu tương ứng của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010. Thử mẫu đầu bị ghi đè, mẫu vòng sau và mẫu cuối sau khi gán với run bằng 0. Thử cả hai chế độ trace.
+
+DJ cho qua 672 trường hợp quá dài trong ma trận 2.320 ca. DK chặn đủ 672 và giữ nguyên 1.648 đối chứng, gồm String[n] vừa chỗ, String không ghi giới hạn, strictSymbols tắt, biến tự động đưa vào báo cáo và giá trị ban đầu đã thay trước khi lấy mẫu. Kiểm riêng bốn ca trên XML V20 khi bảng sự kiện đầy và khi so sánh giá trị ban đầu với bản đối chứng.
+
+Trên Linux, Node 24.22.3, đã kiểm README, sample_capacity, v3_arrays và db_watch. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json` và 6/6 với `node benchmarks/lad/run.js reference`. Chạy `npm run test:offline` đạt 139 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R78 · DJ · Mẫu chuỗi thực tế trong expect và until
 
 Chạy `node tests/sample_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/sample_capacity.js) ghi Z vào Dest kiểu String[n] từ vòng thứ hai. Với n từ 1 đến 8, khởi tạo Dest bằng 0 đến 8 chữ A hoặc từng đoạn đầu tương ứng của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010.
