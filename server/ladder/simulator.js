@@ -1169,23 +1169,24 @@ class Simulator {
     const byName = names => new Map(names.map(name => [name.toLowerCase(), name]));
     const inputs = byName([...(callee.inputs || []), ...(callee.inouts || [])]);
     const outputs = byName([...(callee.outputs || []), ...(callee.inouts || [])]);
-    plan = { reads: [], writes: [], indexed: false, checked: false };
+    plan = { reads: [], writes: [], boundedWrites: [], indexed: false, checked: false };
     for (const [name, arg] of Object.entries(action.args)) {
       const key = name.toLowerCase();
       const pin = outputs.get(key);
+      const formal = O.local([pin || inputs.get(key) || name]);
+      const localKey = O.text(formal);
+      let capacity = Infinity;
+      if (this.strictProject && arg.v === 'op') {
+        // InOut shares the same two declarations on entry and return.
+        const actual = arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
+        capacity = Math.min(stringCapacity(actual), stringCapacity(callee.resolveType(formal)));
+      }
       if (!pin || inputs.has(key)) {
-        const input = inputs.get(key) || name;
-        const formal = O.local([input]);
-        let capacity = Infinity;
-        if (this.strictProject && arg.v === 'op') {
-          // Resolve each side in its own block. InOut also reads on entry.
-          const source = arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
-          capacity = Math.min(stringCapacity(source), stringCapacity(callee.resolveType(formal)));
-        }
-        plan.reads.push({ key: O.text(formal), arg, input, capacity });
+        plan.reads.push({ key: localKey, arg, input: inputs.get(key) || name, capacity });
       }
       if (pin && arg.v === 'op') {
-        plan.writes.push({ pin, key: O.text(O.local([pin])), op: arg.op });
+        plan.writes.push({ pin, key: localKey, op: arg.op });
+        if (Number.isFinite(capacity)) plan.boundedWrites.push({ pin, key: localKey, capacity });
         if (arg.op.idx) plan.indexed = true;
       }
     }
@@ -1221,6 +1222,11 @@ class Simulator {
       const site = this.currentNetwork;
       checkCallWrites(a.name, writes, site ? site.block + ' NW' + site.network + ' scan ' + (this.scans + 1) + ': ' : '');
       plan.checked = true;
+    }
+    // Check each new result before copying back any sibling output.
+    for (const { key, pin, capacity } of plan.boundedWrites) {
+      const value = child.locals.get(key);
+      if (typeof value === 'string') checkStringCapacity(value, capacity, 'CALL ' + a.name + '.' + pin);
     }
     for (const { key, op } of writes) {
       const value = child.locals.get(key);

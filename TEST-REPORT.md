@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R81 · DM · Chuỗi ghi trả qua CALL
+
+Trên XML V16 và V20 tự tạo, chạy lại ví dụ FC_Copy ở bàn giao DL. Khi chỉ kiểm Q bật, DL cho qua 56 lần ghi quá dài vào Dest. DM chặn đủ 56 và giữ nguyên 88 ca hợp lệ.
+
+Chạy `node tests/call_output_capacity.js`. [Bộ thử](tests/call_output_capacity.js) chạy hai vòng cho mỗi ca với FC hoặc FB, chân Output hoặc InOut. Vòng đầu truyền Z. Vòng sau thử 0 đến 8 chữ A hoặc đoạn đầu tương ứng của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010. Với đích mảng, đổi chỉ số từ 0 sang 1. Ở ca quá dài chỉ kiểm Q để lỗi phải xuất phát từ CALL. Ở ca đối chứng kiểm cả giá trị đích.
+
+Trong 5.760 ca, DL bỏ lọt 896 lần ghi quá dài. DM chặn đủ 896 và giữ đúng 4.864 đối chứng gồm chuỗi vừa chỗ, nhánh tắt, String không ghi giới hạn và strictSymbols tắt. Kiểm trực tiếp thêm tám lần quét bị lỗi, cả Q và Dest đều giữ giá trị trước khi gọi.
+
+Trên Linux, Node 24.22.3, đã kiểm README, call_input_capacity, call_direction, call_inout, call_alias, call_indexed, call_db_index và v3_text. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chạy `npm run test:offline` đạt 141 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R80 · DL · Chuỗi truyền vào CALL
 
 Tái hiện 56 ca quá dài và 88 ca hợp lệ của bàn giao DK. Chạy `node tests/call_input_capacity.js` để kiểm thêm cả FC và FB, chân Input và InOut trên XML V16 và V20. Mỗi ca chạy ba vòng quét, lần lượt truyền Z, thử dữ liệu với nhánh bật hoặc tắt rồi truyền chuỗi rỗng. Dữ liệu gồm 0 đến 8 chữ A hoặc đoạn đầu tương ứng của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010.

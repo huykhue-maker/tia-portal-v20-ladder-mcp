@@ -122,6 +122,7 @@ async function main() {
   await test('Compare CALL sections with target interface', require('./call_direction'));
   await test('Reject multiple instances in one CallInfo', require('./call_instance'));
   await test('Check both strict String bounds at enabled CALL inputs', require('./call_input_capacity'));
+  await test('Check strict String bounds before CALL writes back outputs', require('./call_output_capacity'));
   await test('Observe InOut between two CALLs in one scan', require('./call_inout'));
   await test('Reject overlapping CALL destinations', require('./call_alias'));
   await test('Resolve indexed CALL destinations before copy-back', require('./call_indexed'));

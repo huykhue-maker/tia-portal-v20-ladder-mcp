@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DM · Ghi trả chuỗi qua CALL
+
+Khi bật strictSymbols, sau mỗi lần FC hoặc FB chạy, mô phỏng kiểm chuỗi trả về qua Output và InOut theo sức chứa String[n] của cả chân và biến nhận. Mỗi phía có khai báo giới hạn đều phải chứa đủ số điểm mã Unicode của chuỗi. InOut được kiểm riêng khi truyền vào và khi ghi trả vì giá trị có thể thay đổi trong khối.
+
+Nếu có chuỗi quá dài, mô phỏng báo tên khối, tên chân và giới hạn, không ghi nội dung chuỗi. Khi đó CALL chưa ghi trả bất kỳ chân nào cho khối gọi. Phép kiểm này không hoàn tác lệnh đã chạy bên trong khối. Mô phỏng tính lại chỉ số đích mỗi lần gọi và bỏ qua truyền tham số khi nhánh tắt. Chưa kiểm đầy đủ kiểu đích hoặc đối chiếu mã hóa trên Siemens.
+
 ## DL · Truyền chuỗi vào CALL
 
 Khi bật strictSymbols, mỗi lần CALL thực thi, mô phỏng đọc một lần giá trị truyền vào chân Input hoặc InOut của FC hoặc FB. Trước khi gán cho khối được gọi, mô phỏng so số điểm mã Unicode với sức chứa String[n] của từng phía có khai báo giới hạn. Nếu vượt giới hạn nhỏ hơn, lỗi ghi tên khối được gọi, tên chân và sức chứa, không ghi nội dung chuỗi.

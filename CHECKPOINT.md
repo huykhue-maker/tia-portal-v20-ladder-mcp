@@ -268,3 +268,7 @@ Từ DJ 9550d75 đã xác minh trên GitHub, tái hiện 672 mẫu watch vượt
 ## DL · R80 · 01/01/2027 giờ Việt Nam
 
 Từ DK e504499 đã xác minh trên GitHub, tái hiện 896 lần truyền chuỗi vượt sức chứa qua đầu vào CALL. DL đạt 5.184/5.184 ca trong `node tests/call_input_capacity.js`. Đạt 140 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DM · R81 · 01/01/2027 giờ Việt Nam
+
+Từ DL 46786e6 đã xác minh trên GitHub, tái hiện 896 lần ghi trả chuỗi vượt sức chứa qua CALL. DM đạt 5.760/5.760 ca và tám ca kiểm giá trị sau lỗi trong `node tests/call_output_capacity.js`. Đạt 141 nhóm ngoại tuyến, bỏ qua một nhóm. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

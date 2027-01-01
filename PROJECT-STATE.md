@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DM, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm sức chứa chuỗi trước khi ghi trả Output và InOut của FC hoặc FB. Đạt 141 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp CALL ghi chuỗi vào đích Bool, Int hoặc Time. Xem [bàn giao](HANDOVER.md).
+
 **Mốc DL, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm sức chứa String[n] khi đọc Input và InOut cho FC hoặc FB. Đạt 140 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp ghi trả chuỗi vào biến đích quá nhỏ. Xem [bàn giao](HANDOVER.md).
 
 **Mốc DK, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, mô phỏng kiểm mẫu String[n] do watch yêu cầu kể cả khi tắt trace. Đạt 139 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp truyền chuỗi quá dài qua đầu vào FC. Xem [bàn giao](HANDOVER.md).
