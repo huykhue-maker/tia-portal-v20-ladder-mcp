@@ -1,5 +1,13 @@
 # Kết quả thực nghiệm
 
+## R80 · DL · Chuỗi truyền vào CALL
+
+Tái hiện 56 ca quá dài và 88 ca hợp lệ của bàn giao DK. Chạy `node tests/call_input_capacity.js` để kiểm thêm cả FC và FB, chân Input và InOut trên XML V16 và V20. Mỗi ca chạy ba vòng quét, lần lượt truyền Z, thử dữ liệu với nhánh bật hoặc tắt rồi truyền chuỗi rỗng. Dữ liệu gồm 0 đến 8 chữ A hoặc đoạn đầu tương ứng của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010.
+
+Trong [5.184 ca](tests/call_input_capacity.js), DK cho qua 896 lần truyền vượt sức chứa. DL chặn đủ 896 và giữ nguyên 4.288 đối chứng, gồm chuỗi vừa chỗ, nhánh tắt, String không ghi giới hạn và strictSymbols tắt.
+
+Trên Linux, Node 24.22.3, đã kiểm README, call_direction, call_inout, call_indexed, call_db_index và v3_text. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json` và 6/6 với `node benchmarks/lad/run.js reference`. Chạy `npm run test:offline` đạt 140 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Chưa thử trên Siemens.
+
 ## R79 · DK · Mẫu String[n] trong watch
 
 Chạy `node tests/watch_capacity.js`. Trên XML V16 và V20, [bộ thử](tests/watch_capacity.js) dùng 0 đến 8 chữ A hoặc đoạn đầu tương ứng của chuỗi gồm 😀, Á, e, dấu sắc tổ hợp U+0301, khoảng trắng và 010. Thử mẫu đầu bị ghi đè, mẫu vòng sau và mẫu cuối sau khi gán với run bằng 0. Thử cả hai chế độ trace.

@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DL, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm sức chứa String[n] khi đọc Input và InOut cho FC hoặc FB. Đạt 140 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp ghi trả chuỗi vào biến đích quá nhỏ. Xem [bàn giao](HANDOVER.md).
+
 **Mốc DK, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, mô phỏng kiểm mẫu String[n] do watch yêu cầu kể cả khi tắt trace. Đạt 139 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp truyền chuỗi quá dài qua đầu vào FC. Xem [bàn giao](HANDOVER.md).
 
 **Mốc DJ, 01-01-2027 giờ Việt Nam.** Mô phỏng strictSymbols báo lỗi khi mẫu chuỗi thực tế đem so sánh trong expect hoặc until vượt sức chứa String[n]. Đạt 138 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp watch chỉ định biến có chuỗi quá dài. Xem [bàn giao](HANDOVER.md).

@@ -1163,7 +1163,7 @@ class Simulator {
   }
   // The decoded interface stays fixed for this simulator. Never cache values,
   // frames or the resolved addresses of indexed operands across scans.
-  callPlan(action, callee) {
+  callPlan(action, callee, caller) {
     let plan = this.callPlans.get(action);
     if (plan) return plan;
     const byName = names => new Map(names.map(name => [name.toLowerCase(), name]));
@@ -1174,7 +1174,15 @@ class Simulator {
       const key = name.toLowerCase();
       const pin = outputs.get(key);
       if (!pin || inputs.has(key)) {
-        plan.reads.push({ key: O.text(O.local([inputs.get(key) || name])), arg });
+        const input = inputs.get(key) || name;
+        const formal = O.local([input]);
+        let capacity = Infinity;
+        if (this.strictProject && arg.v === 'op') {
+          // Resolve each side in its own block. InOut also reads on entry.
+          const source = arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
+          capacity = Math.min(stringCapacity(source), stringCapacity(callee.resolveType(formal)));
+        }
+        plan.reads.push({ key: O.text(formal), arg, input, capacity });
       }
       if (pin && arg.v === 'op') {
         plan.writes.push({ pin, key: O.text(O.local([pin])), op: arg.op });
@@ -1196,8 +1204,14 @@ class Simulator {
     } else child = this.createFrame(callee);
     this.executedBlocks.add(callee.name);
     this.resetTemps(callee, child);
-    const plan = this.callPlan(a, callee);
-    for (const { key, arg } of plan.reads) child.locals.set(key, this.paramVal(arg, f));
+    const plan = this.callPlan(a, callee, this.program.blocks[f.name]);
+    for (const { key, arg, input, capacity } of plan.reads) {
+      const value = this.paramVal(arg, f);
+      if (typeof value === 'string' && Number.isFinite(capacity)) {
+        checkStringCapacity(value, capacity, 'CALL ' + a.name + '.' + input);
+      }
+      child.locals.set(key, value);
+    }
     this.runFlows(callee.flows, child);
     // Snapshot all destinations before a sibling output can change an index.
     const writes = plan.indexed

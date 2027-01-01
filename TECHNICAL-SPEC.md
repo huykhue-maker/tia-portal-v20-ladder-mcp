@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DL · Truyền chuỗi vào CALL
+
+Khi bật strictSymbols, mỗi lần CALL thực thi, mô phỏng đọc một lần giá trị truyền vào chân Input hoặc InOut của FC hoặc FB. Trước khi gán cho khối được gọi, mô phỏng so số điểm mã Unicode với sức chứa String[n] của từng phía có khai báo giới hạn. Nếu vượt giới hạn nhỏ hơn, lỗi ghi tên khối được gọi, tên chân và sức chứa, không ghi nội dung chuỗi.
+
+Kế hoạch CALL lưu giới hạn theo kiểu khai báo, không lưu giá trị hay địa chỉ đã giải chỉ số. Khi nhánh tắt, CALL bỏ qua bước truyền và kiểm này. Chưa kiểm chiều ghi trả đầu ra về biến đích tại CALL. Chưa đối chiếu với mã hóa trên Siemens.
+
 ## DK · Mẫu String[n] trong watch
 
 Khi bật strictSymbols, mỗi biến String[n] trong danh sách `watch` được kiểm theo sức chứa đã khai báo sau từng vòng quét, kể cả khi tắt trace hoặc bảng sự kiện đã đầy. Kiểm cả giá trị cuối nếu bước gán cuối có `run` bằng 0. Khi so sánh với bản đối chứng, kiểm cả giá trị khởi tạo được lấy mẫu trước vòng đầu tiên. Lỗi ghi tên biến và sức chứa, không ghi nội dung chuỗi.
