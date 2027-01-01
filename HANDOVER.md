@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R86 · DR
+
+Kế thừa [DQ](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/de482174360d4237d391d3d778ea2a86f15a0e43) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Với strictSymbols, CALL kiểm miền số nguyên ở Input và InOut trước khi tạo hoặc cập nhật vùng nhớ khối con. Chạy `node tests/call_integer_input.js`, `node tests/call_integer_destination.js`, `node tests/call_indexed.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm chân Bool khi truyền vào CALL. Trên XML V16 và V20, khai báo FB Line có Input A kiểu Int và Output Q kiểu Bool. Gọi `CALL("FC_Copy", A=#A, Q=#Q)`. Trong FC_Copy, khai báo Input A và Output Q cùng kiểu Bool, chỉ chạy `TRUE => COIL(#Q)`. Bật strictSymbols và kiểm Q bật sau một vòng mỗi ca. Gán A từ −10 đến −2 và từ 2 đến 10. DR cho qua 36 ca sai kiểu. Đổi A của Line sang Bool, thử false và true, đủ 4 đối chứng đạt. Khi sửa cần kiểm cả InOut và giữ nguyên nhánh tắt.
+
 ## MCP TIA Portal · ASTRA 2 R85 · DQ
 
 Kế thừa [DP](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/c570ec83b864d42644b02e82c523725e9e310311) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, CALL kiểm miền số nguyên của biến nhận trước khi ghi trả bất kỳ chân Output hoặc InOut nào. Chạy `node tests/call_integer_destination.js`, `node tests/call_indexed.js`, `node tests/call_output_capacity.js`, `node server/tia_profile.js --check-readme` và `npm run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).

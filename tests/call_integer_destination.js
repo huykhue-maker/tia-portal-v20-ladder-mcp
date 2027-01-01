@@ -68,8 +68,11 @@ function test() {
             if (indexed) expect['#Dest[0]'] = 7;
           }
           // Reuse a successful plan, then vary the value and array index.
+          // InOut reads element 0 before writing it on the first scan.
+          const initial = { '#En': true, '#I': 0, '#A': 7, [target]: 7 };
+          if (indexed) initial['#Dest[0]'] = 0;
           cases.push({ name: (invalid ? 'error/' : 'ok/') + value + '/' + enabled, steps: [
-            { run: 1, set: { '#En': true, '#I': 0, '#A': 7, [target]: 7 }, expect: { '#Q': true } },
+            { run: 1, set: initial, expect: { '#Q': true } },
             { run: 1, set: { '#En': enabled, '#I': 1, '#A': value, '#Q': false }, expect },
           ] });
         }

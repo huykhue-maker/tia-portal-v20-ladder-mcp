@@ -288,3 +288,7 @@ Từ DO 3a52913 đã xác minh trên GitHub, tái hiện 800 lần CALL cho phé
 ## DQ · R85 · 01/01/2027 giờ Việt Nam
 
 Từ DP c570ec8 đã đối chiếu với PR nháp #5, tái hiện 288 lần CALL ghi số nguyên vượt miền SInt. DQ đạt 1.168/1.168 ca và 16 ca kiểm trạng thái sau lỗi trong `node tests/call_integer_destination.js`. Đạt 145 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+## DR · R86 · 01/01/2027 giờ Việt Nam
+
+Từ DQ de48217 đã đối chiếu với PR nháp #5, tái hiện 288 lần CALL nhận số nguyên vượt miền SInt. DR đạt 1.168/1.168 ca chính, 24 lần kiểm trạng thái và 9 ca kiểm toán hạng trong `node tests/call_integer_input.js`. Đạt 146 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Xem [bàn giao](HANDOVER.md) và [phạm vi](TECHNICAL-SPEC.md).

@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DR · Miền số nguyên khi truyền vào CALL
+
+Khi strictSymbols và EN cùng bật, trước mỗi lần gọi FC hoặc FB, mô phỏng đọc lại từng chân Input và InOut theo chỉ số hiện tại. Với chân thuộc bảng miền số nguyên của MOVE, nguồn phải có kiểu nguyên và giá trị đã khởi tạo. Giá trị phải là số nguyên an toàn của JavaScript, nằm trong miền của cả nguồn và chân nhận. Hằng số được kiểm theo kiểu và cơ số. Khi đọc một phần của từ nhớ, giá trị nền phải có sẵn.
+
+Mô phỏng kiểm các đầu vào trước khi tạo vùng nhớ FB, cập nhật bất kỳ chân nào của khối con hoặc ghi nhận khối con đã chạy. Ví dụ, nếu chân thứ hai nhận 128 ở SInt, chân thứ nhất của FB vẫn giữ giá trị lần trước. Lỗi nêu khối con, tên chân, kiểu cần nhận và mạng gọi. Khi EN tắt, CALL bỏ qua các đầu vào. Khi tắt strictSymbols, mô phỏng không áp dụng phép kiểm miền này. Chiều ghi trả vẫn theo DQ.
+
 ## DQ · Miền số nguyên khi CALL ghi trả
 
 Khi strictSymbols và EN cùng bật, mỗi lần FC hoặc FB chạy xong, CALL xác định các đích theo chỉ số hiện tại và kiểm chồng lấn trước khi ghi trả. Với chân Output hoặc InOut thuộc bảng miền nguyên của MOVE, kết quả phải là số nguyên biểu diễn chính xác trong miền an toàn của JavaScript và nằm trong miền nguyên của đích. Ví dụ, chân Int có thể ghi −128 hoặc 127 vào SInt. Nếu đích là một phần của từ nhớ, giá trị nền phải được khởi tạo.

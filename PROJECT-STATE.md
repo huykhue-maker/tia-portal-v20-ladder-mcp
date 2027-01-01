@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DR, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL chặn số nguyên vượt miền Input hoặc InOut trước khi vào FC hoặc FB. Đã chặn 288 ca vượt miền SInt và đạt 880 đối chứng. Đạt 146 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp truyền Int vào chân Bool. Xem [bàn giao](HANDOVER.md).
+
 **Mốc DQ, 01-01-2027 giờ Việt Nam.** Với strictSymbols, CALL kiểm miền số nguyên trước khi ghi trả Output và InOut. Đã chặn 288 lần ghi vượt miền SInt, đạt 880 đối chứng và kiểm 16 lần ghi trả bị hủy. Đạt 145 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp truyền Int vượt miền vào chân Input kiểu SInt. Xem [bàn giao](HANDOVER.md).
 
 **Mốc DP, 01-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL chặn chân Output kiểu Bool, Int hoặc Time ghi vào biến văn bản trước khi chạy khối con. Đã kiểm 4.128 ca và 48 lần chuyển EN từ tắt sang bật. Đạt 144 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp CALL ghi giá trị Int vượt miền vào SInt. Xem [bàn giao](HANDOVER.md).

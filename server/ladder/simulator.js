@@ -1177,7 +1177,7 @@ class Simulator {
       const formal = O.local([pin || input || name]);
       const localKey = O.text(formal);
       let capacity = Infinity;
-      let integer = false;
+      let integerType, sourceType;
       if (this.strictProject) {
         // InOut shares the same two declarations on entry and return.
         const actual = arg.v !== 'op' ? 'Bool' : arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
@@ -1194,13 +1194,19 @@ class Simulator {
             ': expected ' + (writable ? 'writable ' : '') + declared);
         }
         capacity = Math.min(stringCapacity(actual), stringCapacity(declared));
-        integer = Object.hasOwn(START_RANGES, arithmeticType(declared));
+        const type = arithmeticType(declared);
+        if (Object.hasOwn(START_RANGES, type)) {
+          integerType = type;
+          if (input) sourceType = actual === 'auto' && arg.op?.k === 'lit'
+            ? integerLiteralType(arg.op.value) || type : arithmeticType(actual);
+        }
       }
       if (!pin || input) {
-        plan.reads.push({ key: localKey, arg, input: input || name, capacity });
+        plan.reads.push({ key: localKey, arg, input: input || name, capacity, integerType, sourceType });
       }
       if (pin && arg.v === 'op') {
         // Store positions so checks use this scan's resolved destinations.
+        const integer = !!integerType;
         if (integer || Number.isFinite(capacity)) plan.boundedWrites.push(plan.writes.length);
         plan.writes.push({ pin, key: localKey, op: arg.op, integer, capacity });
         if (arg.op.idx) plan.indexed = true;
@@ -1214,6 +1220,25 @@ class Simulator {
     const callee = this.program.blocks[a.name];
     if (!callee) throw new Error('missing CALL target ' + a.name);
     const plan = this.callPlan(a, callee, this.program.blocks[f.name]);
+    // Snapshot all inputs before allocating or mutating the callee's frame.
+    const values = plan.reads.map(({ arg, input, capacity, integerType, sourceType }) => {
+      if (integerType) {
+        const range = Object.hasOwn(START_RANGES, sourceType) && START_RANGES[sourceType];
+        const [min, max] = START_RANGES[integerType];
+        const value = range && (arg.op.k === 'lit'
+          ? integerStart(sourceType, String(arg.op.value)) : this.read(arg.op, f, true));
+        if (!range || !Number.isSafeInteger(value) || value < range[0] || value > range[1] || value < min || value > max) {
+          throw new Error('invalid CALL ' + a.name + '.' + input + ': expected ' + integerType + ' in range at ' +
+            this.currentNetwork.block + ' NW' + this.currentNetwork.network);
+        }
+        return value;
+      }
+      const value = this.paramVal(arg, f);
+      if (typeof value === 'string' && Number.isFinite(capacity)) {
+        checkStringCapacity(value, capacity, 'CALL ' + a.name + '.' + input);
+      }
+      return value;
+    });
     let child;
     if (callee.type === 'FB' && a.inst) {
       const st = a.inst.k === 'local' ? f.inst : this.gInst; const k = this.resolveKey(a.inst, f);
@@ -1222,13 +1247,7 @@ class Simulator {
     } else child = this.createFrame(callee);
     this.executedBlocks.add(callee.name);
     this.resetTemps(callee, child);
-    for (const { key, arg, input, capacity } of plan.reads) {
-      const value = this.paramVal(arg, f);
-      if (typeof value === 'string' && Number.isFinite(capacity)) {
-        checkStringCapacity(value, capacity, 'CALL ' + a.name + '.' + input);
-      }
-      child.locals.set(key, value);
-    }
+    for (let i = 0; i < values.length; i++) child.locals.set(plan.reads[i].key, values[i]);
     this.runFlows(callee.flows, child);
     // Snapshot all destinations before a sibling output can change an index.
     const writes = plan.indexed

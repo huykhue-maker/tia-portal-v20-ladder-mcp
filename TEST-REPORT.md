@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R86 · DR · Miền số nguyên ở đầu vào CALL
+
+Trên XML V16 và V20 tự tạo theo [bàn giao DQ](HANDOVER.md), FC_Copy chỉ bật Q và không đọc A. Khi truyền Int vào chân SInt, DQ bỏ lọt 36 ca ngoài miền và DR chặn đủ 36. Cả hai bản đều đạt 36 đối chứng trong miền.
+
+Chạy `node tests/call_integer_input.js`. [Bộ thử](tests/call_integer_input.js) kết hợp FC và FB, Input và InOut, biến đơn và phần tử mảng. Sau lần gọi hợp lệ, đổi giá trị và chuyển chỉ số mảng từ 0 sang 1. DQ bỏ lọt 288 ca, DR chặn đủ 288. Cả hai đạt 880 đối chứng gồm 288 ca trong miền, 576 lần tắt EN và 16 lần tắt strictSymbols.
+
+DR còn đạt 16 lần kiểm khi chuyển EN từ tắt sang bật, 8 lần kiểm vùng nhớ FB sau một lần gọi hợp lệ và 9 ca với hằng số, dữ liệu thiếu, sai kiểu hoặc một phần của từ nhớ. Trong [bộ thử ghi trả](tests/call_integer_destination.js), đã khởi tạo Dest[0] vì InOut đọc phần tử này ở vòng đầu. Chạy lại đạt 1.168 ca và 16 lần kiểm trạng thái sau lỗi.
+
+Trên Linux với Node 24.22.3, `node server/tia_profile.js --check-readme` đạt. Chạy `npm --offline run test:offline` đạt 146 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chưa thử trên Siemens.
+
 ## R85 · DQ · Miền số nguyên của đích khi CALL ghi trả
 
 Trên XML V16 và V20 tự tạo theo [bàn giao DP](HANDOVER.md), DP cho qua 36 lần FC_Copy ghi giá trị Int vượt miền SInt khi chỉ kiểm Q bật. DQ và MOVE trực tiếp đều chặn đủ 36 ca. Với 36 giá trị trong miền, cả hai phiên bản đều sao chép đúng Dest và bật Q ở cả hai cách thử.
