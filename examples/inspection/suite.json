@@ -24,7 +24,7 @@
     },
     {
       "name": "Disabled inspection ignores a present part",
-      "init": { "#Present": 1 },
+      "init": { "#Present": 1, "#Enabled": 0 },
       "steps": [{ "run": "1s", "expect": { "#Eligible": 0, "#Ready": 0 } }]
     }
   ]

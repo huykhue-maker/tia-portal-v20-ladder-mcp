@@ -1,4 +1,5 @@
 'use strict';
+const { parseSuiteJson } = require('./ladder/suite_json');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -638,7 +639,7 @@ async function handleTool(name, args) {
       }
       if (!reads.length) throw new Error('Provide blocks[] or xmlPaths[] to analyze.');
       let suite = {};
-      if (args.manifestPath) suite = JSON.parse(fs.readFileSync(args.manifestPath, 'utf8').replace(/^\uFEFF/, ''));
+      if (args.manifestPath) suite = parseSuiteJson(fs.readFileSync(args.manifestPath, 'utf8'));
       const callCatalog = args.blocks?.length ? getLadderCtx().callCatalog : undefined;
       const res = A.analyze(reads, { callCatalog, symbol: args.symbol, targetSymbol: args.targetSymbol, targetBlock: args.targetBlock, cases: suite.cases, entry: suite.entry });
       return { text: A.formatAnalysis(res), json: res };
@@ -703,6 +704,7 @@ async function handleTool(name, args) {
       if (!['summary', 'text', 'json', 'junit', 'html'].includes(format)) throw new Error('Expected report format summary, text, json, junit or html');
       if (args.scope === 'affected' && format === 'junit') throw new Error('JUnit requires full suite scope');
       const manifest = project.readManifest(args.manifestPath);
+      if (args.live !== undefined) project.rejectScanChecks(manifest, 'live');
       const candidate = args.live === undefined ? undefined : await exportSuiteCandidate(args.live);
       const needTrace = format !== 'summary' || !!args.outHtmlPath;
       const report = project.runProject(args.manifestPath, {
@@ -851,6 +853,7 @@ async function handleTool(name, args) {
           throw new Error('targetInterfaceIndex must be a non-negative 32-bit integer.');
         }
         const manifest = project.readManifest(args.manifestPath);
+        project.rejectScanChecks(manifest, 'prepare_download');
         if (!manifest.strictSymbols) throw new Error('prepare_download requires strictSymbols: true in the acceptance suite.');
         const target = {
           ...suiteSelection(args),
@@ -867,8 +870,12 @@ async function handleTool(name, args) {
         const candidate = { label: snapshot.plc, documents: snapshot.documents,
           tags: snapshot.tagData.tables.flatMap(table => table.tags) };
         const report = project.runProject(args.manifestPath, { manifest, candidate, trace: false });
-        const verification = { ...project.summarizeReport(report), verifiedLadBlocks: report.blocks };
-        if (!report.ok) {
+        // Loading a block is not execution. A post-scan check is necessary,
+        // but still cannot establish path coverage or real CPU behavior.
+        const complete = report.ok && Object.values(report.execution).every(names => names.length === 0);
+        const verification = { ...project.summarizeReport(report), ok: complete,
+          verifiedLadBlocks: complete ? report.blocks : [] };
+        if (!complete) {
           const summary = { ready: false, verification };
           return { text: JSON.stringify(summary), json: summary };
         }
@@ -1232,9 +1239,12 @@ async function handleTool(name, args) {
 
     case 'tia_plcsim_runtime': {
       const action = args.action || 'status';
+      if (action === 'run_sequence') project.rejectScanChecks({ cases: [args] }, action);
       if (action === 'verify_suite') {
+        const manifest = project.readManifest(args.manifestPath);
+        project.rejectScanChecks(manifest, 'PLCSIM wall-clock checkpoints');
         const candidate = args.live === undefined ? undefined : await exportSuiteCandidate(args.live);
-        const result = await verifyPlcsimSuite(bridge, args, candidate);
+        const result = await verifyPlcsimSuite(bridge, args, candidate, manifest);
         return { text: JSON.stringify(result), json: result };
       }
       const payload = {

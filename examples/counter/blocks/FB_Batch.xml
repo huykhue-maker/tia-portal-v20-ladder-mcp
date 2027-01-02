@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Document>
+  <Engineering version="V16" />
+  <SW.Blocks.FB ID="0">
+    <AttributeList>
+      <Interface>
+        <Sections xmlns="http://www.siemens.com/automation/Openness/SW/Interface/v4">
+          <Section Name="Input">
+            <Member Name="Tick" Datatype="Bool" />
+            <Member Name="Clear" Datatype="Bool" />
+          </Section>
+          <Section Name="Output">
+            <Member Name="Done" Datatype="Bool" />
+            <Member Name="Value" Datatype="Int" />
+          </Section>
+          <Section Name="InOut" />
+          <Section Name="Static">
+            <Member Name="Batch" Datatype="CTU_INT" />
+          </Section>
+          <Section Name="Temp" />
+          <Section Name="Constant" />
+        </Sections>
+      </Interface>
+      <MemoryLayout>Optimized</MemoryLayout>
+      <Name>FB_Batch</Name>
+      <AutoNumber>true</AutoNumber>
+      <ProgrammingLanguage>LAD</ProgrammingLanguage>
+    </AttributeList>
+    <ObjectList>
+      <MultilingualText ID="1" CompositionName="Comment">
+        <ObjectList>
+          <MultilingualTextItem ID="2" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text></Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <MultilingualText ID="3" CompositionName="Title">
+        <ObjectList>
+          <MultilingualTextItem ID="4" CompositionName="Items">
+            <AttributeList>
+              <Culture>en-US</Culture>
+              <Text></Text>
+            </AttributeList>
+          </MultilingualTextItem>
+        </ObjectList>
+      </MultilingualText>
+      <SW.Blocks.CompileUnit ID="5" CompositionName="CompileUnits">
+        <AttributeList>
+          <NetworkSource>
+            <FlgNet xmlns="http://www.siemens.com/automation/Openness/SW/NetworkSource/FlgNet/v4">
+              <Parts>
+                <Part Name="Contact" UId="21" />
+                <Access Scope="LocalVariable" UId="22">
+                  <Symbol>
+                    <Component Name="Tick" />
+                  </Symbol>
+                </Access>
+                <Part Name="CTU" Version="1.0" UId="24">
+                  <Instance Scope="LocalVariable" UId="23">
+                    <Component Name="Batch" />
+                  </Instance>
+                  <TemplateValue Name="value_type" Type="Type">Int</TemplateValue>
+                </Part>
+                <Access Scope="LiteralConstant" UId="25">
+                  <Constant>
+                    <ConstantType>Int</ConstantType>
+                    <ConstantValue>2</ConstantValue>
+                  </Constant>
+                </Access>
+                <Part Name="Contact" UId="26" />
+                <Access Scope="LocalVariable" UId="27">
+                  <Symbol>
+                    <Component Name="Clear" />
+                  </Symbol>
+                </Access>
+                <Access Scope="LocalVariable" UId="28">
+                  <Symbol>
+                    <Component Name="Value" />
+                  </Symbol>
+                </Access>
+                <Part Name="Coil" UId="29" />
+                <Access Scope="LocalVariable" UId="30">
+                  <Symbol>
+                    <Component Name="Done" />
+                  </Symbol>
+                </Access>
+              </Parts>
+              <Wires>
+                <Wire UId="31">
+                  <Powerrail />
+                  <NameCon UId="21" Name="in" />
+                  <NameCon UId="26" Name="in" />
+                </Wire>
+                <Wire UId="32">
+                  <IdentCon UId="22" />
+                  <NameCon UId="21" Name="operand" />
+                </Wire>
+                <Wire UId="33">
+                  <NameCon UId="21" Name="out" />
+                  <NameCon UId="24" Name="CU" />
+                </Wire>
+                <Wire UId="34">
+                  <IdentCon UId="25" />
+                  <NameCon UId="24" Name="PV" />
+                </Wire>
+                <Wire UId="35">
+                  <NameCon UId="26" Name="out" />
+                  <NameCon UId="24" Name="R" />
+                </Wire>
+                <Wire UId="36">
+                  <IdentCon UId="27" />
+                  <NameCon UId="26" Name="operand" />
+                </Wire>
+                <Wire UId="37">
+                  <NameCon UId="24" Name="CV" />
+                  <IdentCon UId="28" />
+                </Wire>
+                <Wire UId="38">
+                  <NameCon UId="24" Name="Q" />
+                  <NameCon UId="29" Name="in" />
+                </Wire>
+                <Wire UId="39">
+                  <IdentCon UId="30" />
+                  <NameCon UId="29" Name="operand" />
+                </Wire>
+              </Wires>
+            </FlgNet>
+          </NetworkSource>
+          <ProgrammingLanguage>LAD</ProgrammingLanguage>
+        </AttributeList>
+        <ObjectList>
+          <MultilingualText ID="6" CompositionName="Comment">
+            <ObjectList>
+              <MultilingualTextItem ID="7" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text></Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+          <MultilingualText ID="8" CompositionName="Title">
+            <ObjectList>
+              <MultilingualTextItem ID="9" CompositionName="Items">
+                <AttributeList>
+                  <Culture>en-US</Culture>
+                  <Text>Synthetic counter example for offline study only</Text>
+                </AttributeList>
+              </MultilingualTextItem>
+            </ObjectList>
+          </MultilingualText>
+        </ObjectList>
+      </SW.Blocks.CompileUnit>
+    </ObjectList>
+  </SW.Blocks.FB>
+</Document>

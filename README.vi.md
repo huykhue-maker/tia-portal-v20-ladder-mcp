@@ -1,5 +1,13 @@
 # Kiểm thử Ladder và kết nối MCP với Siemens TIA Portal
 
+Tạo bài [lần theo dây nối](START-HERE.md) bằng `node examples/inspection/wiring.js wires.html`. Thêm `--wiring` khi rà bản xuất đào tạo để xem từng dây, kể cả khi chưa thể mô phỏng. Báo cáo có thể chứa tên biến.
+
+Chạy `node server/check-xml.js examples/inspection/blocks --format html --out intake.html` để rà toàn bộ network trước khi mô phỏng. [Cách đọc báo cáo](START-HERE.md).
+
+[Thực hành sáu chu kỳ](START-HERE.md) bằng `node examples/inspection/lesson.js lesson.html`. Mở tệp HTML vừa tạo và xem lúc nào thiếu phép kiểm, lúc nào đầu ra sai.
+
+[Bắt đầu V3](START-HERE.md) · [Kết quả kiểm thử](TEST-REPORT.md) · [Đối chứng trên Windows](validation/windows/README.md). Nhánh nghiên cứu phục vụ kiểm tra ngoại tuyến. Chưa kiểm chứng vận hành Siemens hoặc PLC vật lý.
+
 [English](README.md) · [Tài liệu kỹ thuật](docs/reference.vi.md) · [Bộ bài kiểm thử](benchmarks/lad/README.md) · [Đóng góp](CONTRIBUTING.md)
 
 Đọc chương trình Ladder từ XML SimaticML, kiểm tra thay đổi và theo dõi tín hiệu theo từng chu kỳ quét PLC. Phần mô phỏng chạy bằng Node.js. Nếu cần làm việc với dự án TIA Portal trên Windows, máy chủ MCP có thể gọi cầu nối C# qua Siemens Openness.
@@ -48,7 +56,11 @@ Mở `reports/inspection.html` để xem đồ thị. Hai bộ inspection và ty
 
 Bộ bài mẫu chạy lại lời giải đã biết. Phép đo kích thước so sánh số byte UTF-8 của XML và văn bản. Muốn đo token, cần nhật ký sử dụng của mô hình. Nếu kiểm thử cầu nối bị bỏ qua, phần tích hợp đó vẫn chưa được xác minh.
 
+Dùng [expectEachScan](docs/validation/scan-checks.md) trong suite ngoại tuyến với `strictSymbols: true` để kiểm tra Bool sau từng chu kỳ. Ví dụ `{"run":5,"expectEachScan":{"#Rotate":false}}` sẽ báo nếu van có lệnh bật trong bất kỳ chu kỳ nào trong năm chu kỳ, kể cả khi cuối bước đã tắt.
+
 ## Dùng với ứng dụng hỗ trợ MCP
+
+Để AI chỉ chạy một suite đã chọn, xem [bài thực hành và cấu hình chỉ đọc](START-HERE.md). Cấu hình dưới đây mở profile đầy đủ, bao gồm các công cụ có thể ghi.
 
 Máy chủ dùng JSON-RPC qua stdio. Với ứng dụng hỗ trợ dạng cấu hình `mcpServers`, thay đường dẫn dưới đây bằng đường dẫn tuyệt đối trên máy.
 

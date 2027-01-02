@@ -1,0 +1,20 @@
+{
+  "entry": "FB_Batch",
+  "strictSymbols": true,
+  "requirements": [{"id": "COUNT", "description": "Synthetic V16 study only. Count two rising edges, hold while high and reset."}],
+  "cases": [{
+    "name": "CTU.Q · Sáu chu kỳ giả lập · Chưa kiểm trên Siemens",
+    "requirementIds": ["COUNT"],
+    "requireOutputs": { "#Done": [false, true] },
+    "watch": ["#Tick", "#Clear", "#Value", "#Batch.Q", "#Done"],
+    "scanMs": 50,
+    "steps": [
+      { "set": { "#Clear": true, "#Tick": false }, "run": 1, "expect": { "#Value": 0, "#Batch.Q": false, "#Done": false } },
+      { "set": { "#Clear": false, "#Tick": true }, "run": 1, "expect": { "#Value": 1, "#Batch.Q": false, "#Done": false } },
+      { "run": 1, "expect": { "#Value": 1, "#Batch.Q": false, "#Done": false } },
+      { "set": { "#Tick": false }, "run": 1, "expect": { "#Value": 1, "#Batch.Q": false, "#Done": false } },
+      { "set": { "#Tick": true }, "run": 1, "expect": { "#Value": 2, "#Batch.Q": true, "#Done": true } },
+      { "set": { "#Clear": true, "#Tick": false }, "run": 1, "expect": { "#Value": 0, "#Batch.Q": false, "#Done": false } }
+    ]
+  }]
+}

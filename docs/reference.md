@@ -1,5 +1,7 @@
 # TIA Portal MCP reference
 
+**V3 compatibility** — See [the technical specification](../TECHNICAL-SPEC.md). Strict suites check dynamic indices and sampled presets. Durations round up to whole scans. Preparation requires a check after execution in every case and after each selected LAD block has been entered. PLCSIM suite verification rejects overlapping raw bindings of distinct variables and requires a positive wait after writes. Offline results alone cannot authorize deployment.
+
 [Offline quickstart](../README.md) · [Tiếng Việt](reference.vi.md)
 
 Run the commands below from the repository root.
@@ -156,6 +158,7 @@ Exit codes: `0` when all static checks and cases pass; `1` on static errors or f
   ```powershell
   node server/test-project.js examples/typed-inspection/suite.json --baseline blocks --format json
   ```
+  With `strictSymbols: true`, Bool signals compare exactly even when `compareTolerance` permits a numeric deviation. Use zero tolerance for untyped suites. Suite files reject duplicate JSON keys, including equivalent escaped spellings.
 - **Scoped Fast Iteration in MCP (`tia_test_ladder_project`):** Pass `scope: "affected"` with `targetBlock` or `targetSymbol` during edits, and run `scope: "full"` (including `live` TIA export snapshots) before final acceptance.
 - **Simulation Bounds:** `tia_dry_run_ladder` caps simulation at `100,000` scans per case (`500,000` per suite) and records up to `10,000` timeline transitions per case.
 

@@ -30,3 +30,7 @@ opencode.json
 
 # Generated local verification reports
 /reports/
+
+# Keep local lab measurements and generated test snippets out of the public repository
+/validation/windows/*.csv
+/validation/windows/*.txt

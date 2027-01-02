@@ -46,6 +46,10 @@ function walkMembers(parent, prefix, arr) {
     const member = { name, type: m.attrs.Datatype || '', comment: memberComment(m) };
     const startValue = X.kid(m, 'StartValue');
     if (startValue) member.startValue = X.textOf(startValue);
+    // A scalar member start cannot represent an initializer on an array element.
+    if (/^Array\s*\[/i.test(member.type.trim()) && X.descendants(m, 'StartValue').length) {
+      member.hasArrayStart = true;
+    }
     if (m.attrs.Remanence !== undefined) member.retain = m.attrs.Remanence === 'Retain';
     arr.push(member);
     walkMembers(m, name + '.', arr);
@@ -79,7 +83,7 @@ function parseBlock(src, root = X.parse(src)) {
     const srcEl = ns && ns.children[0];
     networks.push({
       index: networks.length + 1, el: u, id: u.attrs.ID,
-      lang: X.textOf(X.kid(ual, 'ProgrammingLanguage')) || (srcEl && srcEl.name === 'FlgNet' ? 'LAD' : (srcEl ? srcEl.name : '')),
+      lang: X.textOf(X.kid(ual, 'ProgrammingLanguage')) || attr('ProgrammingLanguage') || (srcEl && srcEl.name === 'FlgNet' ? 'LAD' : (srcEl ? srcEl.name : '')),
       sourceKind: srcEl ? srcEl.name : null, flg: srcEl && srcEl.name === 'FlgNet' ? srcEl : null, nsEl: ns,
       title: mlText(u, 'Title'), comment: mlText(u, 'Comment'),
     });
@@ -215,9 +219,15 @@ function readBlock(src, opts) {
   for (const n of b.networks) {
     if (want && !want.has(n.index)) continue;
     const row = { index: n.index, title: n.title, comment: n.comment, language: n.lang };
-    if (n.flg) {
+    // FlgNet is also used for other languages. A readable graph alone does
+    // not establish that its execution semantics are Ladder.
+    if (n.flg && n.lang === 'LAD') {
       const r = R.readFlgNet(n.flg, { fcReturn: gctx.fcReturn });
-      if (opts.ctx && opts.ctx.learned) L.learnFlgNet(n.flg, opts.ctx.learned);
+      if (n.nsEl.children.length !== 1 || X.kids(X.kid(n.el, 'AttributeList'), 'NetworkSource').length !== 1) {
+        r.notes.push('expected a single NetworkSource containing one FlgNet');
+        r.complete = false;
+      }
+      if (r.complete && !r.readOnly && opts.ctx && opts.ctx.learned) L.learnFlgNet(n.flg, opts.ctx.learned);
       row.dsl = r.dsl; row.flows = r.flows; row.notes = r.notes;
       if (opts.simulationOnly) {
         row.complete = r.complete;
@@ -225,12 +235,14 @@ function readBlock(src, opts) {
         continue;
       }
       const tmp = L.emptyLearned(); L.learnFlgNet(n.flg, tmp);
-      row.editable = r.complete && roundtrips(r.dsl, gctx, tmp.calls);
-      if (!row.editable && r.complete) row.notes = (row.notes || []).concat(['DSL does not round-trip exactly; treat as read-only or replace the whole network']);
+      row.editable = r.complete && !r.readOnly && roundtrips(r.dsl, gctx, tmp.calls);
+      if (!row.editable && r.complete && !r.readOnly) row.notes = (row.notes || []).concat(['DSL does not round-trip exactly; treat as read-only or replace the whole network']);
       if (opts.format === 'ascii' || opts.format === 'both') row.ascii = render.renderNetwork(r.flows);
     } else {
       row.dsl = null; row.editable = false; row.flows = [];
-      row.notes = [(n.lang || n.sourceKind || 'unknown') + ' network: not Ladder (read with tia_export_raw)'];
+      row.notes = [n.lang === 'LAD'
+        ? 'LAD network has no FlgNet source. Check the export and any empty network in TIA.'
+        : (n.lang || n.sourceKind || 'unknown') + ' network: not Ladder (read with tia_export_raw)'];
     }
     nets.push(row);
   }

@@ -57,7 +57,7 @@ function impactAnalysis(blockReads, opts) {
     if (affected.has(entry)) return true;
     if (!targetSym) return false;
     if (targetSym.isLocal && targetBlock && (!entry || entry.toLowerCase() !== targetBlock)) return false;
-    const maps = [test.init || {}, ...(test.steps || []).flatMap(step => [step.set || {}, step.expect || {}, step.until || {}])];
+    const maps = [test.init || {}, ...(test.steps || []).flatMap(step => [step.set || {}, step.expect || {}, step.expectEachScan || {}, step.until || {}])];
     const names = [...Object.keys(Object.assign({}, ...maps)), ...(test.watch || [])];
     return names.some(s => { const cs = canonicalSymbol(s); return cs && cs.key === targetSym.key; });
   }).map(test => test.name);

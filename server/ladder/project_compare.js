@@ -11,7 +11,7 @@ function difference(kind, time, key, baseline, candidate, tolerance) {
 
 function firstSnapshotDifference(kind, time, a, b, tolerance) {
   for (const key of Object.keys(a)) {
-    const found = difference(kind, time, key, a[key], b[key], tolerance);
+    const found = difference(kind, time, key, a[key], b[key], tolerance(key));
     if (found) return found;
   }
 }
@@ -40,7 +40,7 @@ function firstScanDifference(a, b, tolerance) {
     }
     const time = t + scanMs;
     for (const key of keys) {
-      const found = difference('scan', time, key, left.get(key), right.get(key), tolerance);
+      const found = difference('scan', time, key, left.get(key), right.get(key), tolerance(key));
       if (found) return { ...found, scan: (t / scanMs) + 1 };
     }
   }
@@ -50,26 +50,34 @@ function firstScanDifference(a, b, tolerance) {
 const actual = value => typeof value === 'boolean' ? Number(value) : value === undefined ? 0 : value;
 
 function firstAssertionDifference(a, b, tolerance) {
+  // Parallel scan checks are stored in manifest order, not failure-time order.
+  let earliest;
   for (const [i, left] of a.expects.entries()) {
     const right = b.expects[i];
     const time = Math.min(left.t, right.t);
     const assertion = { kind: 'assertion', time, key: left.key, step: left.step };
-    if (left.t !== right.t) return { ...assertion, field: 'time', baseline: left.t, candidate: right.t };
+    if (earliest && earliest.time <= time) continue;
+    if (left.t !== right.t) {
+      earliest = { ...assertion, field: 'time', baseline: left.t, candidate: right.t };
+      continue;
+    }
     const from = actual(left.actual);
     const to = actual(right.actual);
-    if (!same(from, to, tolerance)) {
-      return { ...assertion, field: 'actual', baseline: from, candidate: to };
+    if (!same(from, to, tolerance(left.key))) {
+      earliest = { ...assertion, field: 'actual', baseline: from, candidate: to };
+    } else if (left.ok !== right.ok) {
+      earliest = { ...assertion, field: 'verdict', baseline: left.ok, candidate: right.ok };
     }
-    if (left.ok !== right.ok) return { ...assertion, field: 'verdict', baseline: left.ok, candidate: right.ok };
   }
+  return earliest;
 }
 
-function compareCase(baseline, candidate, tolerance) {
+function compareCase(baseline, candidate, numericTolerance) {
   const { name } = candidate;
   const statuses = { name, baselineStatus: baseline.status, candidateStatus: candidate.status };
   const a = baseline.result;
   const b = candidate.result;
-  if (!a || !b) {
+  if (!a || !b || baseline.status === 'error' || candidate.status === 'error') {
     return {
       ...statuses,
       status: 'error',
@@ -78,6 +86,9 @@ function compareCase(baseline, candidate, tolerance) {
     };
   }
 
+  // Preserve exact digital transitions even if the other revision changed type.
+  const digital = new Set([...(a.booleanSignals || []), ...(b.booleanSignals || [])]);
+  const tolerance = key => digital.has(key) ? 0 : numericTolerance;
   const initial = firstSnapshotDifference('initial', 0, a.initial, b.initial, tolerance);
   const scan = initial ? undefined : firstScanDifference(a, b, tolerance);
   const assertion = initial ? undefined : firstAssertionDifference(a, b, tolerance);

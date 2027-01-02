@@ -1,7 +1,7 @@
 'use strict';
 // Ladder DSL: tokenizer, parser (text -> AST) and canonical printer (AST -> text).
 
-const { local, global, lit, abs, text, parseSlice } = require('./operand');
+const { local, global, lit, abs, text, parseSlice, indexType, indexLiteral } = require('./operand');
 const C = require('./catalog');
 
 class DslError extends Error {
@@ -36,29 +36,25 @@ function tokenize(src) {
   function readIndexOperand() {
     skipWs();
     const pos0 = i;
-    let m;
-    if ((m = /^-?\d+/.exec(src.slice(i)))) {
-      i += m[0].length;
-      return lit('DInt', m[0]);
+    if (/[+\d-]/.test(src[i])) {
+      const token = /^[^\s,\]]+/.exec(src.slice(i))[0];
+      const op = lit('DInt', token);
+      const value = indexLiteral(op);
+      if (!Number.isSafeInteger(value)) {
+        throw new DslError('invalid array index (expected a safe integer)', src, pos0);
+      }
+      op.type = indexType(value);
+      i += token.length;
+      return op;
     }
-    if (src[i] === '#') {
-      i++;
+    const isLocal = src[i] === '#';
+    if (isLocal || src[i] === '"' || (i < n && ID_START.test(src[i]))) {
+      if (isLocal) i++;
       const p = [readName(pos0)]; const idx = {};
       readSubscript(p, idx, pos0);
       readMembers(p, idx, pos0);
-      return local(p, idx);
-    }
-    if (src[i] === '"') {
-      const p = [readName(pos0)]; const idx = {};
-      readSubscript(p, idx, pos0);
-      readMembers(p, idx, pos0);
-      return global(p, idx);
-    }
-    if (ID_START.test(src[i] || '')) {
-      const p = [readName(pos0)]; const idx = {};
-      readSubscript(p, idx, pos0);
-      readMembers(p, idx, pos0);
-      return global(p, idx);
+      const slice = readSlice(pos0);
+      return isLocal ? local(p, idx, slice) : global(p, idx, slice);
     }
     throw new DslError('invalid array index expression', src, i);
   }
@@ -321,11 +317,15 @@ class Parser {
   }
   parseArgsRest() {
     const args = { pos: [], named: {} };
+    const seen = new Set();
     if (this.accept(')')) return args;
     do {
       const t = this.peek();
       if (t.t === 'id' && this.peek(1).t === '=') {
         this.next(); this.next();
+        const key = t.v.toLowerCase();
+        if (seen.has(key)) this.err('duplicate named argument ' + t.v, t);
+        seen.add(key);
         args.named[t.v] = this.parseParamValue();
       } else args.pos.push(this.parseParamValue());
     } while (this.accept(','));

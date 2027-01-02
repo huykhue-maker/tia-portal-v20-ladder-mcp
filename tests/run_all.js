@@ -103,6 +103,131 @@ async function main() {
   await test('Bridge timeout reports an uncertain mutation and lets the original call finish before accepting more work', () =>
     require('./bridge_workflow').testTimeout());
 
+  await test('V3 edge memory in DB, UDT and independent packed FB instances', require('./v3_model'));
+  await test('V3 masked FlgNet mutations', require('./v3_xml'));
+  await test('V3 run duration and strict post-write sampling', require('./v3_timing'));
+  await test('V3 strict array indices, watches and scalar CALL boundaries', require('./v3_arrays'));
+  await test('V3 post-scan evidence and preparation guards using a fake bridge', require('./v3_execution'));
+  await test('V3 single-cycle lab evidence kit and independent edge/counter table', require('./v3_windows'));
+  await test('V3 MCP failure pages, protocol restrictions and stale cursors', require('./v3_pages'));
+  await test('Offline XML inventory and Ladder language boundaries', require('./check_xml'));
+  await test('Suite files reject conflicting JSON keys, including Unicode escapes', require('./suite_keys'));
+  await test('Read-only XML wiring preserves exact pin groups, including blocked series coils', require('./wiring'));
+  await test('Read single counter Q in simulation and keep alternate pins read-only', require('./counter_q'));
+  await test('Check 42 counter exercises against the XML and edge counts', require('./counter_practice'));
+  await test('Verify TON pulse selection and onset across six scan periods and both XML profiles', require('./ton_explore'));
+  await test('Reject lost timer pins and ambiguous timer or counter wires', require('./timer_pins'));
+  await test('Reject conflicting named arguments and ambiguous CALL catalogs', require('./call_generation'));
+  await test('Validate CALL pins against one unambiguous CallInfo', require('./call_pins'));
+  await test('Compare CALL sections with target interface', require('./call_direction'));
+  await test('Reject multiple instances in one CallInfo', require('./call_instance'));
+  await test('Check text types before entering a strict CALL', require('./call_input_type'));
+  await test('Check both strict String bounds at enabled CALL inputs', require('./call_input_capacity'));
+  await test('Check strict String bounds before CALL writes back outputs', require('./call_output_capacity'));
+  await test('Check Bool inputs before entering a strict CALL', require('./call_bool_input'));
+  await test('Check Bool results and destinations before strict CALL writes back outputs', require('./call_bool_destination'));
+  await test('Check Real and LReal results and destinations before CALL writes back outputs', require('./call_real_destination'));
+  await test('Check integer ranges before entering a strict CALL', require('./call_integer_input'));
+  await test('Check integer ranges before strict CALL writes back outputs', require('./call_integer_destination'));
+  await test('Reject non-text CALL outputs bound to text destinations', require('./call_text_destination'));
+  await test('Check text destinations before strict CALL writes back outputs', require('./call_output_type'));
+  await test('Observe InOut between two CALLs in one scan', require('./call_inout'));
+  await test('Reject overlapping CALL destinations', require('./call_alias'));
+  await test('Resolve indexed CALL destinations before copy-back', require('./call_indexed'));
+  await test('Compare CALL write regions against bit sets', require('./call_regions'));
+  await test('Enforce 32-bit slice limits in dry simulation', require('./slice_width'));
+  await test('Reject invalid and misplaced XML slice modifiers', require('./slice_xml'));
+  await test('Preserve signed and unsigned widths after slice writes', require('./slice_signed'));
+  await test('Use callee type for a sliced CALL output', require('./slice_frame'));
+  await test('Read signed array slices across index changes', require('./slice_array'));
+  await test('Validate entire strict index literals before simulation', require('./index_literals'));
+  await test('Check index constants against their declared integer type', require('./index_range'));
+  await test('Round-trip radix and grouped DInt indices without losing XML types', require('./index_roundtrip'));
+  await test('Preserve sliced array indices and reject unset bases', require('./index_slice'));
+  await test('Recheck nested DB indices across CALL scans', require('./call_db_index'));
+  await test('Reject unsupported XML array defaults in strict projects', require('./db_array_start'));
+  await test('Keep scalar DB defaults and explicit array values across watch modes', require('./db_watch'));
+  await test('Validate Bool starts before simulation', require('./bool_start'));
+  await test('Validate integer starts before simulation', require('./int_start'));
+  await test('Reject unsafe wide integer literals in MOVE', require('./wide_literals'));
+  await test('Validate typed integer arithmetic inputs on every scan', require('./math_input'));
+  await test('Validate integer comparison and range operands', require('./comparison_input'));
+  await test('Validate only the selected integer operand of enabled SEL', require('./selection_input'));
+  await test('Check writable destinations and range for enabled integer SEL in strict projects', require('./selection_destination'));
+  await test('Check enabled Real and LReal SEL destination and selected input in strict projects', require('./selection_real'));
+  await test('Check signed duration range and types of enabled Time and LTime SEL', require('./selection_duration'));
+  await test('Check S5Time SEL types and exact tick counts in strict projects', require('./selection_s5time'));
+  await test('Check enabled text SEL destination and selected input in strict projects', require('./selection_text'));
+  await test('Check selected SEL and MOVE String source capacities', require('./text_source_capacity'));
+  await test('Check strict String targets in expect and until', require('./expectation_capacity'));
+  await test('Check strict String samples in expect and until', require('./sample_capacity'));
+  await test('Check explicit strict String watches with and without a timeline', require('./watch_capacity'));
+  await test('Check both strict EQ and NE String operand capacities', require('./comparison_capacity'));
+  await test('Check strict SEL String capacity for the selected input only', require('./selection_capacity'));
+  await test('Validate enabled text MOVE input and every destination in strict projects', require('./move_text'));
+  await test('Check strict MOVE String capacities before writing any destination', require('./move_capacity'));
+  await test('Validate enabled Bool MOVE input and every destination in strict projects', require('./move_bool'));
+  await test('Validate enabled integer and word MOVE inputs and every destination in strict projects', require('./move_int'));
+  await test('Validate enabled Real and LReal MOVE inputs and all destinations in strict projects', require('./move_real'));
+  await test('Validate enabled Time, LTime and S5Time MOVE inputs and all destinations in strict projects', require('./move_duration'));
+  await test('Check enabled Bool SEL destination and selected input in strict projects', require('./selection_bool'));
+  await test('Validate direct SEL gate G in enabled strict projects', require('./selection_gate'));
+  await test('Validate contacts and edge memory inside strict SEL gates', require('./selection_contacts'));
+  await test('Validate secondary pins of strict SR and RS latches', require('./latch_secondary'));
+  await test('Validate writable memory and retention of strict SR and RS latches', require('./latch_memory'));
+  await test('Validate wired Q on strict SR and RS latches', require('./latch_output'));
+  await test('Validate NO and NC operands in strict projects', require('./contact_input'));
+  await test('Validate edge memory in strict projects', require('./edge_memory'));
+  await test('Validate timer PT operands in strict projects', require('./timer_presets'));
+  await test('Validate timer ET destinations in strict projects', require('./timer_elapsed'));
+  await test('Validate counter PV operands in strict projects', require('./counter_presets'));
+  await test('Validate counter and timer Boolean outputs in strict projects', require('./box_bit_outputs'));
+  await test('Validate counter CV destinations in strict projects', require('./counter_values'));
+  await test('Validate counter R, LD and CD in strict projects', require('./counter_controls'));
+  await test('Validate TONR reset in strict projects', require('./tonr_reset'));
+  await test('Validate PCONTACT and NCONTACT signals in strict projects', require('./edge_contact_input'));
+  await test('Validate strict coil destinations including watched outputs', require('./coil_destination'));
+  await test('Validate unary math input types and wide results', require('./unary_input'));
+  await test('Honor integer arithmetic XML casing and validate SQR', require('./arithmetic_spelling'));
+  await test('Honor XML type casing for word logic and shifts', require('./bit_spelling'));
+  await test('Validate integer sources for conversion, rounding and scaling', require('./conversion_input'));
+  await test('Validate both integer SCALE_X bounds before interpolation', require('./scale_bounds'));
+  await test('Normalize conversion destination types and guard wide results', require('./conversion_spelling'));
+  await test('Validate typed ABS and LIMIT inputs on every scan', require('./abs_limit_input'));
+  await test('Guard wide integer math and truncate division', require('./wide_math'));
+  await test('Preserve width and sign in integer shifts', require('./wide_shift'));
+  await test('Reject invalid UInt shift counts before coercion', require('./shift_count'));
+  await test('Validate shift inputs before narrowing', require('./shift_input'));
+  await test('Validate every word logic input and preserve signed results', require('./logic_input'));
+  await test('Preserve high bits in unsigned 64-bit logic', require('./wide_logic'));
+  await test('Distinguish UDT overrides from duplicate starts', require('./udt_start'));
+  await test('Reject ambiguous rail sources while preserving input fan-out', require('./rail_sources'));
+  await test('Numbered MOVE and arithmetic pins, detached ENO loops', require('./pin_coverage'));
+  await test('Strict baseline comparison never tolerates a digital pulse', require('./typed_comparison'));
+  await test('Post-write output evidence, retained states, report formats and offline MCP', require('./output_evidence'));
+
+  await test('Offline inspection lesson distinguishes a missing check from a late timer', () => {
+    const html = require('../examples/inspection/lesson').buildLesson();
+    assert(!html.includes('/*SAMPLES*/null'));
+    const samples = JSON.parse(html.match(/const samples = (\[.*\]);/)[1]);
+    assert.deepStrictEqual(samples.map(s => [s.status, s.series[3][4], s.expected[4]]),
+      [['passed', 1, 1], ['unverified', 1, '?'], ['failed', 0, 1]]);
+  });
+  await test('Output assertions against five independent truth tables and two XML profiles', require('../benchmarks/validation/outputs'));
+  await test('Strict XML product codes preserve exact text in MOVE, EQ/NE, expect and until', require('./v3_text'));
+  await test('V3 initialized timer and counter presets with explicit supported ranges', require('./v3_presets'));
+  await test('Read-only offline review over stdio: single suite, no writes or subprocesses', require('./offline_review'));
+  await test('Seven scan windows: hand-derived traces, controls and first violations in XML V16/V20', () => {
+    const score = require('../benchmarks/scan/run').benchmark(null, 1);
+    assert.strictEqual(score.inputs, 28);
+    assert.deepStrictEqual(score.rows.map(row => [row.tp, row.fp, row.localized]),
+      [[2, 0, 0], [14, 0, 14], [14, 0, 12], [14, 0, 14]]);
+  });
+  await test('Strict Bool checks sample every scan via project CLI and MCP', () =>
+    require('./scan_checks').projectChecks(withMcpServer));
+  await test('TONR pause and reset, preset sampling, CTUD simultaneous edges at saturation', () =>
+    require('./scan_checks').statefulChecks());
+
   await test('Offline MCP: dry-run input validation, coverage and bounded timeline', async () => {
     await withMcpServer(async rpc => {
       const entry = 'FB_Toggle';
@@ -1196,6 +1321,7 @@ async function main() {
     }
     const tool = name => tools.find(t => t.name === name);
     assert.strictEqual(tool('tia_analyze_ladder').annotations.readOnlyHint, true);
+    assert.strictEqual(tool('tia_test_ladder_project').annotations.readOnlyHint, false);
     assert.strictEqual(tool('tia_download_and_online').annotations.openWorldHint, true);
     assert.strictEqual(tool('tia_edit_db_udt').annotations.destructiveHint, true);
     const props = name => tool(name).inputSchema.properties;

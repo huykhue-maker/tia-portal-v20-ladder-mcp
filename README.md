@@ -1,5 +1,13 @@
 # Ladder testing and MCP for Siemens TIA Portal
 
+Trace physical XML pin groups with `node examples/inspection/wiring.js wires.html`. For your own training exports, add `--wiring` to check-xml. This optional view includes unsupported networks and may reveal signal names.
+
+Inspect one XML file or a directory before replay. Run `node server/check-xml.js examples/inspection/blocks --format html --out intake.html` to see per-file diagnostics in a new report. This checks decoding only.
+
+[Build a six-scan offline lesson](START-HERE.md) with `node examples/inspection/lesson.js lesson.html`. Open the new HTML file and compare a missed check with a delayed output. The interactive lesson is in Vietnamese.
+
+[V3 offline validation](benchmarks/validation/README.md) · [Vietnamese quick start](START-HERE.md) · [Windows lab kit](validation/windows/README.md). This research branch includes synthetic checks. Siemens runtime and hardware validation remain open.
+
 [Tiếng Việt](README.vi.md) · [Tool reference](docs/reference.md) · [LAD benchmark](benchmarks/lad/README.md) · [Contributing](CONTRIBUTING.md)
 
 Read Ladder logic from SimaticML, check proposed changes and replay input sequences one PLC scan at a time. The offline runner uses Node.js. The optional Windows bridge lets an MCP client work with a TIA Portal project through Siemens Openness.
@@ -48,7 +56,11 @@ Open `reports/inspection.html` locally for the timing diagrams. The inspection a
 
 The reference benchmark replays known solutions. It reports XML and formatted text sizes in UTF-8 bytes. For end-to-end token counts, record the usage reported by the model. A skipped bridge test leaves that integration unverified.
 
+[Check a Bool on every simulated scan](docs/validation/scan-checks.md) with `expectEachScan` in a strict offline project suite. This detects a brief violation even when the endpoint passes.
+
 ## Connect an MCP client
+
+For offline review of one trusted suite, use Node 24 with `node server/index.js --offline-review /absolute/path/to/suite.json`. This exposes only `tia_test_ladder_project`. Start with `{}`. For additional failing cases, pass the returned `nextFailureCursor` as `failureCursor`. Each page reruns the suite and checks for a changed report. Use `{"format":"json"}` for full traces. Restart after editing the suite. The full profile below also exposes write operations.
 
 The server speaks JSON-RPC over stdio. For clients that accept an `mcpServers` object, replace the example path with the absolute path to your checkout:
 

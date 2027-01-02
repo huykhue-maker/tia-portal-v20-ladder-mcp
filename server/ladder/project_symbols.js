@@ -43,6 +43,8 @@ function add(map, name, value, label) {
 function createSymbols() {
   const globals = new Map();
   const udts = new Map();
+  // Only cache declaration metadata. Each access still checks the actual indices.
+  const dimensions = new Map();
 
   function resolve(op, locals) {
     if (op.k === 'abs') return { type: op.type, op };
@@ -53,6 +55,7 @@ function createSymbols() {
     let node;
     let type;
     let indexed = false;
+    let unsupportedArrayStart = false;
     let inheritedStart;
     const names = [];
     for (const [i, name] of op.path.entries()) {
@@ -62,6 +65,7 @@ function createSymbols() {
         const timer = /^(TON|TOF|TP|TONR)(?:_|$)/i.test(type || '');
         const counter = /^(CTU|CTD|CTUD)(?:_|$)/i.test(type || '');
         const pins = timer ? { Q: 'Bool', IN: 'Bool', PT: 'Time', ET: 'Time' } : counter ? { QU: 'Bool', QD: 'Bool', CV: 'DInt', PV: 'DInt' } : {};
+        if (/^(CTU|CTD)(?:_|$)/i.test(type || '')) pins.Q = 'Bool';
         if (i === op.path.length - 1 && !op.idx?.[i] && !op.slice && Object.hasOwn(pins, name)) return { type: pins[name], op };
         return { error: 'Unknown ' + (i ? 'member' : global ? 'global' : 'local') };
       }
@@ -75,15 +79,31 @@ function createSymbols() {
       indexed = !!indices;
       if (indices) {
         if (!array) return { error: 'Cannot index ' + type };
-        const dims = array[1].split(',').map(dim => /^\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*$/.exec(dim));
+        if (node.hasArrayStart || node.startValue !== undefined || inheritedStart !== undefined) {
+          unsupportedArrayStart = true;
+        }
+        let dims = dimensions.get(array[1]);
+        if (!dims) {
+          dims = array[1].split(',').map(dim => {
+            const match = /^\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*$/.exec(dim);
+            return match && [Number(match[1]), Number(match[2])];
+          });
+          if (dims.some(dim => !dim || !dim.every(Number.isSafeInteger) || dim[0] > dim[1])) {
+            return { error: 'Unsupported array bounds [' + array[1] + ']' };
+          }
+          dimensions.set(array[1], dims);
+        }
         if (dims.length !== indices.length) return { error: 'Expected ' + dims.length + ' array indices' };
         for (const [d, index] of indices.entries()) {
+          const [lower, upper] = dims[d];
           if (index.k !== 'lit') continue;
-          const radix = /^(2|8|16)#([\da-f_]+)$/i.exec(index.value);
-          const value = radix ? parseInt(radix[2].replaceAll('_', ''), Number(radix[1])) : Number(index.value.replaceAll('_', ''));
+          const value = O.indexLiteral(index);
           if (!Number.isSafeInteger(value)) return { error: 'Array index must be an integer' };
-          if (dims[d] && (value < Number(dims[d][1]) || value > Number(dims[d][2]))) {
-            return { error: 'Array index ' + value + ' outside ' + dims[d][1] + '..' + dims[d][2] };
+          if (!acceptsValue(index.type, value)) {
+            return { error: 'Array index ' + value + ' outside ' + index.type + ' range' };
+          }
+          if (value < lower || value > upper) {
+            return { error: 'Array index ' + value + ' outside ' + lower + '..' + upper };
           }
         }
         type = array[2];
@@ -105,7 +125,7 @@ function createSymbols() {
       type = O.sliceType(op.slice);
       start = undefined;
     }
-    return { type, aggregate, start, op: global ? O.global(names, op.idx, op.slice) : op };
+    return { type, aggregate, start, unsupportedArrayStart, op: global ? O.global(names, op.idx, op.slice) : op };
   }
 
   function addTagRows(tags) {
@@ -124,7 +144,7 @@ function createSymbols() {
   };
 }
 
-function validateOperand(op, resolve, where, allowAggregate = false) {
+function validateOperand(op, resolve, where) {
   for (const indices of Object.values(op.idx || {})) {
     for (const index of indices) {
       if (index.k === 'lit') continue;
@@ -133,8 +153,8 @@ function validateOperand(op, resolve, where, allowAggregate = false) {
     }
   }
   const found = resolve(op);
-  const message = found.error || (!found.type ? 'Expected a variable' : null) ||
-    (found.aggregate && !allowAggregate ? 'Expected a scalar member' : null);
+  const message = found.error || (found.unsupportedArrayStart && 'Unsupported array initializer for') || (!found.type ? 'Expected a variable' : null) ||
+    (found.aggregate ? 'Expected a scalar member' : null);
   if (message) throw new Error(where + ': ' + message + ' ' + O.text(op));
   return found.type;
 }

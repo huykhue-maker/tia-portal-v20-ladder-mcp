@@ -3,23 +3,39 @@
 // Combines TiaBridge.exe (C# .NET 4.8 TIA Openness V20) with the 2-way Ladder Engine,
 // Static Analyzer and In-RAM PLC Scan-Cycle Simulator.
 
-const { BridgeClient } = require('./bridge_client');
-const { OnlineBackups } = require('./online_backups');
 const { performance } = require('node:perf_hooks');
-const { toolsForVersion } = require('./tia_profile');
-const { createToolHandler } = require('./handlers');
-const { buildInfo } = require('./build_info');
-
+const { version } = require('../package.json');
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const PROTOCOL_VERSION = '2025-11-25';
 
-const bridge = new BridgeClient();
-const build = buildInfo();
-const SERVER_INFO = { name: 'tia-portal-v' + bridge.portalVersion + '-mcp', version: build.version };
-const onlineBackups = new OnlineBackups(bridge);
-const tools = toolsForVersion(bridge.portalVersion);
 const queueTimes = [];
-const { handleTool } = createToolHandler({ bridge, onlineBackups, build, queueTimes });
+function createProfile(args) {
+  if (args[0] === '--offline-review' && args.length === 2) {
+    return require('./offline_review').createReview(args[1]);
+  }
+  if (args.length && !(args.length === 1 && args[0] === '--stdio')) {
+    throw new Error('Usage: node server/index.js [--offline-review <suite.json>]');
+  }
+  const { BridgeClient } = require('./bridge_client');
+  const { OnlineBackups } = require('./online_backups');
+  const { toolsForVersion } = require('./tia_profile');
+  const { createToolHandler } = require('./handlers');
+  const { buildInfo } = require('./build_info');
+  const bridge = new BridgeClient();
+  const onlineBackups = new OnlineBackups(bridge);
+  const { handleTool } = createToolHandler({ bridge, onlineBackups, build: buildInfo(), queueTimes });
+  return {
+    name: 'tia-portal-v' + bridge.portalVersion + '-mcp',
+    tools: toolsForVersion(bridge.portalVersion),
+    handleTool,
+    shutdown: () => bridge.shutdown(),
+    instructions: (bridge.portalVersion === '16' ? 'TIA V16 uses native .ap16 projects and SimaticML XML. ' : '') +
+      'Read tia_project_blueprint first. Use full tia_test_ladder_project for acceptance or tia_analyze_ladder and tia_dry_run_ladder. For download use list_connections and prepare_download. When required, the operator approves download in Windows. Confirm before deleting or overwriting anything.',
+  };
+}
+const profile = createProfile(process.argv.slice(2));
+const { tools, handleTool } = profile;
+const SERVER_INFO = { name: profile.name, version };
 
 // ------------------------------------------------------------------ MCP Stdio Protocol Loop
 function send(msg) {
@@ -47,8 +63,7 @@ async function onMessage(msg) {
           protocolVersion: negotiated,
           capabilities: { tools: {} },
           serverInfo: SERVER_INFO,
-          instructions: (bridge.portalVersion === '16' ? 'TIA V16 uses native .ap16 projects and SimaticML XML. ' : '') +
-            'Read tia_project_blueprint first. Use full tia_test_ladder_project for acceptance or tia_analyze_ladder and tia_dry_run_ladder. For download use list_connections and prepare_download. When required, the operator approves download in Windows. Confirm before deleting or overwriting anything.',
+          instructions: profile.instructions,
         },
       });
       return;
@@ -63,7 +78,7 @@ async function onMessage(msg) {
     }
     if (method === 'tools/call') {
       const toolName = params && params.name;
-      const toolArgs = (params && params.arguments) || {};
+      const toolArgs = params?.arguments === undefined ? {} : params.arguments;
       try {
         const out = await handleTool(toolName, toolArgs);
         const result = { content: [{ type: 'text', text: out.text }] };
@@ -131,11 +146,11 @@ process.stdin.on('data', chunk => {
     } catch { /* ignore non-JSON lines */ }
   }
 });
+function shutdown() { profile.shutdown?.(); }
 process.stdin.once('end', () => {
-  toolQueue.then(() => bridge.shutdown(), () => bridge.shutdown());
+  toolQueue.then(shutdown, shutdown);
 });
 
-process.on('SIGINT', () => { bridge.shutdown(); process.exit(0); });
-process.on('SIGTERM', () => { bridge.shutdown(); process.exit(0); });
-process.on('exit', () => { bridge.shutdown(); });
-
+process.on('SIGINT', () => { shutdown(); process.exit(0); });
+process.on('SIGTERM', () => { shutdown(); process.exit(0); });
+process.on('exit', shutdown);

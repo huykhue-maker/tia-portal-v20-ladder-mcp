@@ -1,13 +1,17 @@
 'use strict';
+const { parseSuiteJson } = require('./suite_json');
 
 const fs = require('fs');
 const path = require('path');
 const B = require('./block');
+const { callEntryFromInterface } = require('./learn');
 const A = require('./analyzer');
 const D = require('./dsl');
 const S = require('./simulator');
 const X = require('./xml');
 const AST = require('./ast');
+const O = require('./operand');
+const { checkCallWrites } = require('./call_writes');
 const { compareCase, formatDifference } = require('./project_compare');
 const { formatHtmlReport } = require('./report_html');
 const { createSymbols, membersOf, validateOperand, acceptsValue } = require('./project_symbols');
@@ -28,6 +32,22 @@ function* xmlDocuments(directory) {
   for (const file of xmlFiles(directory)) yield { name: path.relative(directory, file), file };
 }
 
+// Check the raw interface before parsing can discard a second StartValue.
+// A UDT default and an override belong to separate Member elements.
+function validateStarts(object) {
+  const sections = X.path(object, 'AttributeList/Interface/Sections');
+  if (!sections) return;
+  for (const member of X.descendants(sections, 'Member')) {
+    const starts = X.kids(member, 'StartValue');
+    if (!starts.length) continue;
+    if (starts.length > 1) throw new Error('multiple StartValue elements for ' + member.attrs.Name);
+    if (/^(Bool|U?[SDL]?Int|Byte|[DL]?Word)$/i.test(member.attrs.Datatype)) {
+      try { S.startValue({ type: member.attrs.Datatype, startValue: X.textOf(starts[0]) }); }
+      catch (err) { throw new Error(err.message + ' for ' + member.attrs.Name); }
+    }
+  }
+}
+
 function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [], label = directory }) {
   const reads = new Map();
   const dependencies = new Map();
@@ -45,6 +65,7 @@ function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [],
       if (!objects.length && tables.length) continue;
       if (objects.length > 1) throw new Error('Expected one block or UDT per XML document');
       const kind = objects[0]?.name;
+      if (kind) validateStarts(objects[0]);
       if (['SW.Blocks.GlobalDB', 'SW.Types.PlcStruct', 'SW.Blocks.InstanceDB'].includes(kind)) {
         const data = B.parseBlock(src, root);
         if (kind === 'SW.Types.PlcStruct') symbols.addUdt(data.name, data.interface);
@@ -83,10 +104,25 @@ function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [],
       const where = name + ' NW' + nw + ': ';
       if (!callee) throw new Error(where + 'missing CALL target ' + target);
       if (callee.block.type !== call.blockType) throw new Error(where + 'CALL expects ' + call.blockType + ' but ' + target + ' is ' + callee.block.type);
-      const pins = new Set(['Input', 'Output', 'InOut', 'Return'].flatMap(section => (callee.interface[section] || []).map(m => m.name.toLowerCase())));
-      for (const pin of Object.keys(call.args)) {
-        if (!pins.has(pin.toLowerCase())) throw new Error(where + 'unknown parameter ' + target + '.' + pin);
+      // Check declarations even when a pin is left unwired.
+      const pins = new Map();
+      for (const member of callEntryFromInterface(callee.block.type, callee.interface).params) {
+        const key = member.name.toLowerCase();
+        if (pins.has(key)) throw new Error(where + 'ambiguous parameter ' + target + '.' + member.name);
+        pins.set(key, member.section);
       }
+      for (const pin of call.params) {
+        const expected = pins.get(pin.name.toLowerCase());
+        if (!expected) throw new Error(where + 'unknown parameter ' + target + '.' + pin.name);
+        if (expected !== pin.section) {
+          throw new Error(where + 'CALL ' + target + '.' + pin.name + ' declares ' + pin.section + ', expected ' + expected);
+        }
+      }
+      const writes = [];
+      for (const [pin, value] of Object.entries(call.args)) {
+        if (value.v === 'op' && pins.get(pin.toLowerCase()) !== 'Input') writes.push({ pin, op: value.op });
+      }
+      checkCallWrites(target, writes, where);
       visit(target);
     }
     active.delete(name);
@@ -97,14 +133,15 @@ function loadBlocks({ directory, documents = xmlDocuments(directory), tags = [],
 }
 
 function validateScenario(test, entry, resolve) {
+  const booleanSignals = new Set();
   if (!Array.isArray(test.steps) || !test.steps.length) throw new Error('Expected non-empty steps');
   for (const field of Object.keys(test)) {
-    if (!['name', 'entry', 'scanMs', 'watch', 'init', 'steps', 'requirementIds'].includes(field)) throw new Error('Unknown case field ' + field);
+    if (!['name', 'entry', 'scanMs', 'watch', 'init', 'steps', 'requirementIds', 'requireOutputs'].includes(field)) throw new Error('Unknown case field ' + field);
   }
   if (test.init !== undefined && (!test.init || typeof test.init !== 'object' || Array.isArray(test.init))) throw new Error('init must be a variable map');
   if (test.watch !== undefined && !Array.isArray(test.watch)) throw new Error('watch must be an array of variables');
   const locals = new Set(Object.values(entry.interface).flat().map(member => member.name));
-  function checkKeys(values, where, isWatch = false) {
+  function checkKeys(values, where, isWatch = false, eachScan = false) {
     const entries = isWatch ? values.map(key => [key]) : Object.entries(values);
     for (const [key, value] of entries) {
       if (typeof key !== 'string') throw new Error(where + ': expected a variable name');
@@ -115,6 +152,12 @@ function validateScenario(test, entry, resolve) {
       if (!resolve && op.k === 'local' && !locals.has(op.path[0])) throw new Error('Unknown local ' + key + ' in ' + entry.block.name);
       if (resolve) {
         const type = validateOperand(op, resolve, where);
+        // Watch samples use canonical keys and normalize Bool to 0/1.
+        // Assertions keep the spelling used by the suite.
+        if (/^bool$/i.test(type)) booleanSignals.add(isWatch ? O.text(op) : key);
+        if (eachScan && (!/^bool$/i.test(type) || typeof value !== 'boolean' || op.slice || op.idx)) {
+          throw new Error(where + ': expected a non-indexed Bool and true/false for ' + key);
+        }
         if (!isWatch && !acceptsValue(type, value, S.parseTime)) throw new Error(where + ': invalid ' + type + ' value for ' + key);
       }
     }
@@ -125,14 +168,32 @@ function validateScenario(test, entry, resolve) {
     const label = 'step ' + (i + 1);
     if (!step || typeof step !== 'object' || Array.isArray(step)) throw new Error(label + ': expected an object');
     for (const field of Object.keys(step)) {
-      if (!['run', 'set', 'expect', 'until', 'timeout', 'tolerance'].includes(field)) throw new Error(label + ': unknown field ' + field);
+      if (!['run', 'set', 'expect', 'expectEachScan', 'until', 'timeout', 'tolerance'].includes(field)) throw new Error(label + ': unknown field ' + field);
     }
-    for (const field of ['set', 'expect', 'until']) {
+    if (step.expectEachScan !== undefined) {
+      if (!resolve) throw new Error(label + ': expectEachScan requires strictSymbols: true');
+      if (!Number.isSafeInteger(step.run) || step.run <= 0 || step.until !== undefined) {
+        throw new Error(label + ': expectEachScan requires a positive integer run without until');
+      }
+    }
+    for (const field of ['set', 'expect', 'until', 'expectEachScan']) {
       const values = step[field];
       if (values === undefined) continue;
       if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error(label + ': expected a variable map');
-      checkKeys(values, label + ' ' + field);
+      const eachScan = field === 'expectEachScan';
+      if (eachScan && !Object.keys(values).length) throw new Error(label + ': empty expectEachScan');
+      checkKeys(values, label + ' ' + field, false, eachScan);
     }
+  }
+  return booleanSignals;
+}
+
+function rejectScanChecks(manifest, operation) {
+  if (manifest.cases.some(test => test?.requireOutputs !== undefined)) {
+    throw new Error(operation + ' cannot verify requireOutputs. Use an offline project suite.');
+  }
+  if (manifest.cases.some(test => Array.isArray(test?.steps) && test.steps.some(step => step?.expectEachScan !== undefined))) {
+    throw new Error(operation + ' cannot verify expectEachScan. Use an offline project suite.');
   }
 }
 
@@ -141,9 +202,14 @@ function readManifest(manifestPath) {
 }
 
 function parseManifest(text) {
-  const manifest = JSON.parse(text.replace(/^\uFEFF/, ''));
+  const manifest = parseSuiteJson(text);
   if (!manifest || !Array.isArray(manifest.cases) || !manifest.cases.length) throw new Error('Expected non-empty cases in project manifest');
   if (manifest.strictSymbols !== undefined && typeof manifest.strictSymbols !== 'boolean') throw new Error('strictSymbols must be a boolean');
+  if ('expectEachScan' in manifest) throw new Error('expectEachScan belongs inside a case step');
+  const fields = ['$schema', 'entry', 'blockDir', 'baselineBlockDir', 'compareTolerance', 'strictSymbols', 'requirements', 'cases'];
+  for (const key of Object.keys(manifest)) {
+    if (!fields.includes(key)) throw new Error('Unknown project manifest field ' + key);
+  }
   validateRequirements(manifest);
   return manifest;
 }
@@ -176,7 +242,8 @@ function validateRequirements(manifest) {
 function evaluateRequirements(requirements, cases) {
   const casesById = new Map(requirements.map(({ id }) => [id, []]));
   for (const test of cases) {
-    for (const id of test.requirementIds || []) casesById.get(id).push({ name: test.name, status: test.status });
+    const status = test.status === 'passed' && !test.result.checkedBlockCount ? 'unverified' : test.status;
+    for (const id of test.requirementIds || []) casesById.get(id).push({ name: test.name, status });
   }
   const counts = { passed: 0, failed: 0, unverified: 0, untested: 0, total: requirements.length };
   const items = requirements.map(({ id, description }) => {
@@ -253,7 +320,7 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
       for (const net of block.networks) {
         AST.walkFlows(net.flows, (op, mode) => {
           if (mode !== 'inst' && (op.k === 'local' || op.k === 'global')) {
-            validateOperand(op, resolve, sourceFiles.get(name) + ': ' + name + ' NW' + net.index, true);
+            validateOperand(op, resolve, sourceFiles.get(name) + ': ' + name + ' NW' + net.index);
           }
         });
       }
@@ -263,6 +330,21 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
   const selected = scope === 'affected' ? new Set(analysis.impact?.suggestedCases) : null;
   const program = S.buildProgram(blocks, manifest.entry);
   program.resolveGlobal = op => symbols.resolve(op);
+  for (const [name, resolve] of resolvers) {
+    const block = program.blocks[name];
+    // A callee's locals can have different bounds from the same name in its caller.
+    block.resolveType = op => resolve(op).type;
+    block.validateIndex = (resolved, where) => validateOperand(resolved, resolve, where);
+    for (const call of S.calls(block.flows)) {
+      const target = program.blocks[call.name];
+      const pins = [...target.inputs, ...target.inouts, ...target.outputs];
+      for (const arg of Object.keys(call.args)) {
+        const pin = pins.find(p => p.toLowerCase() === arg.toLowerCase());
+        // CALL transfers a single value per binding, never an entire array/UDT.
+        validateOperand(O.local(pin.split('.')), resolvers.get(target.name), name + ' CALL ' + target.name);
+      }
+    }
+  }
   const cases = [];
   const names = new Set();
   for (const test of manifest.cases) {
@@ -276,13 +358,30 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
     }
     try {
       if (!reads.has(entry)) throw new Error('Unknown entry block: ' + entry);
-      validateScenario(test, reads.get(entry), resolvers.get(entry));
-      const result = S.runScenario({ ...program, entry }, test, undefined, { traceFromInit: compare, trace, scanBudget });
+      const booleanSignals = validateScenario(test, reads.get(entry), resolvers.get(entry));
+      const result = S.runScenario({ ...program, entry }, test, undefined, { traceFromInit: compare, trace, scanBudget, strictProject: manifest.strictSymbols });
+      if (compare && booleanSignals.size) result.booleanSignals = [...booleanSignals];
       if (!result.expects.length) throw new Error('Case needs at least one expect or until assertion');
+      if (manifest.strictSymbols && !compare) {
+        for (const check of result.expects) {
+          if (check.t !== 0 || check.note) continue; // a timeout already fails on its own
+          const op = D.parseOperandString(check.key);
+          if (op.k === 'local' && program.blocks[entry].outputs.includes(op.path[0])) {
+            throw new Error('step ' + check.step + ': output ' + check.key + ' needs at least one scan before expect');
+          }
+        }
+      }
+      if (!result.checkedBlockCount) result.warnings.push('No post-scan observation. Initial data alone cannot verify execution.');
       const unsupported = result.warnings.find(warning => warning.startsWith('cannot simulate '));
       if (unsupported) throw new Error(unsupported);
       if (compare && result.timelineTruncated) throw new Error('Timeline limit reached. Narrow the watch list or split the case before comparing.');
-      cases.push({ ...details, status: result.ok ? 'passed' : 'failed', result });
+      const missing = result.outputEvidence?.filter(row => !row.witness);
+      const status = !result.ok ? 'failed' : missing?.length ? 'error' : 'passed';
+      if (missing?.length) {
+        result.ok = false;
+        details.message = 'Missing post-write assertion for ' + missing.map(row => row.key + '=' + row.value).join(', ');
+      }
+      cases.push({ ...details, status, result });
     } catch (error) {
       cases.push({ ...details, status: 'error', message: error.message });
     }
@@ -291,16 +390,38 @@ function runCaseSet(source, manifest, { scope, compare, trace, scanBudget, targe
   const executed = cases.filter(test => test.status !== 'skipped');
   const executedOk = !analysis.summary.error && executed.length > 0 && executed.every(test => test.status === 'passed');
   const ok = scope === 'full' && executedOk && (!coverage || coverage.counts.passed === coverage.counts.total);
+  const blocksRead = [...reads.keys()];
+  const entered = new Set();
+  const checked = new Set();
+  for (const { result } of executed) {
+    if (!result) continue;
+    result.executedBlocks.forEach((name, i) => {
+      entered.add(name);
+      if (i < result.checkedBlockCount) checked.add(name);
+    });
+  }
+  const execution = {
+    unexecutedBlocks: blocksRead.filter(name => !entered.has(name)),
+    blocksWithoutSubsequentCheck: blocksRead.filter(name => entered.has(name) && !checked.has(name)),
+    casesWithoutPostScanCheck: executed.filter(test => !test.result?.checkedBlockCount).map(test => test.name),
+  };
   return {
-    ok, blocks: [...reads.keys()], analysis, cases, ...(coverage && { coverage }),
+    ok, blocks: blocksRead, execution, analysis, cases, ...(coverage && { coverage }),
     ...(selected && { selection: { scope, selectedOk: executed.length ? executedOk : null, executed: executed.length, skipped: cases.length - executed.length } }),
   };
 }
 
 function caseDetails(c) {
   if (!c.result) return c.message;
-  const lines = c.result.expects.filter(e => !e.ok).map(e =>
-    'step ' + e.step + ' @' + e.t + 'ms: ' + e.key + ' expected ' + e.expected + ', got ' + e.actual);
+  const lines = c.result.expects.filter(e => !e.ok || e.kind === 'eachScan').map(e =>
+    'step ' + e.step + ' @' + e.t + 'ms: ' + e.key + ' expected ' + e.expected + ', got ' + e.actual + (e.kind === 'eachScan' ? ' (' + e.note + ')' : ''));
+  if (c.message) lines.push(c.message);
+  for (const { key, value, witness } of c.result.outputEvidence || []) {
+    if (!witness) continue;
+    const { scan, lastWrite } = witness;
+    lines.push('Checked ' + key + '=' + value + ' at scan ' + scan +
+      ', last write ' + lastWrite.block + ' NW' + lastWrite.network + ' scan ' + lastWrite.scan);
+  }
   return lines.concat(c.result.warnings).join('\n');
 }
 
@@ -312,7 +433,7 @@ function comparisonDetails(test) {
   ].filter(Boolean).join('\n');
 }
 
-function summarizeReport(report) {
+function summarizeReport(report, failureOffset = 0) {
   const cases = report.cases.filter(test => test.status === 'failed' || test.status === 'error');
   const summary = {
     ok: report.ok,
@@ -324,6 +445,19 @@ function summarizeReport(report) {
     ...(report.selection && { selection: report.selection }),
     ...(report.snapshot && { snapshot: report.snapshot }),
   };
+  if (report.execution) {
+    summary.executedBlockCount = report.blocks.length - report.execution.unexecutedBlocks.length;
+    for (const [field, names] of Object.entries(report.execution)) {
+      if (names.length) summary[field] = { count: names.length, examples: names.slice(0, MAX_SUMMARY_DETAILS) };
+    }
+  }
+  let scanSamples = 0;
+  for (const test of report.cases) {
+    for (const check of test.result?.expects || []) {
+      if (check.kind === 'eachScan') scanSamples += check.samples;
+    }
+  }
+  if (scanSamples) summary.eachScanSignalSamples = scanSamples;
   const findings = report.analysis.findings;
   if (report.analysis.summary.error || report.analysis.summary.warning) {
     summary.findings = findings.filter(finding => finding.level === 'error')
@@ -334,11 +468,13 @@ function summarizeReport(report) {
     name: test.name, entry: test.entry, warnings: test.result.warnings.slice(0, MAX_SUMMARY_DETAILS),
   }));
   if (cases.length) {
-    summary.failures = cases.slice(0, MAX_SUMMARY_DETAILS).map(test => {
+    const end = failureOffset + MAX_SUMMARY_DETAILS;
+    if (cases.length > end) summary.omittedFailures = cases.length - end;
+    summary.failures = cases.slice(failureOffset, end).map(test => {
       const failed = test.result?.expects.filter(assertion => !assertion.ok) || [];
       return { name: test.name, entry: test.entry, status: test.status, error: test.message,
         ...(test.requirementIds && { requirementIds: test.requirementIds }),
-        firstFailure: failed[0], failedAssertions: failed.length };
+        firstFailure: failed.reduce((first, e) => !first || e.t < first.t ? e : first, undefined), failedAssertions: failed.length };
     });
   }
   if (report.analysis.impact) {
@@ -402,6 +538,9 @@ function formatReport(report, format = 'text', options) {
   }
   if (format !== 'text') throw new Error('Expected report format text, json, junit or html');
   const lines = [(report.selection ? 'AFFECTED ONLY' : report.ok ? 'PASS' : 'FAIL') + ' | ' + report.blocks.length + ' blocks | ' + report.cases.filter(c => c.status === 'passed').length + '/' + report.cases.length + ' cases passed', A.formatAnalysis(report.analysis)];
+  for (const [field, names] of Object.entries(report.execution || {})) {
+    if (names.length) lines.push(field + ' = ' + names.join(', '));
+  }
   if (report.source) lines.splice(1, 0, 'SOURCE: ' + report.source);
   if (report.coverage) {
     const { counts, items } = report.coverage;
@@ -427,4 +566,4 @@ function formatReport(report, format = 'text', options) {
   return lines.join('\n');
 }
 
-module.exports = { readManifest, parseManifest, runProject, formatReport, summarizeReport };
+module.exports = { xmlFiles, rejectScanChecks, readManifest, parseManifest, runProject, formatReport, summarizeReport };

@@ -1,0 +1,42 @@
+{
+  "node": "v24.22.3",
+  "prior": "external",
+  "repeats": 9,
+  "inputs": 28,
+  "rows": [
+    {"mode": "endpoint", "steps": 11, "tp": 2, "fn": 12, "fp": 0, "tn": 14, "localized": 0, "bytes": 1415, "medianMs": 13.51},
+    {"mode": "dense", "steps": 37, "tp": 14, "fn": 0, "fp": 0, "tn": 14, "localized": 14, "bytes": 2373, "medianMs": 13.03},
+    {"mode": "baseline", "steps": 11, "tp": 14, "fn": 0, "fp": 0, "tn": 14, "localized": 12, "bytes": 1415, "medianMs": 28.93},
+    {"mode": "window", "steps": 11, "tp": 14, "fn": 0, "fp": 0, "tn": 14, "localized": 14, "bytes": 1471, "medianMs": 18.58}
+  ],
+  "faults": [
+    {"id": "return-rise", "version": "16", "firstScan": 2, "endpoint": null, "dense": 2, "baseline": 2, "window": 2, "lastWriteNW": 1},
+    {"id": "return-fall", "version": "16", "firstScan": 2, "endpoint": null, "dense": 2, "baseline": 2, "window": 2, "lastWriteNW": 1},
+    {"id": "delayed-retrigger", "version": "16", "firstScan": 3, "endpoint": null, "dense": 3, "baseline": 3, "window": 3, "lastWriteNW": 2},
+    {"id": "stale-permit", "version": "16", "firstScan": 3, "endpoint": null, "dense": 3, "baseline": 1, "window": 3, "lastWriteNW": 1},
+    {"id": "batch-threshold", "version": "16", "firstScan": 1, "endpoint": null, "dense": 1, "baseline": 1, "window": 1, "lastWriteNW": 2},
+    {"id": "hold-on", "version": "16", "firstScan": 2, "endpoint": null, "dense": 2, "baseline": 2, "window": 2, "lastWriteNW": 2},
+    {"id": "steady-leak", "version": "16", "firstScan": 1, "endpoint": 4, "dense": 1, "baseline": 1, "window": 1, "lastWriteNW": 1},
+    {"id": "return-rise", "version": "20", "firstScan": 2, "endpoint": null, "dense": 2, "baseline": 2, "window": 2, "lastWriteNW": 1},
+    {"id": "return-fall", "version": "20", "firstScan": 2, "endpoint": null, "dense": 2, "baseline": 2, "window": 2, "lastWriteNW": 1},
+    {"id": "delayed-retrigger", "version": "20", "firstScan": 3, "endpoint": null, "dense": 3, "baseline": 3, "window": 3, "lastWriteNW": 2},
+    {"id": "stale-permit", "version": "20", "firstScan": 3, "endpoint": null, "dense": 3, "baseline": 1, "window": 3, "lastWriteNW": 1},
+    {"id": "batch-threshold", "version": "20", "firstScan": 1, "endpoint": null, "dense": 1, "baseline": 1, "window": 1, "lastWriteNW": 2},
+    {"id": "hold-on", "version": "20", "firstScan": 2, "endpoint": null, "dense": 2, "baseline": 2, "window": 2, "lastWriteNW": 2},
+    {"id": "steady-leak", "version": "20", "firstScan": 1, "endpoint": 4, "dense": 1, "baseline": 1, "window": 1, "lastWriteNW": 1}
+  ],
+  "probes": [
+    {"version": "16", "instruction": "TONR", "prior": {"t": 350, "key": "#T.ET", "expected": 0, "actual": 200}, "current": "pass"},
+    {"version": "16", "instruction": "TON", "prior": {"t": 100, "key": "#Q", "expected": false, "actual": true}, "current": "pass"},
+    {"version": "16", "instruction": "TP", "prior": {"t": 100, "key": "#Q", "expected": true, "actual": false}, "current": "pass"},
+    {"version": "16", "instruction": "TOF", "prior": {"t": 150, "key": "#Q", "expected": true, "actual": false}, "current": "pass"},
+    {"version": "16", "instruction": "CTUD", "prior": {"t": 100, "key": "#Count", "expected": 32767, "actual": 32766}, "current": "pass"},
+    {"version": "20", "instruction": "TONR", "prior": {"t": 350, "key": "#T.ET", "expected": 0, "actual": 200}, "current": "pass"},
+    {"version": "20", "instruction": "TON", "prior": {"t": 100, "key": "#Q", "expected": false, "actual": true}, "current": "pass"},
+    {"version": "20", "instruction": "TP", "prior": {"t": 100, "key": "#Q", "expected": true, "actual": false}, "current": "pass"},
+    {"version": "20", "instruction": "TOF", "prior": {"t": 150, "key": "#Q", "expected": true, "actual": false}, "current": "pass"},
+    {"version": "20", "instruction": "CTUD", "prior": {"t": 100, "key": "#Count", "expected": 32767, "actual": 32766}, "current": "pass"}
+  ],
+  "beforeCommit": "25247c59782df098099d710059ec26d202a322b2",
+  "afterCommit": "a8080206166ed0cac04cab3578d0fe2519421c2c"
+}

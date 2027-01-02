@@ -1,5 +1,7 @@
 # Tài liệu kỹ thuật TIA Portal MCP
 
+**Thay đổi V3** — Xem [đặc tả](../TECHNICAL-SPEC.md) trước khi dùng suite cũ. prepare_download yêu cầu mọi block LAD trong snapshot đã chạy trước một phép kiểm và mọi ca có quan sát sau scan. verify_suite yêu cầu chờ dương sau ghi và ánh xạ địa chỉ không chồng lấn giữa các biến. Kết quả ngoại tuyến không đủ để vận hành thiết bị.
+
 [Chạy thử ngoại tuyến](../README.vi.md) · [English](reference.md)
 
 Chạy các lệnh dưới đây tại thư mục gốc của kho.
@@ -205,7 +207,7 @@ node server/test-project.js suite.json --baseline blocks-before --format json
 
 Có thể thử đối chiếu thư mục mẫu với chính nó bằng `node server/test-project.js examples/typed-inspection/suite.json --baseline blocks`. Kết quả mong đợi là ba case trùng khớp.
 
-Mỗi case cần `watch` liệt kê các tín hiệu muốn đối chiếu. Hai bản chạy cùng `init`, các bước và phép kiểm tra trong suite. Trình chạy so sánh trạng thái sau `init`, giá trị đã lấy mẫu sau mỗi chu kỳ quét, kết quả phép kiểm tra và trạng thái cuối. Báo cáo nêu điểm phân kỳ đầu tiên của mỗi case. Có thể đặt `"compareTolerance": 0.001` để cho phép sai số tuyệt đối cho giá trị số. Mặc định là so sánh chính xác. Thời điểm và kết quả đạt/trượt của phép kiểm tra vẫn đối chiếu chính xác.
+Mỗi case cần `watch` liệt kê các tín hiệu muốn đối chiếu. Hai bản chạy cùng `init`, các bước và phép kiểm tra trong suite. Trình chạy so sánh trạng thái sau `init`, giá trị đã lấy mẫu sau mỗi chu kỳ quét, kết quả phép kiểm tra và trạng thái cuối. Báo cáo nêu điểm phân kỳ đầu tiên của mỗi case. Có thể đặt `"compareTolerance": 0.001` để cho phép sai số tuyệt đối cho giá trị số. Mặc định là so sánh chính xác. Thời điểm và kết quả đạt/trượt của phép kiểm tra vẫn đối chiếu chính xác. Khi bật `strictSymbols`, BOOL luôn được so chính xác dù dung sai số lớn. Với suite không phân kiểu, giữ dung sai bằng 0. Tệp JSON trùng tên khóa trong cùng đối tượng bị từ chối, kể cả tên viết bằng mã Unicode.
 
 Với MCP, gọi `tia_test_ladder_project` và truyền thêm `baselineBlockDir`. JSON trả kết quả so sánh trong `comparison`. JUnit có thêm testcase cho phân tích tĩnh của bản gốc và từng phép so sánh. CLI trả mã `1` nếu một trong hai bản có lỗi kiểm thử hoặc phát hiện phân kỳ. Hai giá trị có thể trùng ở cuối case dù tín hiệu đã phân kỳ giữa hai lần kiểm tra.
 

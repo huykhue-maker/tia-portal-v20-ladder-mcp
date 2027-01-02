@@ -15,7 +15,12 @@ function readComponents(comps, notes, fcReturn) {
     path.push(c.attrs.Name);
     const accs = X.kids(c, 'Access');
     if (accs.length) idx[i] = accs.map(a => readOperand(a, notes, fcReturn));
-    if (c.attrs.SliceAccessModifier) slice = c.attrs.SliceAccessModifier.toUpperCase();
+    if (Object.hasOwn(c.attrs, 'SliceAccessModifier')) {
+      const parsed = O.parseSlice(c.attrs.SliceAccessModifier);
+      if (!parsed) notes.push('invalid slice modifier on ' + c.attrs.Name);
+      if (i !== comps.length - 1) notes.push('slice on non-final component ' + c.attrs.Name);
+      else slice = parsed?.text;
+    }
   });
   return { path, idx, slice };
 }
@@ -51,7 +56,8 @@ function readOperand(el, notes, fcReturn) {
 function instOperand(inst, notes) {
   const comps = X.kids(inst, 'Component');
   if (!comps.length) return { k: 'raw', value: '<instance>' };
-  const { path, idx } = readComponents(comps, notes || []);
+  const { path, idx, slice } = readComponents(comps, notes || []);
+  if (slice) notes.push('unsupported slice on instance ' + path.join('.'));
   return inst.attrs.Scope === 'LocalVariable' ? O.local(path, idx) : O.global(path, idx);
 }
 
@@ -91,51 +97,138 @@ function containsRef(n) {
 function readFlgNet(flg, opts) {
   opts = opts || {};
   const notes = [];
+  const adaptations = [];
+  // The DSL infers the type of numeric subscripts. A text-only comparison
+  // cannot tell when regenerating XML would silently change a literal type.
+  function checkIndexTypes(op) {
+    for (const dims of Object.values(op.idx || {})) for (const d of dims) {
+      if (d.k === 'lit' && d.type.toLowerCase() !== O.indexType(O.indexLiteral(d)).toLowerCase()) {
+        adaptations.push('preserve array index type ' + d.type + ' in XML');
+      }
+      if (d.idx) checkIndexTypes(d);
+    }
+  }
   const parts = new Map();
+  for (const group of ['Parts', 'Wires']) {
+    if (X.kids(flg, group).length !== 1) notes.push('expected one ' + group + ' in FlgNet');
+  }
   const partsEl = X.kid(flg, 'Parts');
   for (const el of (partsEl ? partsEl.children : [])) {
     const uid = el.attrs.UId;
-    if (el.name === 'Access') parts.set(uid, { uid, kind: 'access', op: readOperand(el, notes, opts.fcReturn) });
+    if (!uid) notes.push('missing UId on ' + el.name);
+    if (parts.has(uid)) notes.push('duplicate UId ' + uid + ' in Parts');
+    if (el.name === 'Access') {
+      const op = readOperand(el, notes, opts.fcReturn);
+      if (op.idx) checkIndexTypes(op);
+      parts.set(uid, { uid, kind: 'access', op });
+    }
     else if (el.name === 'Part') {
       const inst = X.kid(el, 'Instance');
+      const negated = new Set(X.kids(el, 'Negated').map(n => n.attrs.Name));
+      for (const pin of negated) {
+        if (pin !== 'operand' || !['Contact', 'Coil'].includes(el.attrs.Name)) {
+          notes.push('unsupported negation on ' + el.attrs.Name + '#' + uid + '.' + pin);
+        }
+      }
       parts.set(uid, {
         uid, kind: 'part', name: el.attrs.Name, version: el.attrs.Version,
         templates: X.kids(el, 'TemplateValue').map(t => ({ name: t.attrs.Name, type: t.attrs.Type, value: X.textOf(t) })),
-        negated: new Set(X.kids(el, 'Negated').map(n => n.attrs.Name)),
+        negated,
         inst: inst ? instOperand(inst, notes) : null,
       });
     } else if (el.name === 'Call') {
-      const ci = X.kid(el, 'CallInfo'); const inst = ci && X.kid(ci, 'Instance');
+      if (X.kids(el, 'CallInfo').length !== 1) notes.push('expected one CallInfo at Call#' + uid);
+      const ci = X.kid(el, 'CallInfo');
+      const instances = ci ? X.kids(ci, 'Instance') : [];
+      if (instances.length > 1) notes.push('multiple Instance elements at Call#' + uid);
+      const inst = instances.length === 1 ? instances[0] : null;
+      const params = ci ? X.kids(ci, 'Parameter').map(p => ({ name: p.attrs.Name, section: p.attrs.Section, type: p.attrs.Type })) : [];
+      const callPins = C.callPins(params, (ci?.attrs.Name || '?') + '#' + uid, note => notes.push(note));
       parts.set(uid, {
         uid, kind: 'call', name: ci ? ci.attrs.Name : '?', blockType: ci ? ci.attrs.BlockType : 'FC', inst: inst ? instOperand(inst, notes) : null,
-        params: ci ? X.kids(ci, 'Parameter').map(p => ({ name: p.attrs.Name, section: p.attrs.Section, type: p.attrs.Type })) : [],
+        callPins, params: params.filter(p => p.name),
       });
-    }
+    } else notes.push('unsupported Parts element ' + el.name);
   }
+  const isOut = (part, pin) => {
+    if (!part) return false;
+    if (part.kind === 'call') {
+      const section = part.callPins.get(pin.toLowerCase());
+      return section === 'Output' || section === 'Return';
+    }
+    return C.isOutputPin(pin, part.name);
+  };
   const nets = []; const pinNet = new Map();
   const wiresEl = X.kid(flg, 'Wires');
-  for (const w of (wiresEl ? X.kids(wiresEl, 'Wire') : [])) {
+  const wireIds = new Set();
+  for (const w of wiresEl?.children || []) {
+    if (w.name !== 'Wire') { notes.push('unsupported Wires element ' + w.name); continue; }
+    if (!w.attrs.UId) notes.push('missing Wire UId');
+    if (wireIds.has(w.attrs.UId)) notes.push('duplicate Wire UId ' + w.attrs.UId);
+    wireIds.add(w.attrs.UId);
     const net = { members: [] };
     for (const m of w.children) {
       if (m.name === 'Powerrail') net.members.push({ k: 'pwr' });
+      else if (m.name === 'NameCon' && !m.attrs.Name) notes.push('missing NameCon pin on Wire ' + w.attrs.UId);
       else if (m.name === 'NameCon') net.members.push({ k: 'name', uid: m.attrs.UId, pin: m.attrs.Name });
       else if (m.name === 'IdentCon') net.members.push({ k: 'ident', uid: m.attrs.UId });
       else if (m.name === 'OpenCon') net.members.push({ k: 'open' });
       else { net.members.push({ k: 'open' }); notes.push('unknown wire connection ' + m.name); }
     }
-    const idx = nets.push(net) - 1;
-    for (const m of net.members) if (m.k === 'name') pinNet.set(m.uid + ':' + m.pin.toLowerCase(), idx);
-  }
-  const isOut = (part, pin) => {
-    if (!part) return false;
-    if (part.kind === 'call') {
-      const key = pin.toLowerCase();
-      if (key === 'en') return false; if (key === 'eno') return true;
-      const p = part.params.find(x => x.name.toLowerCase() === key);
-      return p ? (p.section === 'Output' || p.section === 'Return') : C.isOutputPin(pin);
+    // A bare pin is not an explicit open. A branch with an OpenCon
+    // plus another destination cannot be represented in the replay AST.
+    if (net.members.length < 2) notes.push('incomplete Wire ' + w.attrs.UId);
+    // A rail can feed multiple inputs. Never silently OR an output
+    // with TRUE or ignore an extra supply next to an operand.
+    const rails = net.members.filter(m => m.k === 'pwr').length;
+    if (rails && (rails !== 1 || net.members.some(m =>
+      m.k === 'ident' || (m.k === 'name' && isOut(parts.get(m.uid), m.pin))))) {
+      notes.push('ambiguous Powerrail on Wire ' + w.attrs.UId);
     }
-    return C.isOutputPin(pin, part.name);
-  };
+    const opens = net.members.filter(m => m.k === 'open').length;
+    if (opens && (opens !== 1 || net.members.length !== 2 || !net.members.some(m => m.k === 'name'))) {
+      notes.push('ambiguous OpenCon on Wire ' + w.attrs.UId);
+    }
+    if (net.members.filter(m => m.k === 'ident').length > 1) notes.push('ambiguous IdentCon on Wire ' + w.attrs.UId);
+    const idx = nets.push(net) - 1;
+    for (const m of net.members) {
+      const part = parts.get(m.uid);
+      if (m.k === 'ident' && part?.kind !== 'access') notes.push('unresolved IdentCon ' + m.uid);
+      if (m.k !== 'name') continue;
+      if (!m.pin || !part || part.kind === 'access') {
+        notes.push('unresolved NameCon ' + m.uid + '.' + m.pin);
+        continue;
+      }
+      // Only the internal graph is normalized. Keep the source document
+      // intact for --wiring and prohibit a DSL round trip to another pin.
+      const spec = part.kind === 'part' && C.BOXES[part.name];
+      if (spec?.kind === 'counter' || spec?.kind === 'timer') {
+        if (spec.kind === 'counter' && /^q$/i.test(m.pin) && part.name !== 'CTUD') {
+          adaptations.push('read-only ' + part.name + '#' + m.uid + '.Q mapped to ' + spec.flowOut + ' in offline model');
+          m.pin = spec.flowOut;
+        }
+        const valid = [spec.main, ...spec.flowIn, ...spec.valIn, ...spec.valOut, ...spec.boolOut];
+        if (!valid.some(pin => pin.toLowerCase() === m.pin.toLowerCase())) {
+          notes.push('unsupported ' + spec.kind + ' pin ' + part.name + '#' + m.uid + '.' + m.pin);
+        }
+      }
+      const pin = m.pin.toLowerCase();
+      if (part.kind === 'part' && ['Contact', 'Coil', 'SCoil', 'RCoil'].includes(part.name)
+          && !['in', 'out', 'operand'].includes(pin)) {
+        notes.push('unsupported pin ' + part.name + '#' + m.uid + '.' + m.pin);
+      }
+      if (part.kind === 'call' && !part.callPins.has(pin)) {
+        notes.push('unsupported CALL pin ' + part.name + '#' + m.uid + '.' + m.pin);
+      }
+      const key = m.uid + ':' + pin;
+      if (pinNet.has(key)) notes.push('duplicate pin ' + key);
+      pinNet.set(key, idx);
+      if (part.kind === 'part') (part.pins ??= []).push(pin);
+      if (part.kind === 'part' && part.name === 'O' && pin !== 'out') {
+        part.inputCount = (part.inputCount || 0) + 1;
+      }
+    }
+  }
   const netOf = (uid, pin) => pinNet.get(uid + ':' + pin.toLowerCase());
 
   const condCache = new Map();
@@ -186,13 +279,18 @@ function readFlgNet(flg, opts) {
     let res;
     if (part && part.kind === 'part' && part.name === 'O' && pin === 'out') {
       const branches = [];
-      const card = parseInt(tpl(part, 'Card') || '0', 10);
-      const maxIn = Math.max(card, 16);
-      for (let i = 1; i <= maxIn; i++) {
+      // Iterate over actual wiring, never over an unchecked XML Card value.
+      // A gap, open input or dropped branch cannot be treated as logic FALSE.
+      const count = part.inputCount || 0;
+      const card = tpl(part, 'Card');
+      for (let i = 1; i <= count; i++) {
         const fin = netOf(uid, 'in' + i);
-        if (fin === undefined) { if (i > card) break; continue; }
+        if (fin === undefined) continue;
         const bSig = netSignal(fin);
         if (bSig.t !== 'open') branches.push(bSig);
+      }
+      if (count < 2 || branches.length !== count || (card !== null && Number(card) !== count)) {
+        notes.push('incomplete OR inputs at O#' + uid + ': wired ' + branches.length + ', Card ' + (card ?? 'unspecified'));
       }
       res = branches.length === 0 ? { t: 'open' } : mkOrFactored(branches);
     } else if (part && part.kind === 'part' && C.PART_KIND[part.name] === 'cond' && pin === 'out') {
@@ -219,7 +317,8 @@ function readFlgNet(flg, opts) {
     if (ni === undefined) return null;
     const net = nets[ni];
     const id = net.members.find(m => m.k === 'ident');
-    if (kind === 'out') return id ? { v: 'op', op: (parts.get(id.uid) || {}).op } : null;
+    if (id && parts.get(id.uid)?.kind !== 'access') return null;
+    if (kind === 'out') return id ? { v: 'op', op: parts.get(id.uid).op } : null;
     if (id && !net.members.some(m => m.k === 'pwr' || (m.k === 'name' && isOut(parts.get(m.uid), m.pin)))) return { v: 'op', op: parts.get(id.uid).op };
     if (kind === 'flow' || kind === 'any') {
       const s = netSignal(ni);
@@ -249,6 +348,21 @@ function readFlgNet(flg, opts) {
     if (part.name === 'Move' || /^sel$/i.test(part.name) || C.MATH_FROM_PART[part.name] || C.SHIFT_FROM_PART[part.name] || C.UNARY_FROM_PART[part.name] || C.CONV_FROM_PART[part.name]) return 'eno';
     return null;
   }
+  // Count physical pins first. Neither a Card nor a suffix from XML may
+  // determine the loop bound. Missing Card is allowed for older exports.
+  function checkNumbered(part, prefix, fixed, count) {
+    const label = part.name + '#' + part.uid;
+    const pins = (part.pins || []).filter(pin => !fixed.includes(pin));
+    const accepted = new Set(Array.from({ length: count }, (_, i) => prefix + (i + 1)));
+    for (const pin of pins) {
+      if (!accepted.delete(pin)) notes.push(label + ' unexpected pin ' + pin);
+    }
+    for (const pin of accepted) notes.push(label + ' missing pin ' + pin);
+    const cards = part.templates.filter(t => t.name === 'Card');
+    if (cards.length > 1 || (cards.length && (!/^\d+$/.test(cards[0].value) || Number(cards[0].value) !== count))) {
+      notes.push(label + ' expected one Card matching ' + count + ' connected ' + prefix + ' pins');
+    }
+  }
   function buildAction(part) {
     const u = part.uid;
     if (part.kind === 'call') {
@@ -271,10 +385,16 @@ function readFlgNet(flg, opts) {
         inputs: ['in0', 'in1'].map(pin => operand(u, pin)), dst: operand(u, 'out'), type: tpl(part, 'value_type') || tpl(part, 'SrcType') };
       case 'Move': {
         const dst = [];
-        for (let i = 1; netOf(u, 'out' + i) !== undefined; i++) {
-          const d = dataOperand(u, 'out' + i);
-          if (d) dst.push(d);
+        let connected = 0;
+        while (netOf(u, 'out' + (connected + 1)) !== undefined) {
+          const pin = 'out' + (++connected);
+          const target = nets[netOf(u, pin)].members;
+          const id = target.find(m => m.k === 'ident');
+          if (target.length !== 2 || !id || parts.get(id.uid)?.kind !== 'access') {
+            notes.push('MOVE#' + u + ' unresolved destination ' + pin);
+          } else dst.push(parts.get(id.uid).op);
         }
+        checkNumbered(part, 'out', ['en', 'eno', 'in'], connected);
         if (!dst.length) notes.push('MOVE without destination');
         return { t: 'move', src: dataOperand(u, 'in') || { k: 'raw', value: '?' }, dst };
       }
@@ -285,8 +405,8 @@ function readFlgNet(flg, opts) {
       const inputs = [operand(u, 'in1'), operand(u, 'in2')];
       if (C.VARIADIC_MATH.has(fn)) {
         for (let i = 3; netOf(u, 'in' + i) !== undefined; i++) inputs.push(operand(u, 'in' + i));
-        if (Number(tpl(part, 'Card')) > inputs.length) notes.push(part.name + ' has unconnected inputs');
-      } else if (netOf(u, 'in3') !== undefined) notes.push(part.name + ' with more than 2 inputs');
+      }
+      checkNumbered(part, 'in', ['en', 'eno', 'out'], inputs.length);
       const operands = inputs.length === 2 ? { a: inputs[0], b: inputs[1] } : { inputs };
       return { t: 'math', fn, ...operands, dst: operand(u, 'out'), type: tpl(part, 'value_type') || tpl(part, 'SrcType') };
     }
@@ -308,6 +428,8 @@ function readFlgNet(flg, opts) {
       const B = C.BOXES[bk];
       const params = {};
       for (const k of [...B.valIn, ...(B.optIn || [])]) { const P = paramFrom(u, k, 'val'); if (P) params[k] = P; }
+      if (B.kind === 'timer' && !params.PT) notes.push('missing PT on ' + bk + '#' + u);
+      if (B.kind === 'counter' && !params.PV) notes.push('missing PV on ' + bk + '#' + u);
       for (const k of B.flowIn) { const P = paramFrom(u, k, 'flow'); if (P) params[k] = P; }
       for (const k of [...B.valOut, ...B.boolOut]) {
         const P = paramFrom(u, k, 'out') || (k === 'ErrorID' ? paramFrom(u, 'ErrorId', 'out') : null);
@@ -332,7 +454,15 @@ function readFlgNet(flg, opts) {
       const pp = parts.get(items[0].id);
       if (pp && flowOutPin(pp)?.toLowerCase() === items[0].pin && actionPartKind(pp)) { parent = items[0].id; rest = mkAnd(items.slice(1)); }
     }
-    if (!parent && containsRef(Ex)) notes.push('power flow joins several box outputs at ' + (part.name || '?') + '#' + part.uid);
+    if (!parent && containsRef(Ex)) {
+      const sink = (part.name || '?') + '#' + part.uid;
+      const src = items[0].t === 'ref' && parts.get(items[0].id);
+      if (src && /^(?:S|R)?Coil$/.test(src.name) && items[0].pin === 'out') {
+        notes.push('unsupported series connection from ' + src.name + '#' + src.uid + ' to ' + sink);
+      } else {
+        notes.push('unsupported box output or joined power flow at ' + sink);
+      }
+    }
     if (rest.t === 'open') notes.push('unconnected input on ' + (part.name || '?') + '#' + part.uid);
     act.set(part.uid, { uid: part.uid, node, parent, rest, ni });
   }
@@ -355,11 +485,30 @@ function readFlgNet(flg, opts) {
     }
     rungs.push(f);
   }
-  const strip = f => { delete f.min; for (const a of f.then) for (const n of (a.next || [])) strip(n); };
+  // An ENO -> EN cycle can be detached from all roots while a valid
+  // neighbouring rung still executes. Account for every parsed action.
+  const remaining = new Set([...act.values()].map(a => a.node));
+  const strip = f => {
+    delete f.min;
+    for (const a of f.then) {
+      remaining.delete(a);
+      for (const n of (a.next || [])) strip(n);
+    }
+  };
   rungs.forEach(strip);
+  for (const a of act.values()) {
+    if (remaining.has(a.node)) notes.push('unreachable action ' + parts.get(a.uid).name + '#' + a.uid);
+  }
+  if (!rungs.length) notes.push('no executable LAD action');
+  for (const part of parts.values()) {
+    if (part.kind === 'part' && C.PART_KIND[part.name] === 'cond' && !outMemo.has(part.uid + ':out')) {
+      notes.push('disconnected ' + part.name + '#' + part.uid);
+    }
+  }
   const uniqNotes = [...new Set(notes)];
   const hasRaw = JSON.stringify(rungs).includes('"k":"raw"') || JSON.stringify(rungs).includes('"t":"raw"') || JSON.stringify(rungs).includes('"t":"open"') || JSON.stringify(rungs).includes('"t":"ref"');
-  return { flows: rungs, notes: uniqNotes, complete: uniqNotes.length === 0 && !hasRaw, dsl: D.printNetwork(rungs) };
+  return { flows: rungs, notes: uniqNotes.concat(adaptations), readOnly: adaptations.length > 0,
+    complete: uniqNotes.length === 0 && !hasRaw, dsl: D.printNetwork(rungs) };
 }
 
 module.exports = { readFlgNet, readOperand, instOperand };
