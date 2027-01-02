@@ -1,5 +1,11 @@
 # Phạm vi và tiêu chí nghiệm thu
 
+## DU · Chân Real và LReal khi CALL ghi trả
+
+Khi strictSymbols và EN cùng bật, CALL kiểm các chân Output và InOut kiểu Real hoặc LReal đã nối. Kết quả phải là số hữu hạn. Đích ghi phải là biến hoặc phần tử mảng kiểu Real hoặc LReal như quy tắc của MOVE trong mô phỏng. Biến Int vẫn sai kiểu ngay cả khi kết quả là số nguyên.
+
+Mỗi vòng quét kiểm kết quả và đích đã giải chỉ số trước khi sao chép bất kỳ đầu ra nào về khối gọi. Lỗi không hoàn tác thay đổi bên trong khối con. Nhánh tắt bỏ qua CALL. Khi tắt strictSymbols, cách ghi cũ được giữ nguyên. Phép kiểm này không mô phỏng việc làm tròn Real trên thiết bị.
+
 ## DT · Chân Bool khi CALL ghi trả
 
 Khi strictSymbols và EN cùng bật, sau khi FC hoặc FB chạy, mô phỏng kiểm từng chân Output và InOut kiểu Bool được nối. Giá trị trả về phải là true, false, 0 hoặc 1. Đích phải là biến Bool ghi được hoặc một bit trong từ nhớ đã khởi tạo. Có thể ghi lần đầu vào một biến Bool chưa có giá trị. Biến Int chứa 0 hoặc 1 vẫn sai kiểu.

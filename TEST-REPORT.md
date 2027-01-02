@@ -1,5 +1,15 @@
 # Kết quả thực nghiệm
 
+## R89 · DU · Đích Real và LReal khi CALL ghi trả
+
+Trên XML V16 và V20 tự tạo theo [bàn giao DT](HANDOVER.md), FC_Copy trả B bằng 1.5 và bật Q. DT cho qua 36 ca ghi Real vào biến Int. DU chặn đủ 36. Cả hai phiên bản đạt 4 đối chứng khi Dest kiểu Real.
+
+Chạy `node tests/call_real_destination.js`. [Bộ thử](tests/call_real_destination.js) kết hợp hai phiên bản XML, FC và FB, chân Real và LReal, biến đơn và phần tử mảng. Với 21 giá trị Int từ −10 đến 10, DT bỏ lọt 336 ca và DU chặn đủ 336. Cả hai đạt 544 đối chứng gồm 96 ca ghi số thực khi EN bật, 432 ca tắt EN và 16 ca tắt strictSymbols.
+
+DU kiểm thêm 16 ca InOut và từ chối 16 lần ghi vào hằng. Trong 24 phép kiểm bộ nhớ khối gọi, Q đứng trước B. Cả Q và Dest giữ nguyên khi B trả giá trị 1 về biến Int hoặc chưa có giá trị trả về.
+
+Trên Linux với Node 24.22.3, `node server/tia_profile.js --check-readme` đạt. Chạy `npm --offline run test:offline` đạt 149 nhóm, bỏ qua một nhóm cần TiaBridge.exe, không lỗi. Đạt 3/3 ca với `node server/test-project.js examples/inspection/suite.json --format json`, 6/6 với `node benchmarks/lad/run.js reference` và phát hiện 15/15 đột biến với `node benchmarks/validation/mutations.js`. Chưa thử trên Siemens.
+
 ## R88 · DT · Đích Bool khi CALL ghi trả
 
 Trên XML V16 và V20 tự tạo theo [bàn giao DS](HANDOVER.md), FC_Copy bật B và Q. DS bỏ lọt 36 ca nối B kiểu Bool với Dest kiểu Int. DT chặn đủ 36. Cả hai phiên bản đạt 4 ca đối chứng khi Dest kiểu Bool.

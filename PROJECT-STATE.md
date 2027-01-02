@@ -1,5 +1,7 @@
 # V3 · research/mcp-autonomous-rd-v3
 
+**Mốc DU, 02-01-2027 giờ Việt Nam.** Trong chế độ strictSymbols, CALL yêu cầu kết quả hữu hạn và đích Real hoặc LReal khi ghi trả các chân số thực. Chặn 336 ca sai kiểu, đạt 544 đối chứng. Đạt 149 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp chân Output kiểu Time ghi vào biến Int. Xem [bàn giao](HANDOVER.md).
+
 **Mốc DT, 02-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm kết quả Bool và đích ghi trước khi trả đầu ra về khối gọi. Đã chặn 168 ca ghi sai kiểu và đạt 224 đối chứng. Đạt 148 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp chân Output kiểu Real ghi vào biến Int. Xem [bàn giao](HANDOVER.md).
 
 **Mốc DS, 02-01-2027 giờ Việt Nam.** Khi bật strictSymbols, CALL kiểm kiểu và giá trị Bool trước khi truyền vào Input hoặc InOut của FC và FB. Đã chặn 336 ca sai kiểu và đạt 416 đối chứng. Đạt 147 nhóm ngoại tuyến, bỏ qua một nhóm cần TiaBridge.exe. Còn trường hợp chân Output kiểu Bool ghi vào biến Int. Xem [bàn giao](HANDOVER.md).

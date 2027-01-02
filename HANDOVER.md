@@ -1,5 +1,11 @@
 # Tiếp quản nhánh nghiên cứu
 
+## MCP TIA Portal · ASTRA 2 R89 · DU
+
+Kế thừa [DT](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/e885679b84da1c1fe4c29d3d08471e5c996a13ca) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, CALL kiểm kết quả và đích của chân Real hoặc LReal trước khi ghi trả các đầu ra. Chạy `node tests/call_real_destination.js`, `node tests/call_bool_destination.js`, `node tests/call_indexed.js`, `node tests/call_inout.js`, `node server/tia_profile.js --check-readme` và `npm --offline run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).
+
+Tiếp theo kiểm đầu ra Time của CALL. Trên XML V16 và V20, khai báo FB Line có Input A kiểu Time, Output Dest kiểu Int và Q kiểu Bool. Gọi `CALL("FC_Copy", A=#A, B=#Dest, Q=#Q)`. Trong FC_Copy, khai báo Input A và Output B cùng kiểu Time, Output Q kiểu Bool. Chạy `TRUE => MOVE(#A, #B)` rồi `TRUE => COIL(#Q)`. Bật strictSymbols, đặt A bằng 15, gán Dest từ −10 đến −2 và từ 2 đến 10 trước khi chạy một vòng mỗi ca. Chỉ kiểm Q bật. DU cho qua 36 ca sai kiểu. Đổi Dest sang Time, khởi tạo bằng 0 rồi 25 trong hai ca riêng và kiểm cả Dest bằng 15 lẫn Q bật, đủ 4 đối chứng đạt. Khi sửa cần giữ nguyên nhánh tắt và kiểm không ghi trả một phần.
+
 ## MCP TIA Portal · ASTRA 2 R88 · DT
 
 Kế thừa [DS](https://github.com/huykhue-maker/tia-portal-v20-ladder-mcp/commit/55ce8ce0f6dd9dcdefe95a3d7dbf4db7a85241cd) đã đối chiếu với research/mcp-autonomous-rd-v3 và PR nháp #5. Khi bật strictSymbols, CALL kiểm giá trị trả về và đích ghi của chân Bool trước khi ghi bất kỳ đầu ra nào về khối gọi. Chạy `node tests/call_bool_destination.js`, `node tests/call_bool_input.js`, `node tests/call_indexed.js`, `node tests/call_inout.js`, `node server/tia_profile.js --check-readme` và `npm --offline run test:offline`. Xem [kết quả](TEST-REPORT.md) và [phạm vi](TECHNICAL-SPEC.md).

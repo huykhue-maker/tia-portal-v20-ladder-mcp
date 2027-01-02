@@ -1177,7 +1177,7 @@ class Simulator {
       const formal = O.local([pin || input || name]);
       const localKey = O.text(formal);
       let capacity = Infinity;
-      let integerType, sourceType, boolPin;
+      let integerType, sourceType, boolPin, realPin;
       if (this.strictProject) {
         // InOut shares the same two declarations on entry and return.
         const actual = arg.v !== 'op' ? 'Bool' : arg.op.k === 'lit' ? arg.op.type : caller.resolveType(arg.op);
@@ -1199,6 +1199,10 @@ class Simulator {
           if (pin && arg.v !== 'op') throw new Error('invalid ' + boolPin + ': expected writable Bool');
         }
         const type = arithmeticType(declared);
+        if (pin && (type === 'Real' || type === 'LReal')) {
+          realPin = 'CALL ' + action.name + '.' + pin;
+          if (arg.v !== 'op') throw new Error('invalid ' + realPin + ': expected writable Real or LReal');
+        }
         if (Object.hasOwn(START_RANGES, type)) {
           integerType = type;
           if (input) sourceType = actual === 'auto' && arg.op?.k === 'lit'
@@ -1211,8 +1215,8 @@ class Simulator {
       if (pin && arg.v === 'op') {
         // Store positions so checks use this scan's resolved destinations.
         const integer = !!integerType;
-        if (integer || boolPin || Number.isFinite(capacity)) plan.boundedWrites.push(plan.writes.length);
-        plan.writes.push({ pin, key: localKey, op: arg.op, integer, boolPin, capacity });
+        if (integer || boolPin || realPin || Number.isFinite(capacity)) plan.boundedWrites.push(plan.writes.length);
+        plan.writes.push({ pin, key: localKey, op: arg.op, integer, boolPin, realPin, capacity });
         if (arg.op.idx) plan.indexed = true;
       }
     }
@@ -1265,7 +1269,7 @@ class Simulator {
     }
     // Check each new result before copying back any sibling output.
     for (const index of plan.boundedWrites) {
-      const { key, pin, op, integer, boolPin, capacity } = writes[index];
+      const { key, pin, op, integer, boolPin, realPin, capacity } = writes[index];
       const value = child.locals.get(key);
       if (boolPin) {
         const site = boolPin + ' at ' + this.currentNetwork.block + ' NW' + this.currentNetwork.network;
@@ -1273,6 +1277,10 @@ class Simulator {
         if (typeof value !== 'boolean' && value !== 0 && value !== 1) {
           throw new Error('invalid ' + site + ': expected an initialized Bool result');
         }
+      } else if (realPin) {
+        const site = realPin + ' at ' + this.currentNetwork.block + ' NW' + this.currentNetwork.network;
+        this.checkRealDestination(op, f, site);
+        if (!Number.isFinite(value)) throw new Error('invalid ' + site + ': expected an initialized finite number');
       } else if (integer) this.checkIntegerDestination(op, f, 'CALL ' + a.name + '.' + pin, value);
       else if (typeof value === 'string') checkStringCapacity(value, capacity, 'CALL ' + a.name + '.' + pin);
     }
